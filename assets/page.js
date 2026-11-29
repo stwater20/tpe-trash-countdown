@@ -1,0 +1,63 @@
+// 各區／各里靜態頁的小功能：今天有沒有收、下一班標示、清單篩選（固定台北時間）
+(function () {
+  const main = document.querySelector("main[data-flags]");
+  if (!main) return;
+  const WD = "日一二三四五六";
+  const GRACE = 15;
+  const toMin = t => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
+  const now = new Date(Date.now() + 8 * 3600000);
+  const w = now.getUTCDay(), nowMin = now.getUTCHours() * 60 + now.getUTCMinutes();
+  const flags = main.dataset.flags, first = main.dataset.first, last = main.dataset.last;
+  const kind = d => (d === 1 || d === 5) ? "平面類（紙類、衣物）" : "立體類（瓶罐、容器）";
+
+  // ---- 今天有沒有收 ----
+  const today = document.getElementById("today");
+  if (today && /^[01]{7}$/.test(flags)) {
+    let next = null;
+    for (let d = 1; d <= 7; d++) { const x = (w + d) % 7; if (flags[x] === "1") { next = { d, x }; break; } }
+    const nextText = !next ? "" : `下一次：${next.d === 1 ? "明天" : next.d === 2 ? "後天" : ""}（週${WD[next.x]}），回收${kind(next.x)}。`;
+    let html;
+    if (flags[w] === "1" && nowMin <= toMin(last) + GRACE) {
+      html = `<b>今天（週${WD[w]}）有收運</b>：一般垃圾、廚餘、回收${kind(w)}。表定 ${first}～${last}。`;
+    } else if (flags[w] === "1") {
+      html = `<b>今天的收運已結束。</b>${nextText}`;
+    } else {
+      html = `<b>今天（週${WD[w]}）停收。</b>${nextText}`;
+    }
+    today.innerHTML = html;
+    today.hidden = false;
+  }
+
+  // ---- 里頁：標示今天的下一班 ----
+  const rows = [...document.querySelectorAll("tbody tr")];
+  if (rows.length && flags[w] === "1") {
+    const next = rows.find(tr => toMin(tr.querySelector("td.t").textContent) >= nowMin - GRACE);
+    if (next) {
+      next.classList.add("next");
+      const cell = next.querySelector("td.t");
+      cell.insertAdjacentHTML("beforeend", '<span class="badge">下一班</span>');
+    }
+  }
+
+  // ---- 篩選（路名、地標、里名；國字數字與臺/台皆可）----
+  const filter = document.getElementById("filter");
+  if (!filter) return;
+  const CN = { "〇":0, "零":0, "一":1, "二":2, "兩":2, "三":3, "四":4, "五":5, "六":6, "七":7, "八":8, "九":9 };
+  const cnNum = s => { let total = 0, cur = 0; for (const c of s) { if (c === "百") { total += (cur || 1) * 100; cur = 0; } else if (c === "十") { total += (cur || 1) * 10; cur = 0; } else cur = CN[c]; } return String(total + cur); };
+  const norm = s => String(s).normalize("NFKC").toLowerCase().replace(/臺/g, "台").replace(/\s+/g, "")
+    .replace(/[〇零一二兩三四五六七八九十百]+(?=[段巷弄號樓鄰])/g, cnNum);
+  const items = rows.length ? rows : [...document.querySelectorAll("#villages a")];
+  const keys = items.map(el => norm(el.textContent));
+  const empty = document.getElementById("filterEmpty");
+  filter.hidden = false;
+  filter.addEventListener("input", () => {
+    const terms = filter.value.split(/\s+/).map(norm).filter(Boolean);
+    let shown = 0;
+    items.forEach((el, i) => {
+      const ok = terms.every(t => keys[i].includes(t));
+      el.hidden = !ok;
+      if (ok) shown++;
+    });
+    if (empty) empty.hidden = shown > 0;
+  });
+})();

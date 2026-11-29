@@ -81,6 +81,9 @@ select,input[type=search] { width:100%; border:1px solid var(--line); background
 .wtable { display:grid; grid-template-columns:65px repeat(7,minmax(0,1fr)); gap:4px; border-top:1px solid var(--line); padding-top:18px; margin-top:22px; }.wt-cell { text-align:center; font-size:13px; padding:7px 0; border-radius:7px; }.wt-head { color:var(--muted); font-size:11px; }.wt-head.today { color:var(--green); font-weight:800; text-decoration:underline; text-underline-offset:5px; }.wt-label { text-align:left; font-size:11px; color:var(--muted); white-space:nowrap; }.wt-on { background:var(--card2); color:var(--green); font-weight:800; }.wt-on.r { color:var(--blue); }.wt-on.f { color:var(--pink); }.wt-off { color:var(--muted); }.legend { color:var(--muted); font-size:11px; margin-top:15px; }.btns { display:flex; flex-wrap:wrap; gap:8px; margin-top:23px; }.btns .cal,.btns .gcal { width:100%; }.gcal-wrap { display:contents; }
 .cal-opts { margin-top:12px; border:1px solid var(--line); border-radius:12px; padding:8px 14px; font-size:13px; }.cal-opts summary { cursor:pointer; color:var(--muted); min-height:28px; }.cal-opts .opt-row { display:flex; flex-wrap:wrap; align-items:center; gap:4px 16px; margin-top:8px; }.cal-opts select { width:auto; min-height:38px; padding:5px 10px; font-size:13px; }.cal-opts label { display:inline-flex; align-items:center; gap:6px; min-height:40px; }.cal-opts input[type=checkbox] { width:18px; height:18px; accent-color:var(--green); }.cal-opts p { color:var(--muted); font-size:12px; margin-top:6px; }
 .inapp { margin-top:12px; padding:10px 14px; border-radius:12px; background:var(--soon-bg); border:1px solid var(--soon-line); font-size:13px; }.inapp a { font-weight:700; }
+.offline { margin-top:14px; padding:10px 14px; border-radius:12px; background:var(--soon-bg); border:1px solid var(--soon-line); font-size:13px; }
+.toast { position:fixed; left:50%; bottom:20px; transform:translateX(-50%); width:max-content; max-width:min(520px, calc(100% - 32px)); display:flex; align-items:center; gap:8px; padding:10px 8px 10px 16px; border-radius:14px; background:var(--text); color:#fff; font-size:13px; box-shadow:0 8px 24px rgba(0,0,0,.18); z-index:20; }.toast[hidden] { display:none; }.toast button { flex:none; min-width:36px; min-height:36px; border:0; border-radius:50%; background:transparent; color:#fff; }
+.btn.alarm-on { border-color:var(--green); background:var(--card2); color:var(--green); }
 .favs { margin:28px 0 8px; }.favs-head { display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin-bottom:12px; }.favs-head h2 { color:var(--green); font-size:12px; font-weight:700; letter-spacing:.15em; }.favs-head span { color:var(--muted); font-size:11px; }
 .fav-list { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:12px; }
 .fav-item { position:relative; border:1px solid var(--line); border-radius:20px; background:var(--card); transition:border-color .15s; }.fav-item:hover { border-color:#c9d6c6; }
@@ -104,6 +107,7 @@ footer { border-top:1px solid var(--line); padding-top:22px; color:var(--muted);
 <body>
 <main class="wrap">
   <nav class="topbar" aria-label="網站導覽"><div class="brand"><img class="brand-mark" src="assets/icon.svg" alt="" width="34" height="34"> 台北倒垃圾</div><a class="top-meta" href="https://sectools.tw/" target="_blank" rel="noopener">sectools.tw 生活小工具</a></nav>
+  <div id="offline" class="offline" role="status" hidden>📴 目前離線：顯示上次載入的資料，倒數仍依表定時間計算。</div>
 
   <section class="favs" id="favPanel" aria-labelledby="favTitle" hidden>
     <div class="favs-head"><h2 id="favTitle">我的清運點</h2><span>點卡片看詳細時刻與日曆</span></div>
@@ -120,14 +124,14 @@ footer { border-top:1px solid var(--line); padding-top:22px; color:var(--muted);
     <div class="or">或手動查詢</div>
     <div class="filters"><div><label class="field-label" for="city">行政區</label><select id="city"><option>載入中⋯</option></select></div><div><label class="field-label" for="village">里別</label><select id="village" disabled><option>先選行政區</option></select></div></div>
     <label class="field-label" for="q">搜尋清運點（路名、地標、里名）</label>
-    <input type="search" id="q" placeholder="例如：中山北路二段、公園、市場⋯" disabled>
-    <p id="status" role="status">按「定位」，或選擇行政區開始查詢。</p>
+    <input type="search" id="q" placeholder="例如：中山北路二段、公園、市場⋯">
+    <p id="status" role="status">按「定位」、輸入路名，或選擇行政區開始查詢。</p>
     <div class="stops" id="stops"></div>
   </section>
   </div>
 
   <noscript><p class="notice">此查詢需要 JavaScript，請啟用後重新整理。</p></noscript>
-  <div id="detail"><div class="empty-detail"><span class="empty-icon" aria-hidden="true">◷</span><h2>下一班，幾點到？</h2><p>按「定位」或選擇行政區，再點選清運點。<br>這裡會顯示倒數與每週收運時間。</p></div></div>
+  <div id="detail"><div class="empty-detail"><span class="empty-icon" aria-hidden="true">◷</span><h2>下一班，幾點到？</h2><p>按「定位」、輸入路名或選擇行政區，再點選清運點。<br>這裡會顯示倒數與每週收運時間。</p></div></div>
   </div>
 
   <section class="districts" aria-labelledby="districtTitle">
@@ -160,11 +164,13 @@ footer { border-top:1px solid var(--line); padding-top:22px; color:var(--muted);
     由 <a href="https://sectools.tw/" target="_blank" rel="noopener">sectools.tw</a> 製作・<span id="updated"></span>表定時間僅供參考，實際以現場為準。節慶與特殊停收安排請以環保局公告為準。定位僅用於本機計算距離；收藏儲存在此瀏覽器。
   </footer>
 </main>
+<div id="toast" class="toast" role="status" hidden><span></span><button type="button" aria-label="關閉通知">✕</button></div>
 
 <script>
 const storage = {
   getItem(key) { try { return localStorage.getItem(key); } catch { return null; } },
-  setItem(key, value) { try { localStorage.setItem(key, value); } catch { /* Private browsing may disable persistence. */ } }
+  setItem(key, value) { try { localStorage.setItem(key, value); } catch { /* Private browsing may disable persistence. */ } },
+  removeItem(key) { try { localStorage.removeItem(key); } catch {} }
 };
 function readJSON(key, fallback) {
   try { return JSON.parse(storage.getItem(key)) ?? fallback; } catch { return fallback; }
@@ -187,6 +193,8 @@ const TYPES = [
 const GRACE_MS = 15 * 60000;
 const SOON_MS = 10 * 60000;
 let cityNames = [], cityData = null, selStop = null;
+const BASE_TITLE = document.title;
+const DEFAULT_STATUS = "按「定位」、輸入路名，或選擇行政區開始查詢。";
 
 const $ = id => document.getElementById(id);
 const emptyDetail = $("detail").innerHTML;
@@ -511,9 +519,11 @@ async function loadCity(city, saved = {}, keepList = false) {
   $("detail").innerHTML = emptyDetail;
   if (!keepList) { $("stops").replaceChildren(); $("geoMessage").hidden = true; }
   resetGeoBtn();
-  $("village").disabled = true; $("q").disabled = true; $("q").value = "";
+  document.title = BASE_TITLE;
+  $("village").disabled = true; $("q").disabled = !!city;
+  if (!keepList) $("q").value = "";
   $("village").innerHTML = '<option value="">先選行政區</option>';
-  if (!keepList) $("status").textContent = city ? "正在載入清運點…" : "按「定位」，或選擇行政區開始查詢。";
+  if (!keepList) $("status").textContent = city ? "正在載入清運點…" : DEFAULT_STATUS;
   if (!city) return;
   let data;
   try {
@@ -535,8 +545,6 @@ async function loadCity(city, saved = {}, keepList = false) {
   vSel.innerHTML = '<option value="">全部里</option>' + villages.map(v => `<option>${esc(v)}</option>`).join("");
   if (saved.village && villages.includes(saved.village)) vSel.value = saved.village;
   $("q").disabled = false;
-  vSel.onchange = renderStops;
-  $("q").oninput = renderStops;
   if (!keepList) renderStops();
   if (saved.stopKey) {
     const s = cityData.stops.find(s => stopKey(s) === saved.stopKey);
@@ -555,10 +563,37 @@ function markSelected() {
   document.querySelectorAll(".stop-item").forEach(e => e.classList.toggle("sel", !!selStop && e.dataset.addr === selStop[0]));
 }
 
+$("village").onchange = renderStops;
+$("q").oninput = renderStops;
+const searchTerms = () => $("q").value.split(/\s+/).map(normalize).filter(Boolean);
+
+// 沒選行政區時直接搜尋全台北市
+let searchVersion = 0;
+async function searchAll(terms) {
+  const version = ++searchVersion;
+  if (!terms.length) { $("stops").replaceChildren(); $("status").textContent = DEFAULT_STATUS; return; }
+  $("status").textContent = "正在搜尋全台北市…";
+  const results = await Promise.allSettled(cityNames.map(getCity));
+  if (version !== searchVersion || cityData || $("city").value) return;
+  const cities = results.filter(r => r.status === "fulfilled").map(r => r.value);
+  if (!cities.length) { $("status").textContent = "資料載入失敗，請檢查網路後重試。"; return; }
+  const hits = cities.flatMap(c => groupStops(c.stops.filter(s => terms.every(t => s.k.includes(t))), c).map(group => ({ data: c, group })));
+  $("status").textContent = `全台北市找到 ${hits.length} 個地點`;
+  const shown = hits.slice(0, 200);
+  $("stops").innerHTML = shown.map((h, i) => stopItemHTML(h.group, i)).join("") +
+    (hits.length > 200 ? `<div class="hint">還有 ${hits.length - 200} 個地點，請加上行政區或更多關鍵字</div>` : "") +
+    (hits.length === 0 ? `<div class="hint">找不到清運點 😢<br>試試只輸入路名，例如「復興南路」或「市場」</div>` : "");
+  $("stops").querySelectorAll(".stop-item").forEach(el => {
+    el.onclick = () => openGroup(shown[+el.dataset.i].data, shown[+el.dataset.i].group);
+  });
+  markSelected();
+}
+
 function renderStops() {
-  if (!cityData) return;
+  const terms = searchTerms();
+  if (!cityData) { if (!$("city").value) searchAll(terms); return; }
+  searchVersion++;
   const v = $("village").value;
-  const terms = $("q").value.split(/\s+/).map(normalize).filter(Boolean);
   let list = cityData.stops;
   if (v) list = list.filter(s => s[1] === v);
   if (terms.length) list = list.filter(s => terms.every(t => s.k.includes(t)));
@@ -567,10 +602,17 @@ function renderStops() {
   const shown = groups.slice(0, 200);
   $("stops").innerHTML = shown.map((g, i) => stopItemHTML(g, i)).join("") +
     (groups.length > 200 ? `<div class="hint">還有 ${groups.length - 200} 個地點，請用搜尋縮小範圍</div>` : "") +
-    (groups.length === 0 ? `<div class="hint">找不到清運點 😢<br>試試只輸入路名，例如「復興南路」或「市場」</div>` : "");
+    (groups.length === 0 ? `<div class="hint">找不到清運點 😢<br>試試只輸入路名，例如「復興南路」或「市場」${terms.length ? `<br><button type="button" class="btn map" id="searchAllBtn" style="margin-top:12px">改搜全台北市</button>` : ""}</div>` : "");
   [...$("stops").querySelectorAll(".stop-item")].forEach(el => {
     el.onclick = () => selectStop(soonestStop(shown[+el.dataset.i]));
   });
+  if ($("searchAllBtn")) $("searchAllBtn").onclick = async () => {
+    const q = $("q").value;
+    $("city").value = "";
+    await loadCity("");
+    $("q").value = q;
+    renderStops();
+  };
   markSelected();
 }
 
@@ -675,8 +717,9 @@ function renderDetail() {
         <button type="button" class="btn cal" onclick="downloadICS()">📅 加入日曆（每週提醒）</button>
         <span class="gcal-wrap" id="gcal"></span>
         <button type="button" class="btn fav" onclick="toggleFav()">${isFav(s) ? "💔 移除常用" : "⭐ 加入常用"}</button>
-        <button type="button" class="btn map" onclick="openMap()">🗺️ 地圖</button>
+        <button type="button" class="btn map" onclick="openMap()">🧭 導航</button>
         <button type="button" class="btn map" onclick="shareLink()">🔗 分享</button>
+        <button type="button" class="btn map${hasAlarm(s) ? " alarm-on" : ""}" onclick="toggleAlarm()" aria-pressed="${hasAlarm(s)}">${hasAlarm(s) ? "🔕 取消本頁提醒" : "🔔 開著本頁時提醒"}</button>
       </div>
       <details class="cal-opts">
         <summary>⚙️ 提醒設定：<span id="calSummary">${esc(calSummary(prefs))}</span></summary>
@@ -711,6 +754,8 @@ function updateDetail() {
   set(".big", !n ? "此清運點目前無收運資訊" : n.passed ? `表定已過 ${n.passedMin} 分鐘` : longCountdown(n.diff));
   set(".big-note", !n ? "" : n.passed ? "車可能還在路上，留意垃圾車音樂。" : n.soon ? "快到了！現在可以準備出門。" : "");
   box.querySelector(".countdown").classList.toggle("soon", !!n && n.soon);
+  const title = !n ? BASE_TITLE : `${n.passed ? "可能還在路上" : shortCountdown(n.diff)}・${s[2]}｜台北倒垃圾`;
+  if (document.title !== title) document.title = title;
   const [nG, nR, nF] = TYPES.map(t => nextOccur(s, t.idx, GRACE_MS));
   set(".sub", `🗑️ 垃圾 ${fmtD(nG)}｜♻️ 回收 ${fmtD(nR)}｜🥬 廚餘 ${fmtD(nF)}`);
   const today = todayBoxHTML(s, n), tb = box.querySelector(".today-box");
@@ -720,17 +765,91 @@ function updateDetail() {
 }
 
 // 每秒更新倒數（詳細資訊＋收藏卡片），只改文字不重建，避免鍵盤焦點跳走
-setInterval(() => { updateDetail(); updateFavTimes(); }, 1000);
+setInterval(() => { updateDetail(); updateFavTimes(); checkAlarm(); }, 1000);
+
+// ===== 小通知 =====
+let toastTimer = null;
+function toast(message, ms = 4000) {
+  const box = $("toast");
+  box.querySelector("span").textContent = message;
+  box.hidden = false;
+  clearTimeout(toastTimer);
+  if (ms) toastTimer = setTimeout(() => { box.hidden = true; }, ms);
+}
+$("toast").querySelector("button").onclick = () => { $("toast").hidden = true; };
+
+// ===== 離線提示 =====
+const syncOnline = () => { $("offline").hidden = navigator.onLine !== false; };
+addEventListener("online", syncOnline);
+addEventListener("offline", syncOnline);
+syncOnline();
+
+// ===== 開著本頁時提醒（通知＋震動＋提示音）=====
+// 網頁無法在關閉後推播；這是給「在家等車、頁面開著」的人用，長期提醒仍以日曆為主
+let audioCtx = null;
+const getAlarm = () => {
+  const a = readJSON("tpe-trash-alarm", null);
+  return a && typeof a.city === "string" && typeof a.stopKey === "string" ? a : null;
+};
+const hasAlarm = s => { const a = getAlarm(); return !!a && !!cityData && a.city === cityData.city && a.stopKey === stopKey(s); };
+async function toggleAlarm() {
+  const s = selStop;
+  if (hasAlarm(s)) {
+    storage.removeItem("tpe-trash-alarm");
+    toast("已取消本頁提醒");
+  } else {
+    try { audioCtx ||= new (window.AudioContext || window.webkitAudioContext)(); } catch {}
+    if ("Notification" in window && Notification.permission === "default") {
+      try { await Notification.requestPermission(); } catch {}
+    }
+    storage.setItem("tpe-trash-alarm", JSON.stringify({ city: cityData.city, stopKey: stopKey(s) }));
+    toast(`好的！垃圾車表定到達前 ${getCalPrefs().lead} 分鐘會提醒你。請保持本頁開啟；手機鎖定時可能延遲，建議同時加入日曆。`, 8000);
+  }
+  renderDetail();
+}
+function checkAlarm() {
+  const a = getAlarm();
+  if (!a) return;
+  const data = loadedCities.get(a.city);
+  if (!data) { if (cityNames.includes(a.city)) getCity(a.city).catch(() => {}); return; }
+  const s = data.stops.find(x => stopKey(x) === a.stopKey);
+  const n = s && describeNext(s);
+  if (!n || a.firedFor === n.t.getTime() || n.diff > getCalPrefs().lead * 60000) return;
+  storage.setItem("tpe-trash-alarm", JSON.stringify({ ...a, firedFor: n.t.getTime() }));
+  if (!n.passed) fireAlarm(s, n);
+}
+function fireAlarm(s, n) {
+  const message = `🚛 垃圾車約 ${Math.max(1, Math.ceil(n.diff / 60000))} 分鐘後到 ${s[0].replace(/^臺北市/, "")}（表定 ${s[2]}）`;
+  toast(message, 0);
+  try { navigator.vibrate?.([300, 150, 300, 150, 300]); } catch {}
+  try {
+    if (audioCtx) {
+      audioCtx.resume?.();
+      [0, 0.35, 0.7].forEach(offset => {
+        const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+        osc.frequency.value = 880; gain.gain.value = 0.15;
+        osc.connect(gain).connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime + offset); osc.stop(audioCtx.currentTime + offset + 0.2);
+      });
+    }
+  } catch {}
+  if ("Notification" in window && Notification.permission === "granted") {
+    const options = { body: message, icon: "assets/icon-192.png", tag: "tpe-trash-alarm" };
+    const fallback = () => { try { new Notification("台北倒垃圾", options); } catch {} };
+    if (navigator.serviceWorker) navigator.serviceWorker.getRegistration().then(reg => reg ? reg.showNotification("台北倒垃圾", options) : fallback(), fallback);
+    else fallback();
+  }
+}
 
 function openMap() {
-  window.open(`https://www.google.com/maps?q=${selStop[4]},${selStop[3]}`, "_blank");
+  window.open(`https://www.google.com/maps/dir/?api=1&destination=${selStop[4]},${selStop[3]}&travelmode=walking`, "_blank");
 }
 
 async function shareLink() {
   const url = location.href.replace(/[?&]openExternalBrowser=1/, "");
   const text = `🚛 ${selStop[0]} 的垃圾車時間表（台北市垃圾車倒數・sectools.tw）`;
   if (navigator.share) { try { await navigator.share({ title: text, text, url }); } catch {} }
-  else { try { await navigator.clipboard.writeText(url); alert("連結已複製！"); } catch { prompt("請複製以下連結", url); } }
+  else { try { await navigator.clipboard.writeText(url); toast("連結已複製！可以貼給家人了"); } catch { prompt("請複製以下連結", url); } }
 }
 
 // ===== 產生 .ics（每週重複 + 提醒）=====

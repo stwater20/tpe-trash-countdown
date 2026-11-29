@@ -20,3 +20,6 @@ td a{white-space:nowrap;font-size:13px}
 .links a span{color:var(--muted);font-size:11px;margin-left:4px}
 footer{border-top:1px solid var(--line);margin-top:36px;padding-top:18px;color:var(--muted);font-size:12px}
 @media(max-width:600px){th.r,td.r{display:none}td,th{padding:9px 8px}}
+.today{margin-top:16px;padding:12px 14px;border-radius:12px;background:var(--card2);border:1px solid var(--line);font-size:14px}.today b{color:var(--green)}
+.filter{display:block;width:100%;margin:0 0 12px;padding:11px 12px;min-height:46px;border:1px solid var(--line);border-radius:11px;background:var(--card);color:var(--text);font:inherit;font-size:15px}.filter[hidden]{display:none}
+tr.next td{background:#fbf3dc}.badge{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:10px;background:var(--green);color:#fff;font-size:11px;font-weight:700;vertical-align:2px}
