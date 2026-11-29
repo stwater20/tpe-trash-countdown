@@ -58,8 +58,19 @@ header { display:flex; justify-content:space-between; align-items:center; paddin
 .eyebrow { color:var(--green); font-size:12px; font-weight:700; letter-spacing:.15em; margin-bottom:12px; }
 h1 { font-size:clamp(30px,4vw,46px); line-height:1.3; letter-spacing:-.04em; font-weight:800; }
 header p { color:var(--muted); font-size:15px; margin-top:15px; }
-.hero-note { flex:0 0 250px; padding:23px; border:1px solid var(--line); border-radius:20px; transform:rotate(3deg); background:#e9eedc; color:#36513b; }
-.hero-note strong { display:block; font-size:27px; letter-spacing:2px; white-space:nowrap; margin:3px 0; }.hero-note span { font-size:12px; }
+.hero-art { flex:0 0 300px; text-align:center; }
+.bubble { position:relative; display:inline-block; max-width:270px; padding:10px 15px; border:1px solid var(--line); border-radius:16px; background:var(--card); color:var(--text); font-size:14px; line-height:1.6; box-shadow:0 6px 18px rgba(39,103,71,.08); }
+.bubble::after { content:""; position:absolute; left:56%; bottom:-7px; width:12px; height:12px; background:var(--card); border-right:1px solid var(--line); border-bottom:1px solid var(--line); transform:rotate(45deg); }
+.truck-art { display:block; width:100%; max-width:290px; height:auto; margin:2px auto 0; }
+.rest-tag { display:inline-block; margin-top:4px; padding:4px 12px; border-radius:20px; background:#e9eedc; color:#36513b; font-size:12px; }.rest-tag b { letter-spacing:1px; }
+.truck-art .truck { animation:bob 1.8s ease-in-out infinite; }.truck-art .wheel { transform-box:fill-box; transform-origin:center; animation:spin 1.4s linear infinite; }.truck-art .road { animation:road 1s linear infinite; }
+.truck-art .note { animation:float 3.2s ease-in-out infinite; opacity:0; }.truck-art .n2 { animation-delay:1.6s; }
+@keyframes bob { 50% { transform:translateY(-2px); } } @keyframes spin { to { transform:rotate(360deg); } } @keyframes road { to { stroke-dashoffset:24; } }
+@keyframes float { 0% { opacity:0; transform:translate(0,6px); } 30% { opacity:1; } 100% { opacity:0; transform:translate(-12px,-20px); } }
+.empty-art { width:150px; height:auto; margin-bottom:10px; }
+.cheer { margin-top:12px; padding-left:12px; border-left:3px solid #d6e5cc; color:var(--muted); font-size:13px; }
+.skyline { margin-top:38px; height:70px; overflow:hidden; }.skyline svg { display:block; width:100%; height:70px; }
+.skyline .mini-truck { animation:drive 45s linear infinite; }@keyframes drive { from { transform:translateX(-60px); } to { transform:translateX(1260px); } }
 .notice { display:flex; gap:10px; align-items:baseline; border-top:1px solid var(--line); border-bottom:1px solid var(--line); padding:13px 0; color:var(--muted); font-size:13px; margin-bottom:28px; }.notice b { color:var(--green); white-space:nowrap; }.notice a { white-space:nowrap; }
 .workspace { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:24px; align-items:start; }
 .panel { background:var(--card); border:1px solid var(--line); border-radius:22px; padding:24px; margin-bottom:20px; }
@@ -100,8 +111,8 @@ select,input[type=search] { width:100%; border:1px solid var(--line); background
 .districts { border-top:1px solid var(--line); margin-top:38px; padding-top:26px; }.districts h2 { font-size:19px; }.districts p { color:var(--muted); font-size:13px; margin:4px 0 14px; }.district-links { display:flex; flex-wrap:wrap; gap:8px; }.district-links a { padding:8px 14px; border:1px solid var(--line); border-radius:20px; background:var(--card); text-decoration:none; font-size:14px; }.district-links a:hover { background:var(--card2); }
 .share-site p a { white-space:nowrap; }
 footer { border-top:1px solid var(--line); padding-top:22px; color:var(--muted); font-size:11px; line-height:1.9; }footer p { display:none; }
-@media(max-width:760px) { body { padding:0 18px 28px; }.topbar { padding:17px 0; }.top-meta { display:none; }header { padding:32px 0 26px; }.has-favs header { display:none; }.hero-note { display:none; }header p { font-size:13px; }.workspace { grid-template-columns:1fr; gap:0; }#detail { position:static; }.empty-detail { min-height:220px; }.empty-icon { width:52px; height:52px; margin-bottom:15px; font-size:24px; }.panel,.result { padding:20px; border-radius:18px; }.notice { font-size:12px; }.share-site { flex-direction:column; align-items:flex-start; }.big { font-size:34px; }.fav-list { grid-template-columns:1fr; }.favs { margin:20px 0 20px; }.brand { font-size:15px; } }
-@media(prefers-reduced-motion:reduce) { * { scroll-behavior:auto!important; transition:none!important; } }
+@media(max-width:760px) { body { padding:0 18px 28px; }.topbar { padding:17px 0; }.top-meta { display:none; }header { padding:32px 0 26px; }.has-favs header { display:none; }header { flex-direction:column; align-items:stretch; gap:14px; }.hero-art { flex:none; display:flex; align-items:center; gap:6px; text-align:left; }.hero-art .bubble { flex:1; font-size:13px; }.bubble::after { left:auto; right:-7px; top:50%; bottom:auto; margin-top:-6px; border-bottom:0; border-top:1px solid var(--line); }.hero-art .truck-art { flex:0 0 140px; width:140px; margin:0; }.rest-tag { display:none; }.empty-art { width:110px; }.btns .btn.map,.btns .btn.fav { flex:1 1 calc(50% - 4px); }.skyline { margin-top:28px; }header p { font-size:13px; }.workspace { grid-template-columns:1fr; gap:0; }#detail { position:static; }.empty-detail { min-height:220px; }.empty-icon { width:52px; height:52px; margin-bottom:15px; font-size:24px; }.panel,.result { padding:20px; border-radius:18px; }.notice { font-size:12px; }.share-site { flex-direction:column; align-items:flex-start; }.big { font-size:34px; }.fav-list { grid-template-columns:1fr; }.favs { margin:20px 0 20px; }.brand { font-size:15px; } }
+@media(prefers-reduced-motion:reduce) { * { scroll-behavior:auto!important; transition:none!important; } .truck-art *,.skyline * { animation:none!important; } .truck-art .note { opacity:1; } }
 </style>
 </head>
 <body>
@@ -110,11 +121,28 @@ footer { border-top:1px solid var(--line); padding-top:22px; color:var(--muted);
   <div id="offline" class="offline" role="status" hidden>📴 目前離線：顯示上次載入的資料，倒數仍依表定時間計算。</div>
 
   <section class="favs" id="favPanel" aria-labelledby="favTitle" hidden>
-    <div class="favs-head"><h2 id="favTitle">我的清運點</h2><span>點卡片看詳細時刻與日曆</span></div>
+    <div class="favs-head"><h2 id="favTitle">我的清運點</h2><span id="favGreeting">點卡片看詳細時刻與日曆</span></div>
     <div class="fav-list" id="favList"></div>
   </section>
 
-  <header><div><div class="eyebrow">把時間留給生活</div><h1>倒垃圾，不必再追車。</h1><p>找到附近的清運點，掌握下一班時間。<br>收藏常用地點，讓每一天從容一點。</p></div><aside class="hero-note" aria-label="固定停收日"><span>這兩天，垃圾車休息</span><strong>週三・週日</strong><span>出門前，記得確認收運時間。</span></aside></header>
+  <header><div><div class="eyebrow">把時間留給生活</div><h1>倒垃圾，不必再追車。</h1><p>找到附近的清運點，掌握下一班時間。<br>收藏常用地點，讓每一天從容一點。</p></div><aside class="hero-art"><div class="bubble" id="greeting">把時間留給生活，倒垃圾的時間交給我提醒。</div>
+    <svg class="truck-art" viewBox="0 0 260 150" aria-hidden="true" focusable="false">
+      <circle cx="44" cy="84" r="24" fill="#d6e5cc"/><rect x="42" y="100" width="5" height="30" rx="2" fill="#b7c8ab"/>
+      <circle cx="227" cy="94" r="17" fill="#d6e5cc"/><rect x="225" y="106" width="4" height="24" rx="2" fill="#b7c8ab"/>
+      <line class="road" x1="12" y1="133" x2="248" y2="133" stroke="#cfd9cb" stroke-width="3" stroke-linecap="round" stroke-dasharray="14 10"/>
+      <text class="note" x="70" y="48" fill="#276747" font-size="20">♪</text><text class="note n2" x="96" y="36" fill="#356c76" font-size="16">♫</text>
+      <g class="truck">
+        <rect x="72" y="58" width="96" height="58" rx="10" fill="#276747"/><rect x="72" y="95" width="96" height="7" fill="#f0c75e"/>
+        <circle cx="105" cy="75" r="3.3" fill="#fff"/><circle cx="131" cy="75" r="3.3" fill="#fff"/>
+        <path d="M110 83 q8 7 16 0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <circle cx="98" cy="84" r="4" fill="#f3a7a7" opacity=".75"/><circle cx="138" cy="84" r="4" fill="#f3a7a7" opacity=".75"/>
+        <path d="M168 72 h24 q6 0 9 5 l13 18 v21 h-46 z" fill="#3f8a63"/><path d="M174 78 h17 q3 0 5 3 l9 13 h-31 z" fill="#e9f3ee"/>
+        <rect x="207" y="104" width="8" height="5" rx="2" fill="#f0c75e"/>
+        <g class="wheel"><circle cx="100" cy="119" r="13" fill="#233f35"/><circle cx="100" cy="119" r="5" fill="#dfe6dc"/><rect x="99" y="108" width="2" height="5" fill="#dfe6dc"/></g>
+        <g class="wheel"><circle cx="190" cy="119" r="13" fill="#233f35"/><circle cx="190" cy="119" r="5" fill="#dfe6dc"/><rect x="189" y="108" width="2" height="5" fill="#dfe6dc"/></g>
+      </g>
+    </svg>
+    <div class="rest-tag">每週 <b>三・日</b> 垃圾車休息</div></aside></header>
   <div class="notice"><b>收運提醒</b><span>週三、週日停收；特殊天候與節慶安排，請查看 <a href="https://www.dep.gov.taipei/" target="_blank" rel="noopener">環保局公告 ↗</a></span></div>
   <div class="workspace"><div>
   <section class="panel" aria-labelledby="searchTitle">
@@ -131,7 +159,22 @@ footer { border-top:1px solid var(--line); padding-top:22px; color:var(--muted);
   </div>
 
   <noscript><p class="notice">此查詢需要 JavaScript，請啟用後重新整理。</p></noscript>
-  <div id="detail"><div class="empty-detail"><span class="empty-icon" aria-hidden="true">◷</span><h2>下一班，幾點到？</h2><p>按「定位」、輸入路名或選擇行政區，再點選清運點。<br>這裡會顯示倒數與每週收運時間。</p></div></div>
+  <div id="detail"><div class="empty-detail"><svg class="truck-art empty-art" viewBox="0 0 260 150" aria-hidden="true" focusable="false">
+      <circle cx="44" cy="84" r="24" fill="#d6e5cc"/><rect x="42" y="100" width="5" height="30" rx="2" fill="#b7c8ab"/>
+      <circle cx="227" cy="94" r="17" fill="#d6e5cc"/><rect x="225" y="106" width="4" height="24" rx="2" fill="#b7c8ab"/>
+      <line class="road" x1="12" y1="133" x2="248" y2="133" stroke="#cfd9cb" stroke-width="3" stroke-linecap="round" stroke-dasharray="14 10"/>
+      <text class="note" x="70" y="48" fill="#276747" font-size="20">♪</text><text class="note n2" x="96" y="36" fill="#356c76" font-size="16">♫</text>
+      <g class="truck">
+        <rect x="72" y="58" width="96" height="58" rx="10" fill="#276747"/><rect x="72" y="95" width="96" height="7" fill="#f0c75e"/>
+        <circle cx="105" cy="75" r="3.3" fill="#fff"/><circle cx="131" cy="75" r="3.3" fill="#fff"/>
+        <path d="M110 83 q8 7 16 0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <circle cx="98" cy="84" r="4" fill="#f3a7a7" opacity=".75"/><circle cx="138" cy="84" r="4" fill="#f3a7a7" opacity=".75"/>
+        <path d="M168 72 h24 q6 0 9 5 l13 18 v21 h-46 z" fill="#3f8a63"/><path d="M174 78 h17 q3 0 5 3 l9 13 h-31 z" fill="#e9f3ee"/>
+        <rect x="207" y="104" width="8" height="5" rx="2" fill="#f0c75e"/>
+        <g class="wheel"><circle cx="100" cy="119" r="13" fill="#233f35"/><circle cx="100" cy="119" r="5" fill="#dfe6dc"/><rect x="99" y="108" width="2" height="5" fill="#dfe6dc"/></g>
+        <g class="wheel"><circle cx="190" cy="119" r="13" fill="#233f35"/><circle cx="190" cy="119" r="5" fill="#dfe6dc"/><rect x="189" y="108" width="2" height="5" fill="#dfe6dc"/></g>
+      </g>
+    </svg><h2>下一班，幾點到？</h2><p>按「定位」、輸入路名或選擇行政區，再點選清運點。<br>這裡會顯示倒數與每週收運時間。</p></div></div>
   </div>
 
   <section class="districts" aria-labelledby="districtTitle">
@@ -154,6 +197,10 @@ footer { border-top:1px solid var(--line); padding-top:22px; color:var(--muted);
     </div>
   </div>
 
+  <div class="skyline" aria-hidden="true"><svg viewBox="0 0 1200 80" preserveAspectRatio="xMidYMax slice" focusable="false">
+    <g fill="#e2e9dd"><rect x="0" y="34" width="40" height="46" rx="3"/><rect x="44" y="50" width="26" height="30" rx="3"/><rect x="74" y="28" width="34" height="52" rx="3"/><rect x="112" y="42" width="22" height="38" rx="3"/><rect x="138" y="20" width="30" height="60" rx="3"/><rect x="172" y="46" width="40" height="34" rx="3"/><rect x="216" y="32" width="24" height="48" rx="3"/><rect x="244" y="52" width="36" height="28" rx="3"/><rect x="284" y="24" width="28" height="56" rx="3"/><rect x="316" y="40" width="34" height="40" rx="3"/><rect x="354" y="56" width="30" height="24" rx="3"/><rect x="388" y="30" width="40" height="50" rx="3"/><rect x="432" y="44" width="26" height="36" rx="3"/><rect x="462" y="22" width="32" height="58" rx="3"/><rect x="498" y="50" width="38" height="30" rx="3"/><rect x="540" y="36" width="26" height="44" rx="3"/><rect x="570" y="54" width="30" height="26" rx="3"/><rect x="604" y="26" width="36" height="54" rx="3"/><rect x="644" y="42" width="28" height="38" rx="3"/><rect x="676" y="32" width="34" height="48" rx="3"/><rect x="714" y="50" width="26" height="30" rx="3"/><rect x="744" y="38" width="36" height="42" rx="3"/><rect x="784" y="54" width="30" height="26" rx="3"/><rect x="818" y="30" width="32" height="50" rx="3"/><rect x="940" y="34" width="30" height="46" rx="3"/><rect x="974" y="46" width="40" height="34" rx="3"/><rect x="1018" y="24" width="26" height="56" rx="3"/><rect x="1048" y="50" width="32" height="30" rx="3"/><rect x="1084" y="32" width="36" height="48" rx="3"/><rect x="1124" y="44" width="30" height="36" rx="3"/><rect x="1158" y="28" width="42" height="52" rx="3"/><path d="M899 0h2v10h-2z M894 8h12v6h-12z M889,14h22l-3,7h-16zM889,21h22l-3,7h-16zM889,28h22l-3,7h-16zM889,35h22l-3,7h-16zM889,42h22l-3,7h-16zM889,49h22l-3,7h-16zM889,56h22l-3,7h-16zM889,63h22l-3,7h-16z M886 70h28v10h-28z M892 70l-2-0 0 0" /></g>
+    <g class="mini-truck"><rect x="0" y="64" width="26" height="12" rx="3" fill="#276747"/><path d="M26 67h7l5 5v4h-12z" fill="#3f8a63"/><circle cx="7" cy="77" r="3" fill="#233f35"/><circle cx="31" cy="77" r="3" fill="#233f35"/></g>
+  </svg></div>
   <footer>
     <p style="max-width:560px;margin:0 auto 14px;">
       本站提供<strong>台北市垃圾車時間查詢</strong>：涵蓋士林、大安、信義、內湖、中山、萬華、北投、松山、大同、中正、南港、文山全市 12 區的垃圾車路線與表定抵達時間。
@@ -506,8 +553,8 @@ function toggleFav() {
   const list = getFavs();
   const key = stopKey(selStop);
   const i = list.findIndex(f => f.stopKey === key && f.city === cityData.city);
-  if (i >= 0) list.splice(i, 1);
-  else list.push({ city: cityData.city, village: selStop[1], name: selStop[0], stopKey: key });
+  if (i >= 0) { list.splice(i, 1); toast("已從常用移除"); }
+  else { list.push({ city: cityData.city, village: selStop[1], name: selStop[0], stopKey: key }); toast("收好了！之後打開網站，第一眼就會看到它 ⭐"); }
   saveFavs(list);
   renderFavs();
   renderDetail();
@@ -661,6 +708,38 @@ function todayBoxHTML(s, n) {
   return `<b>${when}</b><div class="chips">${chips}</div>`;
 }
 
+// ===== 一點溫柔的話 =====
+// 依台北時間的時段問候；依當下狀態挑一句打氣（同一天同一地點固定，不會每秒跳）
+function greeting() {
+  const h = tpeNow().getUTCHours(), w = tpeNow().getUTCDay();
+  if (w === 3 || w === 0) return h >= 5 && h < 12 ? "早安！今天垃圾車休息，你也慢慢來就好 ☕" : "今天垃圾車休息，你也給自己放個小假吧 ☕";
+  if (h >= 5 && h < 11) return "早安！今天也慢慢來就好，倒垃圾的時間我幫你記著 🌤";
+  if (h >= 11 && h < 17) return "午安，忙了半天，記得喝口水、伸個懶腰 🍵";
+  if (h >= 17 && h < 23) return "晚上好，辛苦一天了。倒完垃圾，就好好休息吧 🌙";
+  return "夜深了，早點休息。明天的事，明天再說就好 ✨";
+}
+const CHEERS = {
+  soon: ["快到了！穿上拖鞋慢慢走，來得及的 🩴", "車快到囉，記得帶鑰匙再出門 🔑", "準備出發！今天也把家照顧得很好 👍"],
+  passed: ["別急，車常常晚幾分鐘，深呼吸慢慢來 🌿", "就算這班錯過了也沒關係，下一班還在，不用自責。"],
+  today: ["今天也辛苦了，倒完垃圾就好好放鬆吧 🛋", "一件小事做好，也是很棒的一天。", "照顧好家，也別忘了照顧自己 💚", "時間到了會提醒你，現在先去做喜歡的事吧。"],
+  rest: ["今天垃圾車休息，你也好好休息吧 ☕", "停收日，把時間留給自己和家人。"],
+  later: ["今天的份已經結束了，明天再一起加油 🌙", "不用一直惦記著，交給日曆提醒就好。", "生活的小事慢慢來，你已經做得很好了。"]
+};
+function cheerFor(s, n) {
+  const now = tpeNow();
+  const pool = !n ? CHEERS.later : n.passed ? CHEERS.passed : n.soon ? CHEERS.soon
+    : dayNum(n.t) === dayNum(now) ? CHEERS.today : s[5][now.getUTCDay()] !== "1" ? CHEERS.rest : CHEERS.later;
+  let seed = dayNum(now);
+  for (const ch of s[0]) seed = (seed * 31 + ch.charCodeAt(0)) % 9973;
+  return pool[seed % pool.length];
+}
+function updateGreeting() {
+  const g = greeting();
+  if ($("greeting").textContent !== g) $("greeting").textContent = g;
+  if ($("favGreeting").textContent !== g) $("favGreeting").textContent = g;
+}
+updateGreeting();
+
 // ===== 提醒設定（提前幾分鐘、哪些項目）=====
 function getCalPrefs() {
   const p = readJSON("tpe-trash-cal", {});
@@ -702,6 +781,7 @@ function renderDetail() {
         <div class="big"></div>
         <div class="big-note"></div>
       </div>
+      <p class="cheer"></p>
       <div class="today-box"></div>
       <div class="sub"></div>
       <div class="wtable">
@@ -753,6 +833,7 @@ function updateDetail() {
   const set = (sel, text) => { const el = box.querySelector(sel); if (el.textContent !== text) el.textContent = text; };
   set(".big", !n ? "此清運點目前無收運資訊" : n.passed ? `表定已過 ${n.passedMin} 分鐘` : longCountdown(n.diff));
   set(".big-note", !n ? "" : n.passed ? "車可能還在路上，留意垃圾車音樂。" : n.soon ? "快到了！現在可以準備出門。" : "");
+  set(".cheer", cheerFor(s, n));
   box.querySelector(".countdown").classList.toggle("soon", !!n && n.soon);
   const title = !n ? BASE_TITLE : `${n.passed ? "可能還在路上" : shortCountdown(n.diff)}・${s[2]}｜台北倒垃圾`;
   if (document.title !== title) document.title = title;
@@ -765,7 +846,7 @@ function updateDetail() {
 }
 
 // 每秒更新倒數（詳細資訊＋收藏卡片），只改文字不重建，避免鍵盤焦點跳走
-setInterval(() => { updateDetail(); updateFavTimes(); checkAlarm(); }, 1000);
+setInterval(() => { updateDetail(); updateFavTimes(); checkAlarm(); updateGreeting(); }, 1000);
 
 // ===== 小通知 =====
 let toastTimer = null;
@@ -819,7 +900,7 @@ function checkAlarm() {
   if (!n.passed) fireAlarm(s, n);
 }
 function fireAlarm(s, n) {
-  const message = `🚛 垃圾車約 ${Math.max(1, Math.ceil(n.diff / 60000))} 分鐘後到 ${s[0].replace(/^臺北市/, "")}（表定 ${s[2]}）`;
+  const message = `🚛 垃圾車約 ${Math.max(1, Math.ceil(n.diff / 60000))} 分鐘後到 ${s[0].replace(/^臺北市/, "")}（表定 ${s[2]}），慢慢來，辛苦了！`;
   toast(message, 0);
   try { navigator.vibrate?.([300, 150, 300, 150, 300]); } catch {}
   try {
@@ -911,6 +992,7 @@ function downloadICS() {
   a.href = URL.createObjectURL(blob);
   a.download = `垃圾車提醒-${s[0]}.ics`;
   a.click();
+  toast("日曆檔下載好了！匯入後，這件事就可以放心交給手機記 📅", 6000);
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 

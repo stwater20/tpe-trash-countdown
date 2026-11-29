@@ -18,11 +18,11 @@
     const nextText = !next ? "" : `下一次：${next.d === 1 ? "明天" : next.d === 2 ? "後天" : ""}（週${WD[next.x]}），回收${kind(next.x)}。`;
     let html;
     if (flags[w] === "1" && nowMin <= toMin(last) + GRACE) {
-      html = `<b>今天（週${WD[w]}）有收運</b>：一般垃圾、廚餘、回收${kind(w)}。表定 ${first}～${last}。`;
+      html = `<b>今天（週${WD[w]}）有收運</b>：一般垃圾、廚餘、回收${kind(w)}。表定 ${first}～${last}。<span class="cheer">今天也辛苦了，倒完垃圾就好好休息吧 💚</span>`;
     } else if (flags[w] === "1") {
-      html = `<b>今天的收運已結束。</b>${nextText}`;
+      html = `<b>今天的收運已結束。</b>${nextText}<span class="cheer">今天的份完成了，好好休息 🌙</span>`;
     } else {
-      html = `<b>今天（週${WD[w]}）停收。</b>${nextText}`;
+      html = `<b>今天（週${WD[w]}）停收。</b>${nextText}<span class="cheer">垃圾車休息，你也放鬆一下吧 ☕</span>`;
     }
     today.innerHTML = html;
     today.hidden = false;
