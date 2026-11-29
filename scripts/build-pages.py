@@ -26,7 +26,7 @@ def app_hash(city, stop):
     return "#" + quote(f"{city}~{stop[1]}~{key}", safe="")
 
 
-def page(title, description, canonical, depth, body, ld):
+def page(title, description, canonical, depth, body, ld, attrs=""):
     up = "../" * depth
     return f"""<!DOCTYPE html>
 <html lang="zh-Hant-TW">
@@ -50,9 +50,10 @@ def page(title, description, canonical, depth, body, ld):
 <link rel="manifest" href="{up}manifest.webmanifest">
 <link rel="stylesheet" href="{up}assets/page.css">
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
+<script src="{up}assets/page.js" defer></script>
 </head>
 <body>
-<main class="wrap">
+<main class="wrap"{attrs}>
 <nav class="top" aria-label="網站導覽"><a href="{up}"><img class="mark" src="{up}assets/icon.svg" alt="" width="30" height="30"> 台北倒垃圾</a></nav>
 {body}
 <footer>資料來源：<a href="https://data.taipei/dataset/detail?id=6bb3304b-4f46-4bb0-8cd1-60c66dcd1cae" rel="noopener">臺北市資料大平臺「臺北市垃圾車點位路線資訊」</a>，每月自動更新。表定時間僅供參考，實際以現場為準；颱風、節慶停收請看<a href="https://www.dep.gov.taipei/" rel="noopener">環保局公告</a>。<br>由 <a href="https://sectools.tw/">sectools.tw</a> 製作的生活小工具・姊妹站：<a href="https://ntpc-trash-countdown.sectools.tw/">新北市垃圾車時間查詢</a></footer>
@@ -96,6 +97,24 @@ def stop_rows(city, stops, depth):
     )
 
 
+def page_attrs(stops):
+    # 全部清運點的收運日相同時，才讓 page.js 顯示「今天有沒有收」
+    first, last = time_range(stops)
+    flag_sets = {f for s in stops for f in (s[5], s[6], s[7])}
+    flags = flag_sets.pop() if len(flag_sets) == 1 else ""
+    return f' data-flags="{esc(flags)}" data-first="{esc(first)}" data-last="{esc(last)}"'
+
+
+TODAY = '<p id="today" class="today" role="status" hidden></p>'
+
+
+def filter_box(placeholder):
+    return (
+        f'<input type="search" id="filter" class="filter" placeholder="{esc(placeholder)}" aria-label="{esc(placeholder)}" hidden>'
+        '<p id="filterEmpty" class="lead" hidden>沒有符合的項目，試試只輸入路名。</p>'
+    )
+
+
 def time_range(stops):
     times = sorted(s[2] for s in stops)
     return times[0], times[-1]
@@ -136,9 +155,11 @@ def main():
             body = f"""<p class="crumb"><a href="../../">台北市</a> › <a href="../">{esc(city)}</a> › {esc(v)}</p>
 <h1>{esc(city)}{esc(v)}垃圾車時間</h1>
 <p class="lead">共 {len(vstops)} 個清運點，表定 {esc(first)}～{esc(last)} 抵達。點「倒數＋日曆」可看下一班倒數、加入每週提醒。資料更新：{esc(updated)}</p>
+{TODAY}
 <a class="cta" href="../../#{quote(f'{city}~{v}', safe='')}">🚛 開啟即時倒數</a>
 {RULES}
 <h2>{esc(v)}清運點與抵達時間</h2>
+{filter_box("篩選路名、地標，例如：公園、二段")}
 {stop_rows(city, vstops, 2)}
 <h2>{esc(city)}其他里</h2>
 <div class="links">{"".join(f'<a href="../{quote(o)}/">{esc(o)}</a>' for o in others)}</div>"""
@@ -147,7 +168,7 @@ def main():
             ]
             out = ROOT / city / v / "index.html"
             out.parent.mkdir(parents=True, exist_ok=True)
-            out.write_text(page(title, desc, v_url, 2, body, ld), "utf-8")
+            out.write_text(page(title, desc, v_url, 2, body, ld, page_attrs(vstops)), "utf-8")
 
         # ---- 行政區頁 ----
         first, last = time_range(stops)
@@ -159,10 +180,12 @@ def main():
         body = f"""<p class="crumb"><a href="../">台北市</a> › {esc(city)}</p>
 <h1>{esc(city)}垃圾車時間查詢</h1>
 <p class="lead">{len(names)} 個里、{len(stops)} 個清運點，表定 {esc(first)}～{esc(last)} 收運。選你家的里，看每個清運點幾點到。資料更新：{esc(updated)}</p>
+{TODAY}
 <a class="cta" href="../#{quote(city, safe='')}">🚛 開啟即時倒數與定位</a>
 {RULES}
 <h2>選擇里別</h2>
-<div class="links">{"".join(f'<a href="{quote(v)}/">{esc(v)}<span>{len(villages[v])} 點</span></a>' for v in names)}</div>
+{filter_box("篩選里名")}
+<div class="links" id="villages">{"".join(f'<a href="{quote(v)}/">{esc(v)}<span>{len(villages[v])} 點</span></a>' for v in names)}</div>
 <h2>其他行政區</h2>
 <div class="links">{"".join(f'<a href="../{quote(o["name"])}/">{esc(o["name"])}</a>' for o in index["cities"] if o["name"] != city)}</div>"""
         faq = {
@@ -188,7 +211,7 @@ def main():
             ],
         }
         ld = [breadcrumbs([("台北市垃圾車時間查詢", SITE), (city, city_url)]), faq]
-        (ROOT / city / "index.html").write_text(page(title, desc, city_url, 1, body, ld), "utf-8")
+        (ROOT / city / "index.html").write_text(page(title, desc, city_url, 1, body, ld, page_attrs(stops)), "utf-8")
 
     lastmod = "-".join(f"{int(p):02d}" for p in updated.split("/"))
     sitemap = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
