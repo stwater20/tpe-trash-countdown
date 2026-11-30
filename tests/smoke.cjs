@@ -46,7 +46,7 @@ const assert = require('node:assert/strict');
   assert.equal(await page.locator('#city').inputValue(),'大安區');
   assert.equal(await page.locator('button.stop-item').count(),20, 'nearest list is kept after choosing a stop');
   assert.match(await page.locator('.today-box').innerText(), /可以丟/);
-  await page.getByRole('button',{name:'⭐ 加入常用',exact:true}).click();
+  await page.getByRole('button',{name:'加入常用',exact:true}).click();
   assert.equal(await page.locator('.fav-item').count(),1);
   assert.match(await page.locator('.fav-next').innerText(), /還有|天後|已過/);
   page.once('dialog', d => d.accept('家'));
@@ -67,7 +67,7 @@ const assert = require('node:assert/strict');
   // Search normalization: Chinese numerals, 臺/台, full-width digits.
   assert.equal(await page.evaluate(() => normalize('臺北市中山北路二段１２號')), '台北市中山北路2段12號');
   assert.equal(await page.evaluate(() => normalize('一百零五巷')), '105巷');
-  const cal=page.getByRole('button',{name:'📅 加入日曆（每週提醒）'});
+  const cal=page.getByRole('button',{name:'加入日曆（每週提醒）'});
   await cal.focus(); await page.waitForTimeout(1200);
   assert(await cal.evaluate(e=>e===document.activeElement));
   const downloadICS=async()=>{const p=page.waitForEvent('download'); await cal.click(); return require('node:fs').readFileSync(await (await p).path(),'utf8');};
@@ -87,8 +87,8 @@ const assert = require('node:assert/strict');
   await page.selectOption('#calLead','10');
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   // Keep-page-open alert: fires a toast when the run is within the lead time.
-  await page.getByRole('button',{name:'🔔 開著本頁時提醒'}).click();
-  await page.getByRole('button',{name:'🔕 取消本頁提醒'}).waitFor();
+  await page.getByRole('button',{name:'開著本頁時提醒'}).click();
+  await page.getByRole('button',{name:'取消本頁提醒'}).waitFor();
   await page.evaluate(()=>{window._describeNext=describeNext; window.describeNext=()=>({t:new Date(Date.now()+3e5),diff:3e5,passed:false,passedMin:1,soon:true});});
   await page.locator('#toast',{hasText:'分鐘後到'}).waitFor();
   await page.evaluate(()=>{window.describeNext=window._describeNext;});
@@ -152,6 +152,23 @@ const assert = require('node:assert/strict');
   await page.locator('tbody a').first().click();
   await page.locator('.result').waitFor();
   assert((await page.locator('.sname').innerText()).includes(stopName));
+  // "Is there a truck today" page is computed from weekly rules in Taipei time.
+  await page.goto('http://localhost/' + encodeURIComponent('今天有垃圾車嗎') + '/');
+  assert(await page.locator('#today').isVisible());
+  assert(await page.locator('#tomorrow').isVisible());
+  assert.equal(await page.locator('table.week tr.now').count(),1);
+  // Translated pages: static text at build time, dynamic text through t(); data stays shared.
+  for (const [lang, h1, cal] of [['en','No more chasing','Add to calendar'],['vi','Đổ rác','Thêm vào lịch'],['id','Buang sampah','Tambah ke kalender']]) {
+    await page.goto(`http://localhost/${lang}/`);
+    assert.equal(await page.getAttribute('html','lang'), lang);
+    assert.match(await page.locator('h1').innerText(), new RegExp(h1));
+    await page.selectOption('#city','大安區');
+    await page.locator('button.stop-item').first().click();
+    await page.locator('.result').waitFor();
+    assert.match(await page.locator('.btn.cal').innerText(), new RegExp(cal));
+    for (const sel of ['.next-label','.today-box b','.btns','.cal-opts','.legend','.sub'])
+      assert(!/[\u4e00-\u9fff]/.test(await page.locator(sel).innerText()), `${lang} ${sel} has untranslated text`);
+  }
   assert.deepEqual(errors,[]);
   // LINE in-app browser gets a hint to reopen in the system browser.
   const line = await browser.newPage({serviceWorkers:'block', userAgent:'Mozilla/5.0 (iPhone) AppleWebKit Mobile Line/14.0.0'});
@@ -159,5 +176,5 @@ const assert = require('node:assert/strict');
   await line.goto((process.env.TEST_URL || 'http://localhost/') + '#' + encodeURIComponent('大安區'));
   await line.locator('button.stop-item').first().click();
   assert.match(await line.locator('.inapp a').getAttribute('href'), /openExternalBrowser=1/);
-  await browser.close(); console.log('PASS: citywide search, page alert, tab title, offline banner, static today/filter, mobile layout, citywide geolocation, grouped stops, grace period, normalized search, fav countdown/rename, reminder options, Google Calendar, LINE hint, static district pages, selection, storage recovery, favorites, stable focus, calendar, empty district, retry and search');
+  await browser.close(); console.log('PASS: translated pages, today page, citywide search, page alert, tab title, offline banner, static today/filter, mobile layout, citywide geolocation, grouped stops, grace period, normalized search, fav countdown/rename, reminder options, Google Calendar, LINE hint, static district pages, selection, storage recovery, favorites, stable focus, calendar, empty district, retry and search');
 })().catch(e=>{console.error(e);process.exit(1)});
