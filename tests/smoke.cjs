@@ -41,6 +41,8 @@ const assert = require('node:assert/strict');
   await page.click('#geoBtn');
   await page.locator('#status',{hasText:'離你最近'}).waitFor();
   assert.equal(await page.locator('button.stop-item').count(),20);
+  assert.equal(await page.locator('#city').inputValue(),'大安區', 'district is filled in from the nearest stop');
+  assert.notEqual(await page.locator('#village').inputValue(),'', 'village is filled in from the nearest stop');
   await page.locator('button.stop-item').first().click();
   await page.locator('.result').waitFor();
   assert.equal(await page.locator('#city').inputValue(),'大安區');

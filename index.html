@@ -446,8 +446,13 @@ function geoLocate() {
       nearest.push({ d: r.d, data: r.c, group: r.c.byAddr.get(r.s[0]) });
       if (nearest.length === 20) break;
     }
-    $("village").value = "";
+    // 自動帶入最近清運點的行政區與里別（清單仍顯示最近 20 個地點）
     $("q").value = "";
+    const first = nearest[0];
+    if (first) {
+      $("city").value = first.data.city;
+      await loadCity(first.data.city, { village: first.group[0][1] }, true);
+    }
     $("status").textContent = t("離你最近的 {n} 個清運點（直線距離）", { n: nearest.length });
     if (nearest[0] && nearest[0].d > 5000) {
       showGeoMessage(t("最近的清運點在 {d} 外，你可能不在台北市。可改用行政區與路名查詢。", { d: fmtDist(nearest[0].d) }));
@@ -457,6 +462,9 @@ function geoLocate() {
       el.onclick = () => openGroup(nearest[+el.dataset.i].data, nearest[+el.dataset.i].group);
     });
     markSelected();
+    // 手機上自動往下捲到結果清單
+    $("stops").scrollTop = 0;
+    if (matchMedia("(max-width: 760px)").matches) document.querySelector(".filters").scrollIntoView({ behavior: "smooth", block: "start" });
   }, err => {
     if (version !== loadVersion) return;
     resetGeoBtn();
