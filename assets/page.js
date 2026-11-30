@@ -28,8 +28,20 @@
     today.hidden = false;
   }
 
+  // ---- 「今天有垃圾車嗎」頁：明天狀態與一週表標示今天 ----
+  const tomorrow = document.getElementById("tomorrow");
+  if (tomorrow && /^[01]{7}$/.test(flags)) {
+    const x = (w + 1) % 7;
+    tomorrow.innerHTML = flags[x] === "1"
+      ? `<b>明天（週${WD[x]}）有收運</b>：一般垃圾、廚餘、回收${kind(x)}。`
+      : `<b>明天（週${WD[x]}）停收。</b>`;
+    tomorrow.hidden = false;
+  }
+  const weekRow = document.querySelector(`table.week tr[data-wd="${w}"]`);
+  if (weekRow) weekRow.classList.add("now");
+
   // ---- 里頁：標示今天的下一班 ----
-  const rows = [...document.querySelectorAll("tbody tr")];
+  const rows = [...document.querySelectorAll("table.stops tbody tr")];
   if (rows.length && flags[w] === "1") {
     const next = rows.find(tr => toMin(tr.querySelector("td.t").textContent) >= nowMin - GRACE);
     if (next) {

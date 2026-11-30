@@ -24,3 +24,8 @@ footer{border-top:1px solid var(--line);margin-top:36px;padding-top:18px;color:v
 .filter{display:block;width:100%;margin:0 0 12px;padding:11px 12px;min-height:46px;border:1px solid var(--line);border-radius:11px;background:var(--card);color:var(--text);font:inherit;font-size:15px}.filter[hidden]{display:none}
 tr.next td{background:#fbf3dc}.badge{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:10px;background:var(--green);color:#fff;font-size:11px;font-weight:700;vertical-align:2px}
 .today .cheer{display:block;margin-top:4px;color:var(--muted);font-size:13px}
+.source{margin-top:12px;color:var(--muted);font-size:12px}
+table.week th{font-size:14px;color:var(--text);background:var(--card)}table.week tr.off td{color:var(--muted)}table.week tr.now th,table.week tr.now td{background:#fbf3dc;font-weight:700}
+#tomorrow{margin-top:8px;background:var(--card)}
+.ic{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.2em;margin-right:6px}
+.cta{display:inline-flex;align-items:center}.rules b .ic{color:var(--green)}
