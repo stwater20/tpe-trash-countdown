@@ -16,6 +16,8 @@ SITE = "https://tpe-trash-countdown.sectools.tw/"
 DISTRICT_DIR = re.compile(r"^[一-鿿]+區$")
 DATASET = "https://data.taipei/dataset/detail?id=6bb3304b-4f46-4bb0-8cd1-60c66dcd1cae"
 TODAY_DIR = "今天有垃圾車嗎"
+# 官方將瑞光路 112 巷的清運點從舊資料的「瑞元里」更正為湖元里。
+VILLAGE_REDIRECTS = {"內湖區": {"瑞元里": "湖元里"}}
 ROMAN = {"中正區": "Zhongzheng", "大同區": "Datong", "中山區": "Zhongshan", "松山區": "Songshan", "大安區": "Da'an", "萬華區": "Wanhua",
          "信義區": "Xinyi", "士林區": "Shilin", "北投區": "Beitou", "內湖區": "Neihu", "南港區": "Nangang", "文山區": "Wenshan"}
 WD = "日一二三四五六"
@@ -159,6 +161,30 @@ def time_range(stops):
     return times[0], times[-1]
 
 
+def overnight_note(last):
+    if last.startswith("24:"):
+        return '<p class="source">表定時間 24:xx 指同一收運班次的隔天凌晨，例如 24:11 是隔天 00:11。</p>'
+    return ""
+
+
+def write_village_redirect(city, old, new):
+    target = f"../{quote(new)}/"
+    canonical = f"{SITE}{quote(city)}/{quote(new)}/"
+    old_dir = ROOT / city / old
+    old_dir.mkdir(parents=True, exist_ok=True)
+    (old_dir / "index.html").write_text(f"""<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="refresh" content="0; url={target}">
+<link rel="canonical" href="{canonical}">
+<title>{esc(city)}{esc(new)}垃圾車時間</title>
+</head>
+<body><p>清運點資料已更新，請到<a href="{target}">{esc(city)}{esc(new)}垃圾車時間表</a>。</p></body>
+</html>
+""", "utf-8")
+
+
 def main():
     index = json.loads((ROOT / "data/index.json").read_text("utf-8"))
     updated = index["updated"]
@@ -194,7 +220,7 @@ def main():
             body = f"""<p class="crumb"><a href="../../">台北市</a> › <a href="../">{esc(city)}</a> › {esc(v)}</p>
 <h1>{esc(city)}{esc(v)}垃圾車時間</h1>
 <p class="lead">共 {len(vstops)} 個清運點，表定 {esc(first)}～{esc(last)} 抵達。點「倒數＋日曆」可看下一班倒數、加入每週提醒。資料更新：{esc(updated)}</p>
-{TODAY}
+{TODAY}{overnight_note(last)}
 <a class="cta" href="../../#{quote(f'{city}~{v}', safe='')}">{icon("truck")}開啟即時倒數</a>
 {RULES}
 <h2>{esc(v)}清運點與抵達時間</h2>
@@ -221,7 +247,7 @@ def main():
         body = f"""<p class="crumb"><a href="../">台北市</a> › {esc(city)}</p>
 <h1>{esc(city)}垃圾車時間查詢</h1>
 <p class="lead">{len(names)} 個里、{len(stops)} 個清運點，表定 {esc(first)}～{esc(last)} 收運。選你家的里，看每個清運點幾點到。資料更新：{esc(updated)}</p>
-{TODAY}
+{TODAY}{overnight_note(last)}
 <a class="cta" href="../#{quote(city, safe='')}">{icon("truck")}開啟即時倒數與定位</a>
 {RULES}
 <h2>選擇里別</h2>
@@ -254,6 +280,9 @@ def main():
         }
         ld = [breadcrumbs([("台北市垃圾車時間查詢", SITE), (city, city_url)]), faq, webpage_ld(title, city_url, updated)]
         (ROOT / city / "index.html").write_text(page(title, desc, city_url, 1, body, ld, page_attrs(stops)), "utf-8")
+        for old, new in VILLAGE_REDIRECTS.get(city, {}).items():
+            if old not in villages and new in villages:
+                write_village_redirect(city, old, new)
 
     urls.append(build_today(index, updated))
     urls.extend(build_lang_pages())
@@ -297,7 +326,7 @@ def build_today(index, updated):
     body = f"""<p class="crumb"><a href="../">台北市</a> › 今天有垃圾車嗎</p>
 <h1>台北市今天有垃圾車嗎？</h1>
 <p class="lead">台北市垃圾車每週一、二、四、五、六收運，週三、週日停收。下方依台北時間自動顯示今天和明天的狀態；全市 12 區 {len(all_stops):,} 個清運點，表定 {esc(first)}～{esc(last)}。</p>
-{TODAY}
+{TODAY}{overnight_note(last)}
 <p id="tomorrow" class="today" role="status" hidden></p>
 <a class="cta" href="../">{icon("truck")}查我家清運點的下一班倒數</a>
 <h2>一週收運表</h2>

@@ -5,11 +5,12 @@ const assert = require('node:assert/strict');
   const page = await browser.newPage({serviceWorkers:'block', viewport:{width:390,height:844}, timezoneId:'America/Los_Angeles'});
   const errors=[]; page.on('pageerror', e=>errors.push(e.message));
   await page.addInitScript(()=>localStorage.setItem('tpe-trash-favs','broken json'));
-  if (!process.env.TEST_URL) await page.route('http://localhost/**', async route => {
+  const serveLocalFile = async route => {
     const pathname = decodeURIComponent(new URL(route.request().url()).pathname);
     const file = require('node:path').join(__dirname, '..', pathname.endsWith('/') ? pathname + 'index.html' : pathname);
     await route.fulfill({path:file});
-  });
+  };
+  if (!process.env.TEST_URL) await page.route('http://localhost/**', serveLocalFile);
   await page.goto(process.env.TEST_URL || 'http://localhost/');
   assert(await page.evaluate(() => Math.abs(tpeNow().getTime() - Date.now() - 8 * 3600000) < 1000));
   await page.selectOption('#city','大安區');
@@ -172,6 +173,51 @@ const assert = require('node:assert/strict');
       assert(!/[\u4e00-\u9fff]/.test(await page.locator(sel).innerText()), `${lang} ${sel} has untranslated text`);
   }
   assert.deepEqual(errors,[]);
+  const timing = await browser.newPage({ serviceWorkers: 'block', timezoneId: 'America/Los_Angeles' });
+  if (!process.env.TEST_URL) await timing.route('http://localhost/**', serveLocalFile);
+  // Tuesday 23:50 in Taipei. Tuesday's extended-hour pickup takes place on Wednesday.
+  await timing.clock.setFixedTime(new Date('2026-12-01T15:50:00Z'));
+  await timing.goto(process.env.TEST_URL || 'http://localhost/');
+  await timing.selectOption('#city', '士林區');
+  await timing.locator('button.stop-item').first().waitFor();
+  await timing.getByRole('checkbox', { name: '按下次收運排序' }).check();
+  const nextPickup = timing.locator('button.stop-item').first();
+  assert.match(await nextPickup.innerText(), /文林路16號對面[\s\S]*明天[\s\S]*00:11/);
+  await nextPickup.click();
+  assert.match(await timing.locator('.today-box').innerText(), /明天 00:11[\s\S]*立體類/);
+  const midnightCalendar = new URL(await timing.locator('a.gcal').first().getAttribute('href'));
+  assert.equal(midnightCalendar.searchParams.get('dates'), '20261202T001100/20261202T002100');
+  assert.equal(midnightCalendar.searchParams.get('recur'), 'RRULE:FREQ=WEEKLY;BYDAY=TU,WE,FR,SA,SU');
+  const midnightDownload = timing.waitForEvent('download');
+  await timing.locator('.btn.cal').click();
+  const midnightICS = require('node:fs').readFileSync(await (await midnightDownload).path(), 'utf8');
+  assert.match(midnightICS, /DTSTART;TZID=Asia\/Taipei:20261202T001100\r\n/);
+  assert.match(midnightICS, /RRULE:FREQ=WEEKLY;BYDAY=TU,WE,FR,SA,SU\r\n/);
+  await timing.evaluate(() => {
+    navigator.geolocation.getCurrentPosition = success => { window.completeGeo = success; };
+  });
+  await timing.click('#geoBtn');
+  await timing.fill('#q', '文林路16號');
+  await timing.evaluate(() => window.completeGeo({ coords: { latitude: 25.026, longitude: 121.543 } }));
+  assert.equal(await timing.locator('#q').inputValue(), '文林路16號');
+  assert.equal(await timing.locator('#city').inputValue(), '士林區');
+  const oldKey = '臺北市士林區文林路16號對面|23:59|文林-2 第3車';
+  await timing.evaluate(key => {
+    localStorage.setItem('tpe-trash-favs', JSON.stringify([
+      { city: '士林區', village: '義信里', name: '文林路16號對面', stopKey: key }
+    ]));
+  }, oldKey);
+  await timing.goto(new URL('#' + encodeURIComponent(`士林區~義信里~${oldKey}`), timing.url()).href);
+  await timing.reload();
+  await timing.getByRole('button', { name: '移除常用', exact: true }).waitFor();
+  assert.equal(await timing.locator('.fav-time').innerText(), '00:11');
+  await timing.selectOption('#city', '');
+  await timing.fill('#q', '大安區 安和路2段69巷2號');
+  await timing.locator('button.stop-item', { hasText: '安和路2段69巷2號' }).waitFor();
+  const oldVillage = new URL('內湖區/瑞元里/', process.env.TEST_URL || 'http://localhost/');
+  await timing.goto(oldVillage.href);
+  await timing.locator('h1', { hasText: '內湖區湖元里垃圾車時間' }).waitFor();
+  await timing.close();
   // LINE in-app browser gets a hint to reopen in the system browser.
   const line = await browser.newPage({serviceWorkers:'block', userAgent:'Mozilla/5.0 (iPhone) AppleWebKit Mobile Line/14.0.0'});
   if (!process.env.TEST_URL) await line.route('http://localhost/**', r => r.fulfill({path:require('node:path').join(__dirname,'..',decodeURIComponent(new URL(r.request().url()).pathname).replace(/\/$/,'/index.html'))}));

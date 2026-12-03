@@ -91,8 +91,13 @@ select,input[type=search] { width:100%; border:1px solid var(--line); background
 .btn { display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:44px; padding:11px 17px; border:1px solid transparent; border-radius:11px; font-size:13px; font-weight:700; background:var(--card2); color:var(--text); }
 .btn:hover { filter:brightness(.96); }.btn.geo { width:100%; background:var(--green); color:#fff; font-size:14px; }.btn.cal { background:var(--green); color:var(--btn-cal-text); }.btn.map,.btn.fav,.btn.gcal { border-color:var(--line); background:var(--card); }.btn.fav { color:var(--yellow); }.btn.gcal { color:var(--green); text-align:center; text-decoration:none; display:inline-flex; align-items:center; justify-content:center; }
 #status { font-size:12px; color:var(--muted); margin-top:12px; border-bottom:1px solid var(--line); padding-bottom:10px; }
+.result-sort { display:flex; align-items:center; gap:8px; min-height:44px; width:fit-content; color:var(--green); font-size:13px; font-weight:700; cursor:pointer; }
+.result-sort[hidden] { display:none; }
+.result-sort input { width:18px; height:18px; accent-color:var(--green); }
 .stops { max-height:340px; overflow:auto; margin-top:6px; padding:3px; scrollbar-width:thin; scrollbar-color:var(--line) transparent; }
 .stop-item { width:100%; display:flex; justify-content:space-between; align-items:center; gap:14px; padding:14px 10px; border:0; border-bottom:1px solid var(--line); background:transparent; color:var(--text); text-align:left; font-size:14px; border-radius:9px; }.stop-item:hover,.stop-item.sel { background:var(--card2); }.stop-item.sel { box-shadow:inset 3px 0 var(--green); }.stop-item .v { display:inline-block; color:var(--muted); font-size:11px; margin-top:5px; }.stop-item .tcol { text-align:right; flex:none; }.stop-item .t { display:block; line-height:1.4; color:var(--green); font-size:17px; font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap; }.dist { display:block; font-size:11px; color:var(--muted); white-space:nowrap; }
+.stop-item .stop-day { display:block; color:var(--muted); font-size:11px; }
+.stop-item .stop-name { min-width:0; overflow-wrap:anywhere; }
 #detail { position:sticky; top:24px; }.empty-detail { min-height:460px; border:1px dashed var(--line); border-radius:22px; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; padding:35px; background:var(--card2); }.empty-icon { width:78px; height:78px; display:grid; place-items:center; border-radius:50%; border:1px solid var(--line); background:var(--card); color:var(--green); margin-bottom:24px; font-size:32px; }.empty-detail h2 { font-size:20px; margin-bottom:9px; }.empty-detail p { max-width:260px; color:var(--muted); font-size:13px; }
 .result { border:1px solid var(--line); border-radius:22px; background:var(--card); padding:28px; }.sname { font-size:20px; font-weight:800; line-height:1.5; }.sname .ic { color:var(--green); margin-right:4px; }.route { color:var(--muted); font-size:12px; margin-top:7px; }.slots { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:14px; font-size:12px; color:var(--muted); }.slot { border:1px solid var(--line); background:var(--card); color:var(--text); border-radius:10px; padding:5px 11px; min-height:44px; font-size:14px; font-weight:700; font-variant-numeric:tabular-nums; }.slot small { display:block; font-weight:400; font-size:11px; color:var(--muted); }.slot.sel { border-color:var(--green); background:var(--card2); color:var(--green); }
 .countdown { margin-top:22px; padding:12px 16px; border-radius:16px; background:var(--card2); border:1px solid transparent; }.countdown.soon { background:var(--soon-bg); border-color:var(--soon-line); }.countdown.soon .next-label,.countdown.soon .big { color:var(--yellow); }.big-note { font-size:12px; color:var(--yellow); font-weight:700; }.big-note:empty { display:none; }
@@ -161,8 +166,9 @@ footer { border-top:1px solid var(--line); padding-top:22px; color:var(--muted);
     <div class="or" data-i18n>atau cari manual</div>
     <div class="filters"><div><label class="field-label" for="city" data-i18n>Distrik</label><select id="city"><option data-i18n>Memuat…</option></select></div><div><label class="field-label" for="village" data-i18n>Kelurahan (里)</label><select id="village" disabled><option data-i18n>Pilih distrik dulu</option></select></div></div>
     <label class="field-label" for="q" data-i18n>Cari titik (nama jalan atau tempat dalam bahasa Mandarin)</label>
-    <input type="search" id="q" placeholder="mis. 中山北路, 公園 (taman), 市場 (pasar)">
+    <input type="search" id="q" placeholder="mis. 中山北路, 公園 (taman), 市場 (pasar)" disabled>
     <p id="status" role="status" data-i18n>Ketuk “Cari titik terdekat”, ketik nama jalan, atau pilih distrik.</p>
+    <label class="result-sort" id="sortLabel" hidden><input type="checkbox" id="sortNext"><span data-i18n>Urutkan menurut jadwal berikutnya</span></label>
     <div class="stops" id="stops"></div>
   </section>
   </div>
@@ -219,7 +225,7 @@ footer { border-top:1px solid var(--line); padding-top:22px; color:var(--muted);
 </main>
 <div id="toast" class="toast" role="status" hidden><span></span><button type="button" aria-label="Tutup"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 
-<script>window.I18N_DICT={"id": {"台北倒垃圾": "Truk Sampah Taipei", "sectools.tw 生活小工具": "Alat harian sectools.tw", "我的清運點": "TITIK SAYA", "點卡片看詳細時刻與日曆": "Ketuk kartu untuk jadwal lengkap", "把時間留給生活": "WAKTU UNTUK HIDUP", "倒垃圾，不必再追車。": "Buang sampah tanpa mengejar truk.", "找到附近的清運點，掌握下一班時間。<br>收藏常用地點，讓每一天從容一點。": "Temukan titik pengumpulan terdekat dan ketahui jam truk berikutnya.<br>Simpan titik favorit agar setiap hari lebih santai.", "把時間留給生活，倒垃圾的時間交給我提醒。": "Nikmati harimu — biar aku yang mengingatkan jam buang sampah.", "每週 <b>三・日<\/b> 垃圾車休息": "Truk libur setiap <b>Rabu & Minggu<\/b>", "收運提醒": "Catatan", "週三、週日停收；特殊天候與節慶安排，請查看 <a href=\"https://www.dep.gov.taipei/\" target=\"_blank\" rel=\"noopener\">環保局公告 ↗<\/a>": "Tidak ada pengangkutan hari Rabu dan Minggu. Saat topan atau hari libur, cek <a href=\"https://www.dep.gov.taipei/\" target=\"_blank\" rel=\"noopener\">pengumuman Dinas Lingkungan ↗<\/a>", "找一個清運點": "Cari titik pengumpulan", "或手動查詢": "atau cari manual", "行政區": "Distrik", "載入中⋯": "Memuat…", "里別": "Kelurahan (里)", "先選行政區": "Pilih distrik dulu", "搜尋清運點（路名、地標、里名）": "Cari titik (nama jalan atau tempat dalam bahasa Mandarin)", "按「定位」、輸入路名，或選擇行政區開始查詢。": "Ketuk “Cari titik terdekat”, ketik nama jalan, atau pilih distrik.", "此查詢需要 JavaScript，請啟用後重新整理。": "Alat ini membutuhkan JavaScript. Aktifkan lalu muat ulang.", "下一班，幾點到？": "Kapan truk berikutnya datang?", "按「定位」、輸入路名或選擇行政區，再點選清運點。<br>這裡會顯示倒數與每週收運時間。": "Gunakan lokasi, ketik nama jalan atau pilih distrik, lalu pilih titik.<br>Hitung mundur dan jadwal mingguan akan muncul di sini.", "各區垃圾車時間表": "Jadwal per distrik", "不想操作？直接看你家那一區、那一里的完整清運時間。": "Lebih suka daftar? Lihat jam semua titik di distrik dan kelurahan Anda (bahasa Mandarin).", "今天有垃圾車嗎？看全市今天的收運狀態 →": "Ada truk sampah hari ini? Lihat status hari ini (bahasa Mandarin) →", "覺得好用？分享給鄰居和家人，或到 GitHub 給顆星 ⭐<br>更多實用小工具：<a href=\"https://sectools.tw/tools\" target=\"_blank\" rel=\"noopener\">sectools.tw<\/a>・姊妹站 <a href=\"https://ntpc-trash-countdown.sectools.tw/\" target=\"_blank\" rel=\"noopener\">新北市垃圾車時間查詢<\/a>": "Bermanfaat? Bagikan ke tetangga dan keluarga, atau beri bintang di GitHub ⭐<br>Alat lain: <a href=\"https://sectools.tw/tools\" target=\"_blank\" rel=\"noopener\">sectools.tw<\/a> · Situs saudara: <a href=\"https://ntpc-trash-countdown.sectools.tw/\" target=\"_blank\" rel=\"noopener\">Jadwal truk sampah New Taipei<\/a>", "本站提供<strong>台北市垃圾車時間查詢<\/strong>：涵蓋士林、大安、信義、內湖、中山、萬華、北投、松山、大同、中正、南港、文山全市 12 區的垃圾車路線與表定抵達時間。 查詢<strong>垃圾車幾點到<\/strong>，並可下載每週重複的日曆提醒（支援 iPhone、Android、Google 日曆），再也不會錯過垃圾車。 台北市每週三、週日停收；資源回收週一、五收平面類，週二、四、六收立體類。": "Situs ini menyediakan <strong>jadwal truk sampah Taipei<\/strong> untuk 12 distrik: jam kedatangan setiap titik pengumpulan. Cek <strong>kapan truk sampah datang<\/strong> dan unduh pengingat kalender mingguan (iPhone, Android, Google Calendar). Taipei tidak mengangkut sampah hari Rabu dan Minggu; daur ulang datar hari Senin/Jumat, daur ulang 3D hari Selasa/Kamis/Sabtu.", "資料來源：": "Sumber data: ", "（每月自動更新）": " (diperbarui bulanan)", "製作：": "Dibuat oleh ", "表定時間僅供參考，實際以現場為準。節慶與特殊停收安排請以環保局公告為準。定位僅用於本機計算距離；收藏儲存在此瀏覽器。": "Jam terjadwal hanya acuan; kedatangan sebenarnya bisa berbeda. Ikuti pengumuman resmi untuk hari libur dan penghentian khusus. Lokasi hanya dipakai di perangkat ini; titik tersimpan ada di browser ini.", "網站導覽": "Navigasi situs", "例如：中山北路二段、公園、市場⋯": "mis. 中山北路, 公園 (taman), 市場 (pasar)", "分享到 Facebook": "Bagikan ke Facebook", "分享到 LINE": "Bagikan ke LINE", "分享到 Threads": "Bagikan ke Threads", "分享到 X": "Bagikan ke X", "關閉通知": "Tutup", "垃圾": "Sampah", "資源回收": "Daur ulang", "廚餘": "Sisa makanan", "🚛 台北市垃圾車倒數：查你家垃圾車幾點到，還能加進手機日曆提醒！（sectools.tw 生活小工具）": "🚛 Hitung mundur truk sampah Taipei: lihat jam truk tiba di jalan Anda dan tambahkan pengingat ke kalender ponsel!", "iPhone／iPad：點 Safari 下方的「分享」按鈕 ⬆️，再選「加入主畫面」，就能像 App 一樣一鍵打開。": "iPhone/iPad: ketuk tombol Bagikan ⬆️ di Safari, lalu “Tambah ke Layar Utama” agar bisa dibuka seperti aplikasi.", "資料更新日：{date}・共 {n} 個清運點｜": "Data diperbarui: {date} · {n} titik | ", "請選擇": "Pilih…", "（{n} 點）": " ({n})", "獨立開啟網站 ↗": "Buka situs langsung ↗", "改用手動查詢": "Cari manual saja", "目前的開啟環境禁止使用定位。可嘗試獨立開啟網站；若仍無法定位，請改用手動查詢。": "Lokasi diblokir di tempat halaman ini dibuka. Coba buka situs langsung, atau cari manual.", "本站目前的安全設定暫未開放定位。請先選擇行政區，再輸入路名查詢清運點。這不是你的裝置設定問題。": "Pengaturan keamanan situs saat ini menonaktifkan lokasi. Pilih distrik dan cari nama jalan. Ini bukan masalah perangkat Anda.", "定位需要安全連線，請開啟正式網站後再試。": "Lokasi butuh koneksi aman. Buka situs resmi lalu coba lagi.", "此瀏覽器不支援定位，請改用行政區與路名查詢。": "Browser ini tidak mendukung lokasi. Cari berdasarkan distrik dan nama jalan.", "資料還在載入，請稍候再試。": "Data masih dimuat, coba lagi sebentar.", "正在取得位置…": "Mengambil lokasi…", "正在找附近的清運點…": "Mencari titik terdekat…", "資料載入失敗，請檢查網路後再試。": "Gagal memuat data. Periksa koneksi lalu coba lagi.", "離你最近的 {n} 個清運點（直線距離）": "{n} titik terdekat dari Anda (jarak garis lurus)", "最近的清運點在 {d} 外，你可能不在台北市。可改用行政區與路名查詢。": "Titik terdekat berjarak {d} — mungkin Anda tidak di Taipei. Coba cari berdasarkan distrik dan nama jalan.", "尚未取得定位權限。請在瀏覽器的網站設定中允許位置存取；若在 App 內開啟，也可改用外部瀏覽器。": "Izin lokasi belum diberikan. Izinkan di pengaturan situs browser, atau buka di browser biasa.", "目前無法取得位置。請確認裝置已開啟定位服務，或改用路名搜尋。": "Tidak bisa mendapatkan lokasi. Pastikan layanan lokasi aktif, atau cari nama jalan.", "取得位置逾時。請確認定位服務與網路連線後再試，或改用手動查詢。": "Waktu habis saat mengambil lokasi. Periksa lokasi dan jaringan, lalu coba lagi atau cari manual.", "暫時無法定位，請稍後再試，或改用行政區與路名查詢。": "Lokasi tidak tersedia saat ini. Coba lagi nanti atau cari berdasarkan distrik dan jalan.", "載入中…": "Memuat…", "重新命名": "Ganti nama", "重新命名 {name}": "Ganti nama {name}", "移除": "Hapus", "移除此常用清運點": "Hapus titik tersimpan ini", "幫這個地點取個名字（例如：家、公司、爸媽家）": "Beri nama tempat ini (mis. Rumah, Kantor, Rumah orang tua)", "已不在最新資料中": "Tidak ada di data terbaru", "目前無收運資訊": "Tidak ada info pengangkutan", "已過 {m} 分・可能還在路上": "Lewat {m} mnt · mungkin masih di jalan", "已從常用移除": "Dihapus dari titik tersimpan", "收好了！之後打開網站，第一眼就會看到它 ⭐": "Tersimpan! Titik ini akan langsung terlihat saat membuka situs ⭐", "正在載入清運點…": "Memuat titik…", "資料載入失敗，請檢查網路後重試。": "Gagal memuat data. Periksa koneksi lalu ulangi.", "重新載入": "Muat ulang", "全部里": "Semua kelurahan", "這裡有 {n} 班": "{n} jadwal di sini", "正在搜尋全台北市…": "Mencari di seluruh Taipei…", "全台北市找到 {n} 個地點": "{n} tempat ditemukan di Taipei", "還有 {n} 個地點，請加上行政區或更多關鍵字": "{n} lagi — tambahkan distrik atau kata kunci", "找不到清運點 😢<br>試試只輸入路名，例如「復興南路」或「市場」": "Titik tidak ditemukan 😢<br>Coba nama jalan dalam bahasa Mandarin, mis. 復興南路 atau 市場", "找到 {n} 個清運點": "{n} titik ditemukan", "找到 {g} 個地點（共 {n} 個時段）": "{g} tempat ditemukan ({n} jadwal)", "還有 {n} 個地點，請用搜尋縮小範圍": "{n} lagi — gunakan pencarian untuk mempersempit", "改搜全台北市": "Cari di seluruh Taipei", "今天": "Hari ini", "明天": "Besok", "後天（週{wd}）": "Lusa ({wd})", "{m}/{d}（週{wd}）": "{wd} {d}/{m}", "{m} 分 {s} 秒": "{m} mnt {s} dtk", "{h} 小時 {m} 分": "{h} jam {m} mnt", "{d} 天 {h} 小時": "{d} hari {h} jam", "還有 {m} 分": "{m} mnt lagi", "還有 {h} 小時 {m} 分": "{h} jam {m} mnt lagi", "{d} 天後": "{d} hari lagi", "平面類（紙類、衣物）": "barang datar (kertas, pakaian)", "立體類（瓶罐、容器）": "barang 3D (botol, kaleng, wadah)", "此清運點目前無收運資訊": "Belum ada info pengangkutan untuk titik ini", "回收・{kind}": "Daur ulang · {kind}", "一般垃圾": "Sampah umum", "早安！今天垃圾車休息，你也慢慢來就好 ☕": "Selamat pagi! Hari ini truk libur, santai saja ya ☕", "今天垃圾車休息，你也給自己放個小假吧 ☕": "Hari ini truk libur, kamu juga istirahat sebentar ya ☕", "早安！今天也慢慢來就好，倒垃圾的時間我幫你記著 🌤": "Selamat pagi! Pelan-pelan saja, aku yang ingat jam truknya 🌤", "午安，忙了半天，記得喝口水、伸個懶腰 🍵": "Selamat siang! Jangan lupa minum dan peregangan ya 🍵", "晚上好，辛苦一天了。倒完垃圾，就好好休息吧 🌙": "Selamat malam, terima kasih atas kerja kerasmu hari ini. Setelah buang sampah, istirahatlah 🌙", "夜深了，早點休息。明天的事，明天再說就好 ✨": "Sudah larut, tidurlah. Urusan besok biar besok saja ✨", "快到了！穿上拖鞋慢慢走，來得及的 🩴": "Hampir sampai! Pakai sandal dan jalan santai, masih sempat 🩴", "車快到囉，記得帶鑰匙再出門 🔑": "Truk hampir datang, jangan lupa bawa kunci 🔑", "準備出發！今天也把家照顧得很好 👍": "Ayo berangkat! Kamu sudah merawat rumah dengan baik 👍", "別急，車常常晚幾分鐘，深呼吸慢慢來 🌿": "Tenang, truk sering telat beberapa menit. Tarik napas 🌿", "就算這班錯過了也沒關係，下一班還在，不用自責。": "Kalau terlewat pun tidak apa-apa, masih ada jadwal berikutnya. Jangan menyalahkan diri.", "今天也辛苦了，倒完垃圾就好好放鬆吧 🛋": "Terima kasih atas kerja kerasmu, santai setelah buang sampah ya 🛋", "一件小事做好，也是很棒的一天。": "Menyelesaikan hal kecil pun membuat hari jadi baik.", "照顧好家，也別忘了照顧自己 💚": "Merawat rumah, jangan lupa merawat diri juga 💚", "時間到了會提醒你，現在先去做喜歡的事吧。": "Nanti diingatkan, sekarang lakukan hal yang kamu suka.", "今天垃圾車休息，你也好好休息吧 ☕": "Hari ini truk libur, kamu juga istirahat ya ☕", "停收日，把時間留給自己和家人。": "Hari libur sampah, luangkan waktu untuk diri dan keluarga.", "今天的份已經結束了，明天再一起加油 🌙": "Hari ini sudah selesai, besok semangat lagi 🌙", "不用一直惦記著，交給日曆提醒就好。": "Tidak perlu terus diingat, biar kalender yang mengingatkan.", "生活的小事慢慢來，你已經做得很好了。": "Urusan kecil pelan-pelan saja, kamu sudah melakukannya dengan baik.", "提前 {m} 分鐘・{names}": "{m} mnt sebelumnya · {names}", "、": ", ", "未選項目": "belum ada yang dipilih", "表定 {time}": "jadwal {time}", "此地點的收運時段": "Jadwal di tempat ini", "這裡共有 {n} 班：": "Ada {n} jadwal:", "距下次表定收運": "PENGANGKUTAN BERIKUTNYA DALAM", "回收": "Daur ulang", "非車輛即時位置，倒數依表定時間計算，表定過後 15 分鐘內仍顯示「可能還在路上」。週三、週日停收。♻️ 回收：週一、五收平面類；週二、四、六收立體類。": "Bukan pelacakan langsung: hitung mundur mengikuti jadwal resmi, dan 15 menit setelah jadwal masih tertulis “mungkin masih di jalan”. Tidak ada pengangkutan Rabu dan Minggu. ♻️ Daur ulang: barang datar Senin/Jumat, barang 3D Selasa/Kamis/Sabtu.", "提前": "Ingatkan", "分鐘提醒": "menit sebelumnya", "要提醒的項目": "Yang diingatkan", "設定會套用到「加入日曆」下載的檔案。Google 日曆按鈕會使用你帳號的預設通知時間。": "Berlaku untuk file dari “Tambah ke kalender”. Tombol Google Calendar memakai waktu notifikasi bawaan akun Anda.", "表定已過 {m} 分鐘": "Lewat {m} menit dari jadwal", "車可能還在路上，留意垃圾車音樂。": "Truk mungkin masih di jalan — dengarkan musiknya.", "快到了！現在可以準備出門。": "Hampir sampai! Saatnya bersiap.", "可能還在路上": "Mungkin masih di jalan", "已取消本頁提醒": "Pengingat dibatalkan", "好的！垃圾車表定到達前 {m} 分鐘會提醒你。請保持本頁開啟；手機鎖定時可能延遲，建議同時加入日曆。": "Oke! Kami akan mengingatkan {m} menit sebelum jadwal. Biarkan halaman ini terbuka; saat ponsel terkunci bisa terlambat, jadi sebaiknya tambahkan juga ke kalender.", "🚛 垃圾車約 {m} 分鐘後到 {addr}（表定 {time}），慢慢來，辛苦了！": "🚛 Truk sampah tiba di {addr} sekitar {m} menit lagi (jadwal {time}). Santai saja, terima kasih!", "🚛 {addr} 的垃圾車時間表（台北市垃圾車倒數・sectools.tw）": "🚛 Jadwal truk sampah di {addr} (Truk Sampah Taipei · sectools.tw)", "連結已複製！可以貼給家人了": "Tautan disalin! Bagikan ke keluarga", "請複製以下連結": "Salin tautan ini", "{emoji} {label}車來了－{addr}": "{emoji} Truk {label} datang – {addr}", "表定時間 {time}（{route}）": "Jadwal {time} ({route})", "資料來源：臺北市資料大平臺": "Sumber: Data Terbuka Taipei (data.taipei)", "{emoji} {label}車 {m} 分鐘後到 {addr}": "{emoji} Truk {label} {m} menit lagi – {addr}", "請先在「提醒設定」勾選至少一個項目。": "Pilih minimal satu item di “Pengaturan pengingat”.", "垃圾車提醒": "pengingat-truk-sampah", "日曆檔下載好了！匯入後，這件事就可以放心交給手機記 📅": "File kalender terunduh! Impor dan biarkan ponsel yang mengingat 📅", "🚛 垃圾車來了（{labels}）－{addr}": "🚛 Truk sampah datang ({labels}) – {addr}", "（{label}）": " ({label})", "資料載入失敗，請檢查網路。": "Gagal memuat data. Periksa koneksi Anda.", "__wd": ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"], "目前離線：顯示上次載入的資料，倒數仍依表定時間計算。": "Anda sedang offline: menampilkan data terakhir. Hitung mundur tetap mengikuti jadwal.", "用目前位置找最近的清運點": "Cari titik terdekat", "加到主畫面": "Tambah ke layar utama", "LINE 內建瀏覽器可能無法下載日曆檔。<a href=\"{url}\">改用手機瀏覽器開啟 ↗<\/a>，或使用 Google 日曆按鈕。": "Browser bawaan LINE mungkin tidak bisa mengunduh file kalender. <a href=\"{url}\">Buka di browser ponsel ↗<\/a>, atau gunakan tombol Google Calendar.", "App 內建瀏覽器可能無法下載日曆檔。請點右上角「⋯」選「在瀏覽器中開啟」，或使用 Google 日曆按鈕。": "Browser dalam aplikasi mungkin tidak bisa mengunduh file kalender. Ketuk “⋯” di kanan atas lalu “Buka di browser”, atau gunakan tombol Google Calendar.", "加入日曆（每週提醒）": "Tambah ke kalender (pengingat mingguan)", "移除常用": "Hapus dari simpanan", "加入常用": "Simpan titik", "導航": "Petunjuk arah", "分享": "Bagikan", "取消本頁提醒": "Batalkan pengingat", "開著本頁時提醒": "Ingatkan saya (biarkan halaman terbuka)", "提醒設定：": "Pengaturan pengingat: ", "加到 Google 日曆": "Tambah ke Google Calendar", "垃圾 {g}｜回收 {r}｜廚餘 {f}": "Sampah {g} | Daur ulang {r} | Sisa makanan {f}", "{day} {time} 這班可能還在路上，可以丟": "{day} {time} — truk mungkin masih di jalan, Anda bisa membuang:", "{day} {time} 可以丟": "{day} {time} Anda bisa membuang:"}};</script>
+<script>window.I18N_DICT={"id": {"台北倒垃圾": "Truk Sampah Taipei", "sectools.tw 生活小工具": "Alat harian sectools.tw", "我的清運點": "TITIK SAYA", "點卡片看詳細時刻與日曆": "Ketuk kartu untuk jadwal lengkap", "把時間留給生活": "WAKTU UNTUK HIDUP", "倒垃圾，不必再追車。": "Buang sampah tanpa mengejar truk.", "找到附近的清運點，掌握下一班時間。<br>收藏常用地點，讓每一天從容一點。": "Temukan titik pengumpulan terdekat dan ketahui jam truk berikutnya.<br>Simpan titik favorit agar setiap hari lebih santai.", "把時間留給生活，倒垃圾的時間交給我提醒。": "Nikmati harimu — biar aku yang mengingatkan jam buang sampah.", "每週 <b>三・日<\/b> 垃圾車休息": "Truk libur setiap <b>Rabu & Minggu<\/b>", "收運提醒": "Catatan", "週三、週日停收；特殊天候與節慶安排，請查看 <a href=\"https://www.dep.gov.taipei/\" target=\"_blank\" rel=\"noopener\">環保局公告 ↗<\/a>": "Tidak ada pengangkutan hari Rabu dan Minggu. Saat topan atau hari libur, cek <a href=\"https://www.dep.gov.taipei/\" target=\"_blank\" rel=\"noopener\">pengumuman Dinas Lingkungan ↗<\/a>", "找一個清運點": "Cari titik pengumpulan", "或手動查詢": "atau cari manual", "行政區": "Distrik", "載入中⋯": "Memuat…", "里別": "Kelurahan (里)", "先選行政區": "Pilih distrik dulu", "按下次收運排序": "Urutkan menurut jadwal berikutnya", "搜尋清運點（路名、地標、里名）": "Cari titik (nama jalan atau tempat dalam bahasa Mandarin)", "按「定位」、輸入路名，或選擇行政區開始查詢。": "Ketuk “Cari titik terdekat”, ketik nama jalan, atau pilih distrik.", "此查詢需要 JavaScript，請啟用後重新整理。": "Alat ini membutuhkan JavaScript. Aktifkan lalu muat ulang.", "下一班，幾點到？": "Kapan truk berikutnya datang?", "按「定位」、輸入路名或選擇行政區，再點選清運點。<br>這裡會顯示倒數與每週收運時間。": "Gunakan lokasi, ketik nama jalan atau pilih distrik, lalu pilih titik.<br>Hitung mundur dan jadwal mingguan akan muncul di sini.", "各區垃圾車時間表": "Jadwal per distrik", "不想操作？直接看你家那一區、那一里的完整清運時間。": "Lebih suka daftar? Lihat jam semua titik di distrik dan kelurahan Anda (bahasa Mandarin).", "今天有垃圾車嗎？看全市今天的收運狀態 →": "Ada truk sampah hari ini? Lihat status hari ini (bahasa Mandarin) →", "覺得好用？分享給鄰居和家人，或到 GitHub 給顆星 ⭐<br>更多實用小工具：<a href=\"https://sectools.tw/tools\" target=\"_blank\" rel=\"noopener\">sectools.tw<\/a>・姊妹站 <a href=\"https://ntpc-trash-countdown.sectools.tw/\" target=\"_blank\" rel=\"noopener\">新北市垃圾車時間查詢<\/a>": "Bermanfaat? Bagikan ke tetangga dan keluarga, atau beri bintang di GitHub ⭐<br>Alat lain: <a href=\"https://sectools.tw/tools\" target=\"_blank\" rel=\"noopener\">sectools.tw<\/a> · Situs saudara: <a href=\"https://ntpc-trash-countdown.sectools.tw/\" target=\"_blank\" rel=\"noopener\">Jadwal truk sampah New Taipei<\/a>", "本站提供<strong>台北市垃圾車時間查詢<\/strong>：涵蓋士林、大安、信義、內湖、中山、萬華、北投、松山、大同、中正、南港、文山全市 12 區的垃圾車路線與表定抵達時間。 查詢<strong>垃圾車幾點到<\/strong>，並可下載每週重複的日曆提醒（支援 iPhone、Android、Google 日曆），再也不會錯過垃圾車。 台北市每週三、週日停收；資源回收週一、五收平面類，週二、四、六收立體類。": "Situs ini menyediakan <strong>jadwal truk sampah Taipei<\/strong> untuk 12 distrik: jam kedatangan setiap titik pengumpulan. Cek <strong>kapan truk sampah datang<\/strong> dan unduh pengingat kalender mingguan (iPhone, Android, Google Calendar). Taipei tidak mengangkut sampah hari Rabu dan Minggu; daur ulang datar hari Senin/Jumat, daur ulang 3D hari Selasa/Kamis/Sabtu.", "資料來源：": "Sumber data: ", "（每月自動更新）": " (diperbarui bulanan)", "製作：": "Dibuat oleh ", "表定時間僅供參考，實際以現場為準。節慶與特殊停收安排請以環保局公告為準。定位僅用於本機計算距離；收藏儲存在此瀏覽器。": "Jam terjadwal hanya acuan; kedatangan sebenarnya bisa berbeda. Ikuti pengumuman resmi untuk hari libur dan penghentian khusus. Lokasi hanya dipakai di perangkat ini; titik tersimpan ada di browser ini.", "網站導覽": "Navigasi situs", "例如：中山北路二段、公園、市場⋯": "mis. 中山北路, 公園 (taman), 市場 (pasar)", "分享到 Facebook": "Bagikan ke Facebook", "分享到 LINE": "Bagikan ke LINE", "分享到 Threads": "Bagikan ke Threads", "分享到 X": "Bagikan ke X", "關閉通知": "Tutup", "垃圾": "Sampah", "資源回收": "Daur ulang", "廚餘": "Sisa makanan", "🚛 台北市垃圾車倒數：查你家垃圾車幾點到，還能加進手機日曆提醒！（sectools.tw 生活小工具）": "🚛 Hitung mundur truk sampah Taipei: lihat jam truk tiba di jalan Anda dan tambahkan pengingat ke kalender ponsel!", "iPhone／iPad：點 Safari 下方的「分享」按鈕 ⬆️，再選「加入主畫面」，就能像 App 一樣一鍵打開。": "iPhone/iPad: ketuk tombol Bagikan ⬆️ di Safari, lalu “Tambah ke Layar Utama” agar bisa dibuka seperti aplikasi.", "資料更新日：{date}・共 {n} 個清運點｜": "Data diperbarui: {date} · {n} titik | ", "請選擇": "Pilih…", "（{n} 點）": " ({n})", "獨立開啟網站 ↗": "Buka situs langsung ↗", "改用手動查詢": "Cari manual saja", "目前的開啟環境禁止使用定位。可嘗試獨立開啟網站；若仍無法定位，請改用手動查詢。": "Lokasi diblokir di tempat halaman ini dibuka. Coba buka situs langsung, atau cari manual.", "本站目前的安全設定暫未開放定位。請先選擇行政區，再輸入路名查詢清運點。這不是你的裝置設定問題。": "Pengaturan keamanan situs saat ini menonaktifkan lokasi. Pilih distrik dan cari nama jalan. Ini bukan masalah perangkat Anda.", "定位需要安全連線，請開啟正式網站後再試。": "Lokasi butuh koneksi aman. Buka situs resmi lalu coba lagi.", "此瀏覽器不支援定位，請改用行政區與路名查詢。": "Browser ini tidak mendukung lokasi. Cari berdasarkan distrik dan nama jalan.", "資料還在載入，請稍候再試。": "Data masih dimuat, coba lagi sebentar.", "正在取得位置…": "Mengambil lokasi…", "正在找附近的清運點…": "Mencari titik terdekat…", "資料載入失敗，請檢查網路後再試。": "Gagal memuat data. Periksa koneksi lalu coba lagi.", "離你最近的 {n} 個清運點（直線距離）": "{n} titik terdekat dari Anda (jarak garis lurus)", "最近的清運點在 {d} 外，你可能不在台北市。可改用行政區與路名查詢。": "Titik terdekat berjarak {d} — mungkin Anda tidak di Taipei. Coba cari berdasarkan distrik dan nama jalan.", "尚未取得定位權限。請在瀏覽器的網站設定中允許位置存取；若在 App 內開啟，也可改用外部瀏覽器。": "Izin lokasi belum diberikan. Izinkan di pengaturan situs browser, atau buka di browser biasa.", "目前無法取得位置。請確認裝置已開啟定位服務，或改用路名搜尋。": "Tidak bisa mendapatkan lokasi. Pastikan layanan lokasi aktif, atau cari nama jalan.", "取得位置逾時。請確認定位服務與網路連線後再試，或改用手動查詢。": "Waktu habis saat mengambil lokasi. Periksa lokasi dan jaringan, lalu coba lagi atau cari manual.", "暫時無法定位，請稍後再試，或改用行政區與路名查詢。": "Lokasi tidak tersedia saat ini. Coba lagi nanti atau cari berdasarkan distrik dan jalan.", "載入中…": "Memuat…", "重新命名": "Ganti nama", "重新命名 {name}": "Ganti nama {name}", "移除": "Hapus", "移除此常用清運點": "Hapus titik tersimpan ini", "幫這個地點取個名字（例如：家、公司、爸媽家）": "Beri nama tempat ini (mis. Rumah, Kantor, Rumah orang tua)", "已不在最新資料中": "Tidak ada di data terbaru", "目前無收運資訊": "Tidak ada info pengangkutan", "已過 {m} 分・可能還在路上": "Lewat {m} mnt · mungkin masih di jalan", "已從常用移除": "Dihapus dari titik tersimpan", "收好了！之後打開網站，第一眼就會看到它 ⭐": "Tersimpan! Titik ini akan langsung terlihat saat membuka situs ⭐", "正在載入清運點…": "Memuat titik…", "資料載入失敗，請檢查網路後重試。": "Gagal memuat data. Periksa koneksi lalu ulangi.", "重新載入": "Muat ulang", "全部里": "Semua kelurahan", "這裡有 {n} 班": "{n} jadwal di sini", "正在搜尋全台北市…": "Mencari di seluruh Taipei…", "全台北市找到 {n} 個地點": "{n} tempat ditemukan di Taipei", "還有 {n} 個地點，請加上行政區或更多關鍵字": "{n} lagi — tambahkan distrik atau kata kunci", "找不到清運點 😢<br>試試只輸入路名，例如「復興南路」或「市場」": "Titik tidak ditemukan 😢<br>Coba nama jalan dalam bahasa Mandarin, mis. 復興南路 atau 市場", "找到 {n} 個清運點": "{n} titik ditemukan", "找到 {g} 個地點（共 {n} 個時段）": "{g} tempat ditemukan ({n} jadwal)", "還有 {n} 個地點，請用搜尋縮小範圍": "{n} lagi — gunakan pencarian untuk mempersempit", "改搜全台北市": "Cari di seluruh Taipei", "今天": "Hari ini", "明天": "Besok", "後天（週{wd}）": "Lusa ({wd})", "{m}/{d}（週{wd}）": "{wd} {d}/{m}", "{m} 分 {s} 秒": "{m} mnt {s} dtk", "{h} 小時 {m} 分": "{h} jam {m} mnt", "{d} 天 {h} 小時": "{d} hari {h} jam", "還有 {m} 分": "{m} mnt lagi", "還有 {h} 小時 {m} 分": "{h} jam {m} mnt lagi", "{d} 天後": "{d} hari lagi", "平面類（紙類、衣物）": "barang datar (kertas, pakaian)", "立體類（瓶罐、容器）": "barang 3D (botol, kaleng, wadah)", "此清運點目前無收運資訊": "Belum ada info pengangkutan untuk titik ini", "回收・{kind}": "Daur ulang · {kind}", "一般垃圾": "Sampah umum", "早安！今天垃圾車休息，你也慢慢來就好 ☕": "Selamat pagi! Hari ini truk libur, santai saja ya ☕", "今天垃圾車休息，你也給自己放個小假吧 ☕": "Hari ini truk libur, kamu juga istirahat sebentar ya ☕", "早安！今天也慢慢來就好，倒垃圾的時間我幫你記著 🌤": "Selamat pagi! Pelan-pelan saja, aku yang ingat jam truknya 🌤", "午安，忙了半天，記得喝口水、伸個懶腰 🍵": "Selamat siang! Jangan lupa minum dan peregangan ya 🍵", "晚上好，辛苦一天了。倒完垃圾，就好好休息吧 🌙": "Selamat malam, terima kasih atas kerja kerasmu hari ini. Setelah buang sampah, istirahatlah 🌙", "夜深了，早點休息。明天的事，明天再說就好 ✨": "Sudah larut, tidurlah. Urusan besok biar besok saja ✨", "快到了！穿上拖鞋慢慢走，來得及的 🩴": "Hampir sampai! Pakai sandal dan jalan santai, masih sempat 🩴", "車快到囉，記得帶鑰匙再出門 🔑": "Truk hampir datang, jangan lupa bawa kunci 🔑", "準備出發！今天也把家照顧得很好 👍": "Ayo berangkat! Kamu sudah merawat rumah dengan baik 👍", "別急，車常常晚幾分鐘，深呼吸慢慢來 🌿": "Tenang, truk sering telat beberapa menit. Tarik napas 🌿", "就算這班錯過了也沒關係，下一班還在，不用自責。": "Kalau terlewat pun tidak apa-apa, masih ada jadwal berikutnya. Jangan menyalahkan diri.", "今天也辛苦了，倒完垃圾就好好放鬆吧 🛋": "Terima kasih atas kerja kerasmu, santai setelah buang sampah ya 🛋", "一件小事做好，也是很棒的一天。": "Menyelesaikan hal kecil pun membuat hari jadi baik.", "照顧好家，也別忘了照顧自己 💚": "Merawat rumah, jangan lupa merawat diri juga 💚", "時間到了會提醒你，現在先去做喜歡的事吧。": "Nanti diingatkan, sekarang lakukan hal yang kamu suka.", "今天垃圾車休息，你也好好休息吧 ☕": "Hari ini truk libur, kamu juga istirahat ya ☕", "停收日，把時間留給自己和家人。": "Hari libur sampah, luangkan waktu untuk diri dan keluarga.", "今天的份已經結束了，明天再一起加油 🌙": "Hari ini sudah selesai, besok semangat lagi 🌙", "不用一直惦記著，交給日曆提醒就好。": "Tidak perlu terus diingat, biar kalender yang mengingatkan.", "生活的小事慢慢來，你已經做得很好了。": "Urusan kecil pelan-pelan saja, kamu sudah melakukannya dengan baik.", "提前 {m} 分鐘・{names}": "{m} mnt sebelumnya · {names}", "、": ", ", "未選項目": "belum ada yang dipilih", "表定 {time}": "jadwal {time}", "此地點的收運時段": "Jadwal di tempat ini", "這裡共有 {n} 班：": "Ada {n} jadwal:", "距下次表定收運": "PENGANGKUTAN BERIKUTNYA DALAM", "回收": "Daur ulang", "這班在隔天凌晨 {time} 抵達，週表與回收分類依前一晚的收運日。": "Truk tiba pukul {time} setelah tengah malam. Jadwal mingguan dan jenis daur ulang mengikuti jadwal malam sebelumnya.", "非車輛即時位置，倒數依表定時間計算，表定過後 15 分鐘內仍顯示「可能還在路上」。週三、週日停收。♻️ 回收：週一、五收平面類；週二、四、六收立體類。": "Bukan pelacakan langsung: hitung mundur mengikuti jadwal resmi, dan 15 menit setelah jadwal masih tertulis “mungkin masih di jalan”. Tidak ada pengangkutan Rabu dan Minggu. ♻️ Daur ulang: barang datar Senin/Jumat, barang 3D Selasa/Kamis/Sabtu.", "提前": "Ingatkan", "分鐘提醒": "menit sebelumnya", "要提醒的項目": "Yang diingatkan", "設定會套用到「加入日曆」下載的檔案。Google 日曆按鈕會使用你帳號的預設通知時間。": "Berlaku untuk file dari “Tambah ke kalender”. Tombol Google Calendar memakai waktu notifikasi bawaan akun Anda.", "表定已過 {m} 分鐘": "Lewat {m} menit dari jadwal", "車可能還在路上，留意垃圾車音樂。": "Truk mungkin masih di jalan — dengarkan musiknya.", "快到了！現在可以準備出門。": "Hampir sampai! Saatnya bersiap.", "可能還在路上": "Mungkin masih di jalan", "已取消本頁提醒": "Pengingat dibatalkan", "好的！垃圾車表定到達前 {m} 分鐘會提醒你。請保持本頁開啟；手機鎖定時可能延遲，建議同時加入日曆。": "Oke! Kami akan mengingatkan {m} menit sebelum jadwal. Biarkan halaman ini terbuka; saat ponsel terkunci bisa terlambat, jadi sebaiknya tambahkan juga ke kalender.", "🚛 垃圾車約 {m} 分鐘後到 {addr}（表定 {time}），慢慢來，辛苦了！": "🚛 Truk sampah tiba di {addr} sekitar {m} menit lagi (jadwal {time}). Santai saja, terima kasih!", "🚛 {addr} 的垃圾車時間表（台北市垃圾車倒數・sectools.tw）": "🚛 Jadwal truk sampah di {addr} (Truk Sampah Taipei · sectools.tw)", "連結已複製！可以貼給家人了": "Tautan disalin! Bagikan ke keluarga", "請複製以下連結": "Salin tautan ini", "{emoji} {label}車來了－{addr}": "{emoji} Truk {label} datang – {addr}", "表定時間 {time}（{route}）": "Jadwal {time} ({route})", "資料來源：臺北市資料大平臺": "Sumber: Data Terbuka Taipei (data.taipei)", "{emoji} {label}車 {m} 分鐘後到 {addr}": "{emoji} Truk {label} {m} menit lagi – {addr}", "請先在「提醒設定」勾選至少一個項目。": "Pilih minimal satu item di “Pengaturan pengingat”.", "垃圾車提醒": "pengingat-truk-sampah", "日曆檔下載好了！匯入後，這件事就可以放心交給手機記 📅": "File kalender terunduh! Impor dan biarkan ponsel yang mengingat 📅", "🚛 垃圾車來了（{labels}）－{addr}": "🚛 Truk sampah datang ({labels}) – {addr}", "（{label}）": " ({label})", "資料載入失敗，請檢查網路。": "Gagal memuat data. Periksa koneksi Anda.", "__wd": ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"], "目前離線：顯示上次載入的資料，倒數仍依表定時間計算。": "Anda sedang offline: menampilkan data terakhir. Hitung mundur tetap mengikuti jadwal.", "用目前位置找最近的清運點": "Cari titik terdekat", "加到主畫面": "Tambah ke layar utama", "LINE 內建瀏覽器可能無法下載日曆檔。<a href=\"{url}\">改用手機瀏覽器開啟 ↗<\/a>，或使用 Google 日曆按鈕。": "Browser bawaan LINE mungkin tidak bisa mengunduh file kalender. <a href=\"{url}\">Buka di browser ponsel ↗<\/a>, atau gunakan tombol Google Calendar.", "App 內建瀏覽器可能無法下載日曆檔。請點右上角「⋯」選「在瀏覽器中開啟」，或使用 Google 日曆按鈕。": "Browser dalam aplikasi mungkin tidak bisa mengunduh file kalender. Ketuk “⋯” di kanan atas lalu “Buka di browser”, atau gunakan tombol Google Calendar.", "加入日曆（每週提醒）": "Tambah ke kalender (pengingat mingguan)", "移除常用": "Hapus dari simpanan", "加入常用": "Simpan titik", "導航": "Petunjuk arah", "分享": "Bagikan", "取消本頁提醒": "Batalkan pengingat", "開著本頁時提醒": "Ingatkan saya (biarkan halaman terbuka)", "提醒設定：": "Pengaturan pengingat: ", "加到 Google 日曆": "Tambah ke Google Calendar", "垃圾 {g}｜回收 {r}｜廚餘 {f}": "Sampah {g} | Daur ulang {r} | Sisa makanan {f}", "{day} {time} 這班可能還在路上，可以丟": "{day} {time} — truk mungkin masih di jalan, Anda bisa membuang:", "{day} {time} 可以丟": "{day} {time} Anda bisa membuang:"}};</script>
 <script>
 const storage = {
   getItem(key) { try { return localStorage.getItem(key); } catch { return null; } },
@@ -318,13 +324,22 @@ const normalize = text => String(text).normalize("NFKC").toLowerCase()
 // ===== 行政區資料（快取，定位與收藏共用）=====
 const cityCache = new Map(), loadedCities = new Map();
 const stopKey = s => s[0] + "|" + s[2] + "|" + s[8];
+function findSavedStop(data, key) {
+  const exact = data.stops.find(stop => stopKey(stop) === key);
+  if (exact) return exact;
+  // 表定時間更新時，只在相同地點與車次有唯一對應的情況下沿用舊連結。
+  const old = /^(.*)\|\d{2}:\d{2}\|(.*)$/.exec(key);
+  if (!old) return;
+  const matches = (data.byAddr.get(old[1]) || []).filter(stop => stop[8] === old[2]);
+  if (matches.length === 1) return matches[0];
+}
 function getCity(city) {
   if (!cityCache.has(city)) {
     const promise = fetchJSON(`data/${encodeURIComponent(city)}.json`).then(data => {
       if (!Array.isArray(data.stops)) throw new Error("資料格式錯誤");
       const byAddr = new Map();
       for (const s of data.stops) {
-        s.k = normalize(`${s[0]}|${s[1]}|${s[8]}`);
+        s.k = normalize(`${city}|${s[0]}|${s[1]}|${s[8]}`);
         if (!byAddr.has(s[0])) byAddr.set(s[0], []);
         byAddr.get(s[0]).push(s);
       }
@@ -362,6 +377,7 @@ async function init() {
   const idx = await fetchJSON("data/index.json");
   $("updated").textContent = t("資料更新日：{date}・共 {n} 個清運點｜", { date: idx.updated, n: idx.total.toLocaleString() });
   cityNames = idx.cities.map(c => c.name);
+  $("q").disabled = false;
   const citySel = $("city");
   citySel.innerHTML = `<option value="">${esc(t("請選擇"))}</option>` +
     idx.cities.map(c => `<option value="${esc(c.name)}">${esc(cityLabel(c.name))}${esc(t("（{n} 點）", { n: c.n.toLocaleString() }))}</option>`).join("");
@@ -410,6 +426,7 @@ const GEO_LABEL = t("用目前位置找最近的清運點");
 const setGeoLabel = text => { $("geoBtn").querySelector("span").textContent = text; };
 function resetGeoBtn() { setGeoLabel(GEO_LABEL); $("geoBtn").disabled = false; }
 const fmtDist = d => d < 1000 ? Math.round(d) + " m" : (d / 1000).toFixed(1) + " km";
+let geoVersion = 0;
 
 function geoLocate() {
   if (geoPolicyBlocked()) { showPolicyMessage(); return; }
@@ -419,12 +436,13 @@ function geoLocate() {
   $("geoMessage").hidden = true;
   setGeoLabel(t("正在取得位置…"));
   $("geoBtn").disabled = true;
+  const request = ++geoVersion;
   const version = loadVersion;
   navigator.geolocation.getCurrentPosition(async pos => {
-    if (version !== loadVersion) return;
+    if (request !== geoVersion || version !== loadVersion) return;
     setGeoLabel(t("正在找附近的清運點…"));
     const results = await Promise.allSettled(cityNames.map(getCity));
-    if (version !== loadVersion) return;
+    if (request !== geoVersion || version !== loadVersion) return;
     resetGeoBtn();
     const cities = results.filter(r => r.status === "fulfilled").map(r => r.value);
     if (!cities.length) { showGeoMessage(t("資料載入失敗，請檢查網路後再試。")); return; }
@@ -449,21 +467,18 @@ function geoLocate() {
     if (first) {
       $("city").value = first.data.city;
       await loadCity(first.data.city, { village: first.group[0][1] }, true);
+      if (request !== geoVersion || loadVersion !== version + 1) return;
     }
     $("status").textContent = t("離你最近的 {n} 個清運點（直線距離）", { n: nearest.length });
     if (nearest[0] && nearest[0].d > 5000) {
       showGeoMessage(t("最近的清運點在 {d} 外，你可能不在台北市。可改用行政區與路名查詢。", { d: fmtDist(nearest[0].d) }));
     }
-    $("stops").innerHTML = nearest.map((n, i) => stopItemHTML(n.group, i, n.d)).join("");
-    [...$("stops").querySelectorAll(".stop-item")].forEach(el => {
-      el.onclick = () => openGroup(nearest[+el.dataset.i].data, nearest[+el.dataset.i].group);
-    });
-    markSelected();
+    setResultRows(nearest);
     // 手機上自動往下捲到結果清單
     $("stops").scrollTop = 0;
     if (matchMedia("(max-width: 760px)").matches) document.querySelector(".filters").scrollIntoView({ behavior: "smooth", block: "start" });
   }, err => {
-    if (version !== loadVersion) return;
+    if (request !== geoVersion || version !== loadVersion) return;
     resetGeoBtn();
     if (geoPolicyBlocked()) {
       showPolicyMessage();
@@ -479,21 +494,21 @@ function geoLocate() {
 }
 
 // 點選一個地點：若跨行政區，先切換行政區（保留目前清單），再挑最快到的那班
-async function openGroup(data, group) {
+async function openResult(data, stop) {
   if (!cityData || cityData.city !== data.city) {
     $("city").value = data.city;
     await loadCity(data.city, {}, true);
     if (!cityData || cityData.city !== data.city) return;
   }
-  selectStop(soonestStop(group));
+  selectStop(stop);
 }
-function soonestStop(group) {
-  let best = group[0], bestT = Infinity;
+function nextGroupRun(group, now) {
+  let stop = group[0], at = null;
   for (const s of group) {
-    const t = nextOccur(s, 5, GRACE_MS);
-    if (t && t.getTime() < bestT) { best = s; bestT = t.getTime(); }
+    const next = nextOccur(s, 5, 0, now);
+    if (next && (!at || next < at)) { stop = s; at = next; }
   }
-  return best;
+  return { stop, at };
 }
 
 // ===== 常用清運點（⭐ 收藏多個，可命名，直接顯示倒數）=====
@@ -504,7 +519,7 @@ const getFavs = () => {
     && (f.label === undefined || typeof f.label === "string")) : [];
 };
 const saveFavs = list => storage.setItem("tpe-trash-favs", JSON.stringify(list));
-const isFav = s => favs.some(f => f.stopKey === stopKey(s) && f.city === cityData?.city);
+const isFav = s => favs.some(f => f.city === cityData?.city && findSavedStop(cityData, f.stopKey) === s);
 function renderFavs() {
   favs = getFavs();
   $("favPanel").hidden = !favs.length;
@@ -556,11 +571,11 @@ function updateFavTimes() {
     const f = favs[+card.dataset.i], data = f && loadedCities.get(f.city);
     let day = "　", time = "--:--", next = t("載入中…"), soon = false;
     if (data) {
-      const s = data.stops.find(x => stopKey(x) === f.stopKey);
+      const s = findSavedStop(data, f.stopKey);
       if (!s) next = t("已不在最新資料中");
       else {
         const n = describeNext(s);
-        time = s[2];
+        time = scheduleClock(s);
         if (!n) next = t("目前無收運資訊");
         else {
           day = dayLabel(n.t);
@@ -578,7 +593,7 @@ function updateFavTimes() {
 function toggleFav() {
   const list = getFavs();
   const key = stopKey(selStop);
-  const i = list.findIndex(f => f.stopKey === key && f.city === cityData.city);
+  const i = list.findIndex(f => f.city === cityData.city && findSavedStop(cityData, f.stopKey) === selStop);
   if (i >= 0) { list.splice(i, 1); toast(t("已從常用移除")); }
   else { list.push({ city: cityData.city, village: selStop[1], name: selStop[0], stopKey: key }); toast(t("收好了！之後打開網站，第一眼就會看到它 ⭐")); }
   saveFavs(list);
@@ -590,7 +605,7 @@ async function loadCity(city, saved = {}, keepList = false) {
   const version = ++loadVersion;
   cityData = null; selStop = null;
   $("detail").innerHTML = emptyDetail;
-  if (!keepList) { $("stops").replaceChildren(); $("geoMessage").hidden = true; }
+  if (!keepList) { setResultRows([]); $("geoMessage").hidden = true; }
   resetGeoBtn();
   document.title = BASE_TITLE;
   $("village").disabled = true; $("q").disabled = !!city;
@@ -620,46 +635,95 @@ async function loadCity(city, saved = {}, keepList = false) {
   $("q").disabled = false;
   if (!keepList) renderStops();
   if (saved.stopKey) {
-    const s = cityData.stops.find(s => stopKey(s) === saved.stopKey);
+    const s = findSavedStop(cityData, saved.stopKey);
     if (s) selectStop(s);
   }
 }
 
-function stopItemHTML(group, i, dist) {
+function stopItemHTML({ group, data, d }, i) {
   const s = group[0];
-  return `<button type="button" class="stop-item" data-i="${i}" data-addr="${esc(s[0])}">
-      <span>${esc(s[0])}<br><span class="v">${esc(s[1])}・${group.length > 1 ? esc(t("這裡有 {n} 班", { n: group.length })) : esc(s[8])}</span></span>
-      <span class="tcol">${dist === undefined ? "" : `<span class="dist">${fmtDist(dist)}</span>`}${group.map(x => `<span class="t">${esc(x[2])}</span>`).join("")}</span>
+  return `<button type="button" class="stop-item" data-i="${i}" data-addr="${esc(s[0])}" data-city="${esc(data.city)}">
+      <span class="stop-name">${esc(s[0])}<br><span class="v">${esc(s[1])}・${group.length > 1 ? esc(t("這裡有 {n} 班", { n: group.length })) : esc(s[8])}</span></span>
+      <span class="tcol"><span class="stop-day"></span><span class="t"></span>${d === undefined ? "" : `<span class="dist">${fmtDist(d)}</span>`}</span>
     </button>`;
 }
 function markSelected() {
-  document.querySelectorAll(".stop-item").forEach(e => e.classList.toggle("sel", !!selStop && e.dataset.addr === selStop[0]));
+  document.querySelectorAll(".stop-item").forEach(e => {
+    const selected = !!selStop && e.dataset.addr === selStop[0] && e.dataset.city === cityData?.city;
+    e.classList.toggle("sel", selected);
+    e.setAttribute("aria-pressed", selected);
+  });
 }
 
-$("village").onchange = renderStops;
-$("q").oninput = renderStops;
+let resultRows = [], shownRows = [], resultHint = "", resultMinute = -1;
+function setResultRows(rows, hint = "") {
+  resultRows = rows;
+  resultHint = hint;
+  $("sortLabel").hidden = rows.length < 2;
+  $("stops").scrollTop = 0;
+  refreshResultTimes(true);
+}
+function refreshResultTimes(rebuild = false) {
+  const now = tpeNow(), minute = Math.floor(now.getTime() / 60000);
+  if (!rebuild && (!resultRows.length || minute === resultMinute)) return;
+  resultMinute = minute;
+  const sort = $("sortNext").checked;
+  const canReorder = sort && !$("stops").contains(document.activeElement);
+  if (rebuild || canReorder) {
+    const rows = sort ? resultRows.map(row => ({ row, at: nextGroupRun(row.group, now).at?.getTime() ?? Infinity }))
+      .sort((a, b) => a.at - b.at).map(({ row }) => row) : resultRows;
+    const visible = rows.slice(0, 200);
+    if (rebuild || visible.some((row, i) => row !== shownRows[i])) {
+      shownRows = visible;
+      $("stops").innerHTML = shownRows.map(stopItemHTML).join("") + resultHint;
+      markSelected();
+    }
+  }
+  $("stops").querySelectorAll(".stop-item").forEach((el, i) => {
+    const { at } = nextGroupRun(shownRows[i].group, now);
+    el.querySelector(".stop-day").textContent = at ? dayLabel(at, now) : t("目前無收運資訊");
+    el.querySelector(".t").textContent = at ? clockLabel(at) : "";
+  });
+}
+$("sortNext").onchange = () => refreshResultTimes(true);
+$("stops").onclick = async e => {
+  const button = e.target.closest(".stop-item");
+  if (button) {
+    const { data, group } = shownRows[+button.dataset.i];
+    await openResult(data, nextGroupRun(group, tpeNow()).stop);
+  } else if (e.target.closest("#searchAllBtn")) {
+    const q = $("q").value;
+    $("city").value = "";
+    await loadCity("");
+    $("q").value = q;
+    renderStops();
+  }
+};
+function editSearch() {
+  geoVersion++;
+  resetGeoBtn();
+  $("geoMessage").hidden = true;
+  renderStops();
+}
+$("village").onchange = editSearch;
+$("q").oninput = editSearch;
 const searchTerms = () => $("q").value.split(/\s+/).map(normalize).filter(Boolean);
 
 // 沒選行政區時直接搜尋全台北市
 let searchVersion = 0;
 async function searchAll(terms) {
   const version = ++searchVersion;
-  if (!terms.length) { $("stops").replaceChildren(); $("status").textContent = DEFAULT_STATUS; return; }
+  if (!terms.length) { setResultRows([]); $("status").textContent = DEFAULT_STATUS; return; }
   $("status").textContent = t("正在搜尋全台北市…");
   const results = await Promise.allSettled(cityNames.map(getCity));
   if (version !== searchVersion || cityData || $("city").value) return;
   const cities = results.filter(r => r.status === "fulfilled").map(r => r.value);
-  if (!cities.length) { $("status").textContent = t("資料載入失敗，請檢查網路後重試。"); return; }
+  if (!cities.length) { setResultRows([]); $("status").textContent = t("資料載入失敗，請檢查網路後重試。"); return; }
   const hits = cities.flatMap(c => groupStops(c.stops.filter(s => terms.every(t => s.k.includes(t))), c).map(group => ({ data: c, group })));
   $("status").textContent = t("全台北市找到 {n} 個地點", { n: hits.length });
-  const shown = hits.slice(0, 200);
-  $("stops").innerHTML = shown.map((h, i) => stopItemHTML(h.group, i)).join("") +
+  setResultRows(hits,
     (hits.length > 200 ? `<div class="hint">${esc(t("還有 {n} 個地點，請加上行政區或更多關鍵字", { n: hits.length - 200 }))}</div>` : "") +
-    (hits.length === 0 ? `<div class="hint">${t("找不到清運點 😢<br>試試只輸入路名，例如「復興南路」或「市場」")}</div>` : "");
-  $("stops").querySelectorAll(".stop-item").forEach(el => {
-    el.onclick = () => openGroup(shown[+el.dataset.i].data, shown[+el.dataset.i].group);
-  });
-  markSelected();
+    (hits.length === 0 ? `<div class="hint">${t("找不到清運點 😢<br>試試只輸入路名，例如「復興南路」或「市場」")}</div>` : ""));
 }
 
 function renderStops() {
@@ -672,32 +736,22 @@ function renderStops() {
   if (terms.length) list = list.filter(s => terms.every(t => s.k.includes(t)));
   const groups = groupStops(list, cityData);
   $("status").textContent = groups.length === list.length ? t("找到 {n} 個清運點", { n: list.length }) : t("找到 {g} 個地點（共 {n} 個時段）", { g: groups.length, n: list.length });
-  const shown = groups.slice(0, 200);
-  $("stops").innerHTML = shown.map((g, i) => stopItemHTML(g, i)).join("") +
+  setResultRows(groups.map(group => ({ data: cityData, group })),
     (groups.length > 200 ? `<div class="hint">${esc(t("還有 {n} 個地點，請用搜尋縮小範圍", { n: groups.length - 200 }))}</div>` : "") +
-    (groups.length === 0 ? `<div class="hint">${t("找不到清運點 😢<br>試試只輸入路名，例如「復興南路」或「市場」")}${terms.length ? `<br><button type="button" class="btn map" id="searchAllBtn" style="margin-top:12px">${esc(t("改搜全台北市"))}</button>` : ""}</div>` : "");
-  [...$("stops").querySelectorAll(".stop-item")].forEach(el => {
-    el.onclick = () => selectStop(soonestStop(shown[+el.dataset.i]));
-  });
-  if ($("searchAllBtn")) $("searchAllBtn").onclick = async () => {
-    const q = $("q").value;
-    $("city").value = "";
-    await loadCity("");
-    $("q").value = q;
-    renderStops();
-  };
-  markSelected();
+    (groups.length === 0 ? `<div class="hint">${t("找不到清運點 😢<br>試試只輸入路名，例如「復興南路」或「市場」")}${terms.length ? `<br><button type="button" class="btn map" id="searchAllBtn" style="margin-top:12px">${esc(t("改搜全台北市"))}</button>` : ""}</div>` : ""));
 }
 
 // ===== 時間計算（固定台北時間）=====
 // 找下一次收運：grace > 0 時，剛過表定的這班仍算「下一班」
-function nextOccur(s, flagIdx, grace = 0) {
+function nextOccur(s, flagIdx, grace = 0, now = tpeNow()) {
   const flags = s[flagIdx];
   const [hh, mm] = s[2].split(":").map(Number);
-  const now = tpeNow();
   for (let d = -1; d < 14; d++) {
-    const cand = new Date(now); cand.setUTCDate(now.getUTCDate() + d); cand.setUTCHours(hh, mm, 0, 0);
-    if (flags[cand.getUTCDay()] === "1" && cand.getTime() > now.getTime() - grace) return cand;
+    const cand = new Date(now);
+    cand.setUTCDate(now.getUTCDate() + d);
+    if (flags[cand.getUTCDay()] !== "1") continue;
+    cand.setUTCHours(hh, mm, 0, 0);
+    if (cand.getTime() > now.getTime() - grace) return cand;
   }
   return null;
 }
@@ -708,11 +762,15 @@ function describeNext(s) {
   return { t, diff, passed: diff <= 0, passedMin: Math.max(1, Math.ceil(-diff / 60000)), soon: diff <= SOON_MS };
 }
 const dayNum = t => Math.floor(t.getTime() / 86400000);
-function dayLabel(t) {
-  const d = dayNum(t) - dayNum(tpeNow());
-  const wd = WD[t.getUTCDay()];
-  return d === 0 ? window.t("今天") : d === 1 ? window.t("明天") : d === 2 ? window.t("後天（週{wd}）", { wd }) : window.t("{m}/{d}（週{wd}）", { m: t.getUTCMonth() + 1, d: t.getUTCDate(), wd });
+function dayLabel(date, now = tpeNow()) {
+  const d = dayNum(date) - dayNum(now);
+  const wd = WD[date.getUTCDay()];
+  return d === 0 ? t("今天") : d === 1 ? t("明天") : d === 2 ? t("後天（週{wd}）", { wd }) : t("{m}/{d}（週{wd}）", { m: date.getUTCMonth() + 1, d: date.getUTCDate(), wd });
 }
+const clockLabel = date => date.toISOString().slice(11, 16);
+// 來源把跨午夜的班次記在前一個服務日，例如週二 24:11 是週三 00:11。
+const crossesMidnight = stop => Number(stop[2].slice(0, 2)) >= 24;
+const scheduleClock = stop => crossesMidnight(stop) ? "00" + stop[2].slice(2) : stop[2];
 function longCountdown(diff) {
   const h = Math.floor(diff / 3600000), m = Math.floor(diff % 3600000 / 60000), sec = Math.floor(diff % 60000 / 1000);
   if (diff < 3600000) return t("{m} 分 {s} 秒", { m, s: sec });
@@ -728,10 +786,10 @@ function shortCountdown(diff) {
 const RECYCLE_KIND = w => (w === 1 || w === 5) ? t("平面類（紙類、衣物）") : (w === 2 || w === 4 || w === 6) ? t("立體類（瓶罐、容器）") : "";
 function todayBoxHTML(s, n) {
   if (!n) return esc(t("此清運點目前無收運資訊"));
-  const w = n.t.getUTCDay();
+  const w = (n.t.getUTCDay() - Number(crossesMidnight(s)) + 7) % 7;
   const chips = TYPES.filter(type => s[type.idx][w] === "1").map(type =>
     `<span class="chip ${type.cls}">${icon(type.icon)}${type.id === "r" ? t("回收・{kind}", { kind: RECYCLE_KIND(w) }) : type.id === "g" ? t("一般垃圾") : type.label}</span>`).join("");
-  const vars = { day: dayLabel(n.t), time: s[2] };
+  const vars = { day: dayLabel(n.t), time: clockLabel(n.t) };
   const when = n.passed ? t("{day} {time} 這班可能還在路上，可以丟", vars) : t("{day} {time} 可以丟", vars);
   return `<b>${when}</b><div class="chips">${chips}</div>`;
 }
@@ -821,6 +879,7 @@ function renderDetail() {
         ).join("")}
       </div>
       <div class="legend">${esc(t("非車輛即時位置，倒數依表定時間計算，表定過後 15 分鐘內仍顯示「可能還在路上」。週三、週日停收。♻️ 回收：週一、五收平面類；週二、四、六收立體類。"))}</div>
+      ${crossesMidnight(s) ? `<div class="legend">${esc(t("這班在隔天凌晨 {time} 抵達，週表與回收分類依前一晚的收運日。", { time: scheduleClock(s) }))}</div>` : ""}
       <div class="btns">
         <button type="button" class="btn cal" onclick="downloadICS()">${icon("calendar")}${esc(t("加入日曆（每週提醒）"))}</button>
         <span class="gcal-wrap" id="gcal"></span>
@@ -857,13 +916,13 @@ function updateDetail() {
   const s = selStop, box = $("detail").querySelector(".result");
   if (!s || !box) return;
   const n = describeNext(s);
-  const fmtD = t => !t ? "－" : `${t.getUTCMonth()+1}/${t.getUTCDate()}(${WD[t.getUTCDay()]}) ${s[2]}`;
+  const fmtD = date => !date ? "－" : `${date.getUTCMonth()+1}/${date.getUTCDate()}(${WD[date.getUTCDay()]}) ${clockLabel(date)}`;
   const set = (sel, text) => { const el = box.querySelector(sel); if (el.textContent !== text) el.textContent = text; };
   set(".big", !n ? t("此清運點目前無收運資訊") : n.passed ? t("表定已過 {m} 分鐘", { m: n.passedMin }) : longCountdown(n.diff));
   set(".big-note", !n ? "" : n.passed ? t("車可能還在路上，留意垃圾車音樂。") : n.soon ? t("快到了！現在可以準備出門。") : "");
   set(".cheer", cheerFor(s, n));
   box.querySelector(".countdown").classList.toggle("soon", !!n && n.soon);
-  const title = !n ? BASE_TITLE : `${n.passed ? t("可能還在路上") : shortCountdown(n.diff)}・${s[2]}｜${t("台北倒垃圾")}`;
+  const title = !n ? BASE_TITLE : `${n.passed ? t("可能還在路上") : shortCountdown(n.diff)}・${clockLabel(n.t)}｜${t("台北倒垃圾")}`;
   if (document.title !== title) document.title = title;
   const [nG, nR, nF] = TYPES.map(t => nextOccur(s, t.idx, GRACE_MS));
   set(".sub", t("垃圾 {g}｜回收 {r}｜廚餘 {f}", { g: fmtD(nG), r: fmtD(nR), f: fmtD(nF) }));
@@ -874,7 +933,7 @@ function updateDetail() {
 }
 
 // 每秒更新倒數（詳細資訊＋收藏卡片），只改文字不重建，避免鍵盤焦點跳走
-setInterval(() => { updateDetail(); updateFavTimes(); checkAlarm(); updateGreeting(); }, 1000);
+setInterval(() => { updateDetail(); updateFavTimes(); checkAlarm(); updateGreeting(); refreshResultTimes(); }, 1000);
 
 // ===== 小通知 =====
 let toastTimer = null;
@@ -900,7 +959,7 @@ const getAlarm = () => {
   const a = readJSON("tpe-trash-alarm", null);
   return a && typeof a.city === "string" && typeof a.stopKey === "string" ? a : null;
 };
-const hasAlarm = s => { const a = getAlarm(); return !!a && !!cityData && a.city === cityData.city && a.stopKey === stopKey(s); };
+const hasAlarm = s => { const a = getAlarm(); return !!a && !!cityData && a.city === cityData.city && findSavedStop(cityData, a.stopKey) === s; };
 async function toggleAlarm() {
   const s = selStop;
   if (hasAlarm(s)) {
@@ -921,14 +980,14 @@ function checkAlarm() {
   if (!a) return;
   const data = loadedCities.get(a.city);
   if (!data) { if (cityNames.includes(a.city)) getCity(a.city).catch(() => {}); return; }
-  const s = data.stops.find(x => stopKey(x) === a.stopKey);
+  const s = findSavedStop(data, a.stopKey);
   const n = s && describeNext(s);
   if (!n || a.firedFor === n.t.getTime() || n.diff > getCalPrefs().lead * 60000) return;
   storage.setItem("tpe-trash-alarm", JSON.stringify({ ...a, firedFor: n.t.getTime() }));
   if (!n.passed) fireAlarm(s, n);
 }
 function fireAlarm(s, n) {
-  const message = t("🚛 垃圾車約 {m} 分鐘後到 {addr}（表定 {time}），慢慢來，辛苦了！", { m: Math.max(1, Math.ceil(n.diff / 60000)), addr: s[0].replace(/^臺北市/, ""), time: s[2] });
+  const message = t("🚛 垃圾車約 {m} 分鐘後到 {addr}（表定 {time}），慢慢來，辛苦了！", { m: Math.max(1, Math.ceil(n.diff / 60000)), addr: s[0].replace(/^臺北市/, ""), time: scheduleClock(s) });
   toast(message, 0);
   try { navigator.vibrate?.([300, 150, 300, 150, 300]); } catch {}
   try {
@@ -978,7 +1037,9 @@ function foldICS(line) {
   }
   return result;
 }
-const byDay = flags => [...flags].map((f, i) => f === "1" ? ICS_DAY[i] : null).filter(Boolean).join(",");
+const byDay = (stop, flags) => [...flags]
+  .map((flag, i) => flag === "1" ? ICS_DAY[(i + Number(crossesMidnight(stop))) % 7] : null)
+  .filter(Boolean).join(",");
 function makeEvent(s, type, lead) {
   const start = nextOccur(s, type.idx);
   if (!start) return "";
@@ -989,7 +1050,7 @@ function makeEvent(s, type, lead) {
     `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "")}`,
     `DTSTART;TZID=Asia/Taipei:${icsDate(start)}`,
     `DTEND;TZID=Asia/Taipei:${icsDate(end)}`,
-    `RRULE:FREQ=WEEKLY;BYDAY=${byDay(s[type.idx])}`,
+    `RRULE:FREQ=WEEKLY;BYDAY=${byDay(s, s[type.idx])}`,
     `SUMMARY:${icsText(t("{emoji} {label}車來了－{addr}", { emoji: type.emoji, label: type.label, addr: s[0] }))}`,
     `LOCATION:${cityData.city}${icsText(s[1])} ${icsText(s[0])}`,
     `DESCRIPTION:${icsText(t("表定時間 {time}（{route}）", { time: s[2], route: s[8] }))}\\n${icsText(t("資料來源：臺北市資料大平臺"))}`,
@@ -1040,7 +1101,7 @@ function gcalLinks(s = selStop, prefs = getCalPrefs()) {
     const params = new URLSearchParams({
       action: "TEMPLATE", text: title,
       dates: `${icsDate(start)}/${icsDate(end)}`, ctz: "Asia/Taipei",
-      recur: `RRULE:FREQ=WEEKLY;BYDAY=${byDay(flags)}`,
+      recur: `RRULE:FREQ=WEEKLY;BYDAY=${byDay(s, flags)}`,
       location: `${cityData.city}${s[1]} ${s[0]}`,
       details: `${t("表定時間 {time}（{route}）", { time: s[2], route: s[8] })}\n${t("資料來源：臺北市資料大平臺")}\nhttps://tpe-trash-countdown.sectools.tw/`
     });
