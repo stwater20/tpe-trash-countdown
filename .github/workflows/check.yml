@@ -4,15 +4,18 @@ permissions:
   contents: read
 jobs:
   browser:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: npm install --no-save playwright@1.58.2
-      - run: npx playwright install --with-deps chromium
       - run: node --check scripts/fetch-data.mjs
       - run: python3 scripts/build-pages.py && test -z "$(git status --porcelain)"
-      - run: node tests/smoke.cjs
-      - run: node tests/offline.cjs
+      - name: Run browser tests with the runner's Chrome
+        run: |
+          CHROME_PATH=$(command -v google-chrome)
+          export CHROME_PATH
+          node tests/smoke.cjs
+          node tests/offline.cjs
