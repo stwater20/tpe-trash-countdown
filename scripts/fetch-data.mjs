@@ -7,37 +7,62 @@ const BASE = `https://data.taipei/api/v1/dataset/${RID}?scope=resourceAquire`;
 const LIMIT = 1000;
 
 async function fetchAll() {
-  let offset = 0, all = [], count = Infinity;
+  const all = [];
+  const seen = new Set();
+  let offset = 0;
+  let count = Infinity;
   while (offset < count) {
     const res = await fetch(`${BASE}&limit=${LIMIT}&offset=${offset}`, { signal: AbortSignal.timeout(30000) });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const j = await res.json();
-    if (!j.result || !Number.isInteger(j.result.count) || !Array.isArray(j.result.results) || !j.result.results.length) throw new Error("Invalid or empty API response; keeping existing data");
-    count = j.result.count;
-    all.push(...j.result.results);
-    offset += LIMIT;
+    if (!res.ok) throw new Error(`HTTP ${res.status} at offset ${offset}`);
+    const { result } = await res.json();
+    if (!Number.isInteger(result?.count) || result.count < 3000 || !Array.isArray(result.results)) {
+      throw new Error(`Invalid dataset at offset ${offset}; keeping existing data`);
+    }
+    if (offset === 0) count = result.count;
+    if (result.count !== count || result.offset !== offset || result.results.length !== Math.min(LIMIT, count - offset)) {
+      throw new Error(`Incomplete or changed dataset at offset ${offset}; keeping existing data`);
+    }
+    for (const row of result.results) {
+      if (!Number.isInteger(row?._id) || seen.has(row._id)) {
+        throw new Error(`Missing or duplicate record ID at offset ${offset}; keeping existing data`);
+      }
+      seen.add(row._id);
+      all.push(row);
+    }
+    offset += result.results.length;
     console.log(`fetched ${all.length}/${count}`);
   }
   return all;
 }
 
-// 抵達時間 "1630" -> "16:30"
-const t4 = t => { const s = String(t ?? "").replace(/\D/g, "").padStart(4, "0"); return s.slice(0, 2) + ":" + s.slice(2, 4); };
+function arrivalTime(row) {
+  const raw = row["抵達時間"];
+  const match = /^(\d{1,2}):?([0-5]\d)$/.exec(String(raw ?? "").trim());
+  if (!match || Number(match[1]) > 24) {
+    throw new Error(`Invalid arrival time ${JSON.stringify(raw)} in record ${row._id} (${row["行政區"]} ${row["地點"]})`);
+  }
+  // 官方以 24:xx 表示收運日隔天凌晨，沿用原時間以保留日期規則和既有分享連結。
+  return `${match[1].padStart(2, "0")}:${match[2]}`;
+}
 
 // 臺北市：週三、週日停收（一般垃圾、廚餘、資源回收皆同）
 // 資源回收類別：週一、五收平面類；週二、四、六收立體類（前端顯示說明）
 const DAYS = "0110111"; // 日一二三四五六
+const DISTRICTS = new Set([
+  "中正區", "大同區", "中山區", "松山區", "大安區", "萬華區",
+  "信義區", "士林區", "北投區", "內湖區", "南港區", "文山區"
+]);
 
 const rows = await fetchAll();
 const byCity = {};
 for (const r of rows) {
   const city = (r["行政區"] || "").trim();
   const spot = (r["地點"] || "").trim();
-  if (!city || !spot) continue;
+  if (!DISTRICTS.has(city) || !spot) throw new Error(`Invalid district or stop name in record ${r._id}`);
   (byCity[city] ??= []).push([
     spot,                                   // 0 名稱（地點）
     (r["里別"] || "").trim(),               // 1 里別
-    t4(r["抵達時間"]),                      // 2 抵達時間 HH:MM
+    arrivalTime(r),                          // 2 抵達時間 HH:MM
     +r["經度"] || 0,                        // 3 經度
     +r["緯度"] || 0,                        // 4 緯度
     DAYS,                                   // 5 垃圾（週別旗標，日~六）
@@ -48,10 +73,7 @@ for (const r of rows) {
 }
 
 // Refuse incomplete upstream snapshots before modifying any existing data.
-if (Object.keys(byCity).length !== 12 || rows.length < 3000) throw new Error("Incomplete dataset; keeping existing data");
-for (const [city, stops] of Object.entries(byCity)) {
-  if (!/^[\u4e00-\u9fff]+區$/.test(city) || !stops.length || stops.some(s => !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(s[2]))) throw new Error("Invalid district or arrival time");
-}
+if (Object.keys(byCity).length !== DISTRICTS.size) throw new Error("Incomplete district coverage; keeping existing data");
 await mkdir("data", { recursive: true });
 
 let total = 0;

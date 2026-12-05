@@ -7,14 +7,39 @@ self.addEventListener("install", e => {
 });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys()
-    .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+    .then(keys => Promise.all(keys.filter(k => /^tpe-trash-v\d+$/.test(k) && k !== CACHE).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
+
+async function offlineResponse(request) {
+  const isPage = request.mode === "navigate";
+  const cached = await caches.open(CACHE).then(async cache => {
+    return await cache.match(request) || (isPage && await cache.match(request, { ignoreSearch: true }));
+  }).catch(() => undefined);
+  if (cached) return cached;
+  if (!isPage) return Response.error();
+
+  // 避免把首頁 HTML 塞進未快取的深層網址，導致相對路徑指到錯誤位置。
+  return new Response(`<!doctype html><html lang="zh-Hant-TW"><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>目前離線｜台北倒垃圾</title>
+    <main><h1>目前離線</h1><p>這一頁還未儲存。連線後可重新開啟，或回首頁查看上次載入的資料。</p>
+    <a href="${self.registration.scope}">回台北倒垃圾首頁</a></main></html>`, {
+    status: 503,
+    headers: { "Content-Type": "text/html; charset=utf-8" }
+  });
+}
+
 self.addEventListener("fetch", e => {
   const req = e.request;
-  if (req.method !== "GET" || new URL(req.url).origin !== location.origin) return;
-  e.respondWith(fetch(req).then(res => {
-    if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
-    return res;
-  }).catch(() => caches.match(req, { ignoreSearch: true }).then(hit => hit || Promise.reject(new Error("offline")))));
+  if (req.method !== "GET" || !req.url.startsWith(self.registration.scope)) return;
+
+  const network = fetch(req);
+  // 等快取寫完才讓 service worker 結束，但仍可立即回應頁面。
+  e.waitUntil(network.then(response => {
+    if (!response.ok) return;
+    const copy = response.clone();
+    return caches.open(CACHE).then(cache => cache.put(req, copy));
+  }).catch(() => {}));
+  e.respondWith(network.catch(() => offlineResponse(req)));
 });
