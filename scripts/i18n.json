@@ -208,7 +208,12 @@
    "加到 Google 日曆": "Add to Google Calendar",
    "垃圾 {g}｜回收 {r}｜廚餘 {f}": "Garbage {g} | Recycling {r} | Food waste {f}",
    "{day} {time} 這班可能還在路上，可以丟": "{day} {time} — the truck may still be coming, you can put out:",
-   "{day} {time} 可以丟": "{day} {time} you can put out:"
+   "{day} {time} 可以丟": "{day} {time} you can put out:",
+   "正在確認你在台北市還是新北市…": "Checking whether you're in Taipei or New Taipei…",
+   "看起來你在新北市{city}附近。最近的新北清運點「{addr}」在 {d} 外，比台北的清運點更近。": "Looks like you're near {city}, New Taipei. The nearest New Taipei stop, {addr}, is {d} away — closer than any Taipei stop.",
+   "改用新北倒垃圾查看 →": "Open New Taipei Trash Truck →",
+   "繼續看台北的清運點": "Stay with Taipei stops",
+   "倒完垃圾休息一下？<a href=\"https://gacha-sho.sectools.tw/?utm_source=tpe-trash&amp;utm_medium=referral&amp;utm_campaign=crosslink\" target=\"_blank\" rel=\"noopener\">轉一顆資安扭蛋 ✈</a>": "Trash is out? Take a break: <a href=\"https://gacha-sho.sectools.tw/?utm_source=tpe-trash&amp;utm_medium=referral&amp;utm_campaign=crosslink\" target=\"_blank\" rel=\"noopener\">spin a security gacha ✈</a>"
   },
   "vi": {
    "台北倒垃圾": "Xe rác Đài Bắc",
@@ -392,7 +397,12 @@
    "加到 Google 日曆": "Thêm vào Google Calendar",
    "垃圾 {g}｜回收 {r}｜廚餘 {f}": "Rác {g} | Tái chế {r} | Rác thực phẩm {f}",
    "{day} {time} 這班可能還在路上，可以丟": "{day} {time} — xe có thể vẫn đang đến, bạn có thể đổ:",
-   "{day} {time} 可以丟": "{day} {time} bạn có thể đổ:"
+   "{day} {time} 可以丟": "{day} {time} bạn có thể đổ:",
+   "正在確認你在台北市還是新北市…": "Đang kiểm tra bạn ở Đài Bắc hay Tân Bắc…",
+   "看起來你在新北市{city}附近。最近的新北清運點「{addr}」在 {d} 外，比台北的清運點更近。": "Có vẻ bạn đang ở gần {city}, Tân Bắc. Điểm thu gom gần nhất của Tân Bắc là {addr}, cách {d} — gần hơn các điểm của Đài Bắc.",
+   "改用新北倒垃圾查看 →": "Mở Xe rác Tân Bắc →",
+   "繼續看台北的清運點": "Tiếp tục xem điểm ở Đài Bắc",
+   "倒完垃圾休息一下？<a href=\"https://gacha-sho.sectools.tw/?utm_source=tpe-trash&amp;utm_medium=referral&amp;utm_campaign=crosslink\" target=\"_blank\" rel=\"noopener\">轉一顆資安扭蛋 ✈</a>": "Đổ rác xong? Nghỉ một chút: <a href=\"https://gacha-sho.sectools.tw/?utm_source=tpe-trash&amp;utm_medium=referral&amp;utm_campaign=crosslink\" target=\"_blank\" rel=\"noopener\">quay gacha bảo mật ✈</a>"
   },
   "id": {
    "台北倒垃圾": "Truk Sampah Taipei",
@@ -576,7 +586,12 @@
    "加到 Google 日曆": "Tambah ke Google Calendar",
    "垃圾 {g}｜回收 {r}｜廚餘 {f}": "Sampah {g} | Daur ulang {r} | Sisa makanan {f}",
    "{day} {time} 這班可能還在路上，可以丟": "{day} {time} — truk mungkin masih di jalan, Anda bisa membuang:",
-   "{day} {time} 可以丟": "{day} {time} Anda bisa membuang:"
+   "{day} {time} 可以丟": "{day} {time} Anda bisa membuang:",
+   "正在確認你在台北市還是新北市…": "Memeriksa apakah Anda di Taipei atau New Taipei…",
+   "看起來你在新北市{city}附近。最近的新北清運點「{addr}」在 {d} 外，比台北的清運點更近。": "Sepertinya Anda di dekat {city}, New Taipei. Titik terdekat di New Taipei, {addr}, berjarak {d} — lebih dekat dari titik di Taipei.",
+   "改用新北倒垃圾查看 →": "Buka Truk Sampah New Taipei →",
+   "繼續看台北的清運點": "Tetap lihat titik Taipei",
+   "倒完垃圾休息一下？<a href=\"https://gacha-sho.sectools.tw/?utm_source=tpe-trash&amp;utm_medium=referral&amp;utm_campaign=crosslink\" target=\"_blank\" rel=\"noopener\">轉一顆資安扭蛋 ✈</a>": "Sampah sudah dibuang? Istirahat sejenak: <a href=\"https://gacha-sho.sectools.tw/?utm_source=tpe-trash&amp;utm_medium=referral&amp;utm_campaign=crosslink\" target=\"_blank\" rel=\"noopener\">putar gacha keamanan ✈</a>"
   }
  }
 }

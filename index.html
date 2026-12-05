@@ -119,11 +119,11 @@ select,input[type=search] { width:100%; border:1px solid var(--line); background
 .fav-next { flex:none; background:var(--card2); color:var(--green); border-radius:20px; padding:4px 11px; font-size:12px; font-weight:700; font-variant-numeric:tabular-nums; }
 .fav-item.soon { background:var(--soon-bg); border-color:var(--soon-line); }.fav-item.soon .fav-time { color:var(--yellow); }.fav-item.soon .fav-next { background:var(--card); color:var(--yellow); }
 .fav-acts { position:absolute; top:8px; right:8px; display:flex; }.fav-act { width:36px; height:36px; border:0; border-radius:50%; background:transparent; color:var(--muted); font-size:13px; }.fav-act:hover { background:var(--card2); color:var(--text); }
-.geo-message { background:var(--card2); border:1px solid var(--line); padding:14px; border-radius:12px; margin-top:12px; font-size:13px; }.geo-message p { margin-bottom:8px; }.geo-message a { display:inline-block; margin-right:16px; font-weight:700; }.geo-message button { color:var(--green); border:0; background:transparent; min-height:40px; text-decoration:underline; }.geo-message[hidden] { display:none; }
+.geo-message { background:var(--card2); border:1px solid var(--line); padding:14px; border-radius:12px; margin-top:12px; font-size:13px; }.geo-message p { margin-bottom:8px; }.geo-message a { display:inline-block; margin-right:16px; font-weight:700; }.geo-message a.jump { padding:10px 16px; margin:4px 12px 4px 0; border-radius:11px; background:var(--green); color:#fff; text-decoration:none; }.geo-message button { color:var(--green); border:0; background:transparent; min-height:40px; text-decoration:underline; }.geo-message[hidden] { display:none; }
 .hint { color:var(--muted); text-align:center; padding:30px 8px; font-size:13px; }
 .share-site { display:flex; justify-content:space-between; align-items:center; gap:20px; border-top:1px solid var(--line); margin-top:38px; padding:22px 0; }.share-site p { font-size:12px; color:var(--muted); }.share-row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }.sbtn { display:inline-flex; justify-content:center; align-items:center; width:36px; height:36px; border:1px solid var(--line); border-radius:50%; background:transparent; color:var(--muted); text-decoration:none; font-size:13px; font-weight:700; }.sbtn .ic { width:17px; height:17px; }.sbtn:hover { color:var(--green); border-color:#c9d6c6; }.sbtn.gh { width:auto; gap:6px; padding:0 12px; border-radius:20px; font-size:11px; }.sbtn.gh .ic { width:15px; height:15px; }
 .districts { border-top:1px solid var(--line); margin-top:38px; padding-top:26px; }.districts h2 { font-size:19px; }.districts p { color:var(--muted); font-size:13px; margin:4px 0 14px; }.district-links { display:flex; flex-wrap:wrap; gap:8px; }.district-links a { padding:8px 14px; border:1px solid var(--line); border-radius:20px; background:var(--card); text-decoration:none; font-size:14px; }.district-links a:hover { background:var(--card2); }
-.share-site p a { white-space:nowrap; }
+.share-site p a { white-space:nowrap; }.aside-link { margin-top:-10px; color:var(--muted); font-size:12px; }.aside-link a { color:var(--muted); }.aside-link a:hover { color:var(--green); }
 footer { border-top:1px solid var(--line); padding-top:22px; color:var(--muted); font-size:11px; line-height:1.9; }footer p { display:none; }
 @media(max-width:760px) { body { padding:0 18px 28px; }.topbar { padding:17px 0; }.top-meta { display:none; }.langs { margin-left:auto; }header { padding:32px 0 26px; }.has-favs header { display:none; }header { flex-direction:column; align-items:stretch; gap:14px; }.hero-art { flex:none; display:flex; align-items:center; gap:6px; text-align:left; }.hero-art .bubble { flex:1; font-size:13px; }.bubble::after { left:auto; right:-7px; top:50%; bottom:auto; margin-top:-6px; border-bottom:0; border-top:1px solid var(--line); }.hero-art .truck-art { flex:0 0 140px; width:140px; margin:0; }.rest-tag { display:none; }.empty-art { width:110px; }.btns .btn.map,.btns .btn.fav { flex:1 1 calc(50% - 4px); }.skyline { margin-top:28px; }header p { font-size:13px; }.workspace { grid-template-columns:1fr; gap:0; }#detail { position:static; }.empty-detail { min-height:220px; }.empty-icon { width:52px; height:52px; margin-bottom:15px; font-size:24px; }.panel,.result { padding:20px; border-radius:18px; }.notice { font-size:12px; }.share-site { flex-direction:column; align-items:flex-start; }.big { font-size:34px; }.fav-list { grid-template-columns:1fr; }.favs { margin:20px 0 20px; }.brand { font-size:15px; } }
 @media(prefers-reduced-motion:reduce) { * { scroll-behavior:auto!important; transition:none!important; } .truck-art *,.skyline * { animation:none!important; } .truck-art .note { opacity:1; } }
@@ -213,6 +213,7 @@ footer { border-top:1px solid var(--line); padding-top:22px; color:var(--muted);
     </div>
   </div>
 
+  <p class="aside-link" data-i18n>倒完垃圾休息一下？<a href="https://gacha-sho.sectools.tw/?utm_source=tpe-trash&amp;utm_medium=referral&amp;utm_campaign=crosslink" target="_blank" rel="noopener">轉一顆資安扭蛋 ✈</a></p>
   <div class="skyline" aria-hidden="true"><svg viewBox="0 0 1200 80" preserveAspectRatio="xMidYMax slice" focusable="false">
     <g fill="#e2e9dd"><rect x="0" y="34" width="40" height="46" rx="3"/><rect x="44" y="50" width="26" height="30" rx="3"/><rect x="74" y="28" width="34" height="52" rx="3"/><rect x="112" y="42" width="22" height="38" rx="3"/><rect x="138" y="20" width="30" height="60" rx="3"/><rect x="172" y="46" width="40" height="34" rx="3"/><rect x="216" y="32" width="24" height="48" rx="3"/><rect x="244" y="52" width="36" height="28" rx="3"/><rect x="284" y="24" width="28" height="56" rx="3"/><rect x="316" y="40" width="34" height="40" rx="3"/><rect x="354" y="56" width="30" height="24" rx="3"/><rect x="388" y="30" width="40" height="50" rx="3"/><rect x="432" y="44" width="26" height="36" rx="3"/><rect x="462" y="22" width="32" height="58" rx="3"/><rect x="498" y="50" width="38" height="30" rx="3"/><rect x="540" y="36" width="26" height="44" rx="3"/><rect x="570" y="54" width="30" height="26" rx="3"/><rect x="604" y="26" width="36" height="54" rx="3"/><rect x="644" y="42" width="28" height="38" rx="3"/><rect x="676" y="32" width="34" height="48" rx="3"/><rect x="714" y="50" width="26" height="30" rx="3"/><rect x="744" y="38" width="36" height="42" rx="3"/><rect x="784" y="54" width="30" height="26" rx="3"/><rect x="818" y="30" width="32" height="50" rx="3"/><rect x="940" y="34" width="30" height="46" rx="3"/><rect x="974" y="46" width="40" height="34" rx="3"/><rect x="1018" y="24" width="26" height="56" rx="3"/><rect x="1048" y="50" width="32" height="30" rx="3"/><rect x="1084" y="32" width="36" height="48" rx="3"/><rect x="1124" y="44" width="30" height="36" rx="3"/><rect x="1158" y="28" width="42" height="52" rx="3"/><path d="M899 0h2v10h-2z M894 8h12v6h-12z M889,14h22l-3,7h-16zM889,21h22l-3,7h-16zM889,28h22l-3,7h-16zM889,35h22l-3,7h-16zM889,42h22l-3,7h-16zM889,49h22l-3,7h-16zM889,56h22l-3,7h-16zM889,63h22l-3,7h-16z M886 70h28v10h-28z M892 70l-2-0 0 0" /></g>
     <g class="mini-truck"><rect x="0" y="64" width="26" height="12" rx="3" fill="#276747"/><path d="M26 67h7l5 5v4h-12z" fill="#3f8a63"/><circle cx="7" cy="77" r="3" fill="#233f35"/><circle cx="31" cy="77" r="3" fill="#233f35"/></g>
@@ -464,6 +465,15 @@ function geoLocate() {
       nearest.push({ d: r.d, data: r.c, group: r.c.byAddr.get(r.s[0]) });
       if (nearest.length === 20) break;
     }
+    // 離台北清運點有點遠時，順便看看新北的清運點是不是更近（姊妹站資料允許跨網域讀取）
+    let ntpc = null;
+    if (nearest[0] && nearest[0].d > 400) {
+      setGeoLabel(t("正在確認你在台北市還是新北市…"));
+      ntpc = await nearestNtpc(la, lo).catch(() => null);
+      resetGeoBtn();
+      if (version !== loadVersion) return;
+    }
+    const inNtpc = !!ntpc && ntpc.d < nearest[0].d;
     // 自動帶入最近清運點的行政區與里別（清單仍顯示最近 20 個地點）
     $("q").value = "";
     const first = nearest[0];
@@ -473,13 +483,15 @@ function geoLocate() {
       if (request !== geoVersion || loadVersion !== version + 1) return;
     }
     $("status").textContent = t("離你最近的 {n} 個清運點（直線距離）", { n: nearest.length });
-    if (nearest[0] && nearest[0].d > 5000) {
+    if (inNtpc) showNtpcSuggestion(ntpc);
+    else if (nearest[0] && nearest[0].d > 5000) {
       showGeoMessage(t("最近的清運點在 {d} 外，你可能不在台北市。可改用行政區與路名查詢。", { d: fmtDist(nearest[0].d) }));
     }
     setResultRows(nearest);
     // 手機上自動往下捲到結果清單
     $("stops").scrollTop = 0;
-    if (matchMedia("(max-width: 760px)").matches) document.querySelector(".filters").scrollIntoView({ behavior: "smooth", block: "start" });
+    if (inNtpc) $("geoMessage").scrollIntoView({ behavior: "smooth", block: "center" });
+    else if (matchMedia("(max-width: 760px)").matches) document.querySelector(".filters").scrollIntoView({ behavior: "smooth", block: "start" });
   }, err => {
     if (request !== geoVersion || version !== loadVersion) return;
     resetGeoBtn();
@@ -494,6 +506,36 @@ function geoLocate() {
       showGeoMessage(messages[err.code] || t("暫時無法定位，請稍後再試，或改用行政區與路名查詢。"), err.code === 1);
     }
   }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
+}
+
+// ===== 人在新北市時，推薦改用姊妹站「新北倒垃圾」=====
+const NTPC_SITE = "https://ntpc-trash-countdown.sectools.tw";
+async function nearestNtpc(la, lo) {
+  const dist = (x, y) => Math.hypot((x - lo) * 111320 * Math.cos(la * Math.PI / 180), (y - la) * 110600);
+  const geo = await fetchJSON(`${NTPC_SITE}/data/geo.json`);
+  const near = geo.map(g => [dist(g.lon, g.lat), g.name]).sort((a, b) => a[0] - b[0]).slice(0, 2);
+  if (!near.length || near[0][0] > 40000) return null;
+  const datas = await Promise.all(near.map(([, name]) => fetchJSON(`${NTPC_SITE}/data/${encodeURIComponent(name)}.json`).then(d => [name, d])));
+  let best = null;
+  for (const [name, data] of datas) for (const s of data.stops) {
+    const d = dist(s[3], s[4]);
+    if (!best || d < best.d) best = { d, s, city: name };
+  }
+  return best;
+}
+function showNtpcSuggestion(n) {
+  const box = $("geoMessage");
+  box.replaceChildren(); box.hidden = false;
+  const text = document.createElement("p");
+  text.textContent = t("看起來你在新北市{city}附近。最近的新北清運點「{addr}」在 {d} 外，比台北的清運點更近。", { city: n.city, addr: n.s[0], d: fmtDist(n.d) });
+  const jump = document.createElement("a");
+  jump.className = "jump";
+  jump.href = `${NTPC_SITE}/?utm_source=tpe-trash&utm_medium=referral&utm_campaign=geo#` + encodeURIComponent(`${n.city}~${n.s[1]}~${n.s[0]}|${n.s[2]}|${n.s[8]}`);
+  jump.textContent = t("改用新北倒垃圾查看 →");
+  const stay = document.createElement("button");
+  stay.type = "button"; stay.textContent = t("繼續看台北的清運點");
+  stay.onclick = () => { box.hidden = true; document.querySelector(".filters").scrollIntoView({ behavior: "smooth", block: "start" }); };
+  box.append(text, jump, stay);
 }
 
 // 點選一個地點：若跨行政區，先切換行政區（保留目前清單），再挑最快到的那班

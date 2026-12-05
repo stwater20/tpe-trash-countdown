@@ -11,6 +11,13 @@ const assert = require('node:assert/strict');
     await route.fulfill({path:file});
   };
   if (!process.env.TEST_URL) await page.route('http://localhost/**', serveLocalFile);
+  // Sister site data (New Taipei) is served from fixtures, never the live site.
+  await page.route('https://ntpc-trash-countdown.sectools.tw/**', route => {
+    const p = decodeURIComponent(new URL(route.request().url()).pathname);
+    if (p === '/data/geo.json') return route.fulfill({json:[{name:'板橋區',lon:121.4627,lat:25.0136}]});
+    if (p === '/data/板橋區.json') return route.fulfill({json:{stops:[['測試路1號','測試里','20:00',121.4627,25.0136,'0110111','0110111','0110111','A1路線']]}});
+    return route.fulfill({status:404,body:''});
+  });
   await page.goto(process.env.TEST_URL || 'http://localhost/');
   assert(await page.evaluate(() => Math.abs(tpeNow().getTime() - Date.now() - 8 * 3600000) < 1000));
   await page.selectOption('#city','大安區');
@@ -47,6 +54,16 @@ const assert = require('node:assert/strict');
   await page.locator('button.stop-item').first().click();
   await page.locator('.result').waitFor();
   assert.equal(await page.locator('#city').inputValue(),'大安區');
+  // Located in New Taipei: suggest the sister site with a deep link to the nearest stop there.
+  await page.evaluate(()=>{navigator.geolocation.getCurrentPosition=ok=>ok({coords:{latitude:25.0136,longitude:121.4627}});});
+  await page.click('#geoBtn');
+  await page.locator('#geoMessage a.jump').waitFor();
+  assert.match(await page.locator('#geoMessage').innerText(), /新北市板橋區/);
+  assert.match(decodeURIComponent(await page.locator('#geoMessage a.jump').getAttribute('href')), /ntpc-trash-countdown\.sectools\.tw\/.*#板橋區~測試里~測試路1號\|20:00\|A1路線/);
+  await page.getByRole('button',{name:'繼續看台北的清運點'}).click();
+  assert(await page.locator('#geoMessage').isHidden());
+  await page.locator('button.stop-item').first().click();
+  await page.locator('.result').waitFor();
   assert.equal(await page.locator('button.stop-item').count(),20, 'nearest list is kept after choosing a stop');
   assert.match(await page.locator('.today-box').innerText(), /可以丟/);
   await page.getByRole('button',{name:'加入常用',exact:true}).click();
