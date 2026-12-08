@@ -1,0 +1,39 @@
+# 行人專用清潔箱資料與垃圾車資料分開更新：任一來源壞掉都不影響另一個
+name: Update street litter bin data
+
+on:
+  workflow_dispatch: {}
+  schedule:
+    - cron: "0 22 1 * *"   # 每月 1 號，比垃圾車資料晚 2 小時，避免兩邊同時提交
+
+permissions:
+  contents: write
+
+concurrency:
+  group: data-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Fetch street litter bins
+        run: node scripts/fetch-bins.mjs
+      - name: Build pages and sitemap
+        run: python3 scripts/build-pages.py
+      - name: Commit and push if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes"
+          else
+            git commit -m "chore: update street litter bin data"
+            git pull --rebase origin main
+            git push
+          fi
