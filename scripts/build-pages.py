@@ -16,6 +16,8 @@ SITE = "https://tpe-trash-countdown.sectools.tw/"
 DISTRICT_DIR = re.compile(r"^[一-鿿]+區$")
 DATASET = "https://data.taipei/dataset/detail?id=6bb3304b-4f46-4bb0-8cd1-60c66dcd1cae"
 TODAY_DIR = "今天有垃圾車嗎"
+BINS_DIR = "行人清潔箱"
+BINS_DATASET = "https://data.gov.tw/dataset/121355"
 # 官方將瑞光路 112 巷的清運點從舊資料的「瑞元里」更正為湖元里。
 VILLAGE_REDIRECTS = {"內湖區": {"瑞元里": "湖元里"}}
 ROMAN = {"中正區": "Zhongzheng", "大同區": "Datong", "中山區": "Zhongshan", "松山區": "Songshan", "大安區": "Da'an", "萬華區": "Wanhua",
@@ -26,6 +28,10 @@ _ICONS = {
     "calendar": '<rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>',
     "recycle": '<path d="M19.5 12a7.5 7.5 0 0 1-13.4 4.6M4.5 12a7.5 7.5 0 0 1 13.4-4.6"/><path d="M18.4 3.5v4.3h-4.3M5.6 20.5v-4.3h4.3"/>',
     "leaf": '<path d="M5 19.5C5 11 10 5 20 4.5c0 10-6 15-14 15"/><path d="M5 19.5c3-4.5 6.5-7.5 10.5-9.5"/>',
+    "bin": '<path d="M5 8h14l-1.3 12h-11.4zM3.5 8h17M9 8V5.5h6V8M10 11.5v5M14 11.5v5"/>',
+    "locate": '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',
+    "nav": '<path d="M3.5 11L20.5 3.5 13 20.5l-2-7.5z"/>',
+    "alert": '<path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.5h.01"/>',
 }
 
 
@@ -134,7 +140,7 @@ def filter_box(placeholder):
 
 
 def iso_date(updated):
-    return "-".join(f"{int(p):02d}" for p in updated.split("/"))
+    return "-".join(f"{int(p):02d}" for p in re.split(r"[/-]", updated))
 
 
 def source_line(updated):
@@ -285,6 +291,9 @@ def main():
                 write_village_redirect(city, old, new)
 
     urls.append(build_today(index, updated))
+    bins_url = build_bins()
+    if bins_url:
+        urls.append(bins_url)
     urls.extend(build_lang_pages())
 
     lastmod = iso_date(updated)
@@ -352,6 +361,82 @@ def build_today(index, updated):
     out = ROOT / TODAY_DIR / "index.html"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(page(title, desc, url, 1, body, ld, page_attrs(all_stops)), "utf-8")
+    return url
+
+
+def build_bins():
+    """「行人專用清潔箱」：臺北市環保局資料，每筆的座標寫在列上，定位找最近的由 assets/bins.js 在本機計算。"""
+    src = ROOT / "data/bins.json"
+    if not src.exists():
+        return None
+    data = json.loads(src.read_text("utf-8"))
+    bins, venues, updated = data["bins"], data["venues"], data["updated"]
+    url = f"{SITE}{quote(BINS_DIR)}/"
+    order = ["中正區", "大同區", "中山區", "松山區", "大安區", "萬華區", "信義區", "士林區", "北投區", "內湖區", "南港區", "文山區"]
+    by_d = {}
+    for b in bins:
+        by_d.setdefault(b[0], []).append(b)
+    missing = [d for d in order if d not in by_d]
+    maps = lambda lon, lat: f"https://www.google.com/maps/dir/?api=1&amp;destination={lat},{lon}&amp;travelmode=walking"
+
+    def row(b, kind):
+        extra = f'<td class="r">{esc(b[4])}</td>' if kind == "venue" else ""
+        return (f'<tr data-d="{esc(b[0])}" data-lon="{b[2]}" data-lat="{b[3]}" data-k="{kind}">'
+                f'<td>{esc(b[1])}</td>{extra}<td><a href="{maps(b[2], b[3])}" rel="noopener" target="_blank">導航</a></td></tr>')
+
+    sections = "".join(
+        f'<section class="bin-district" data-d="{esc(d)}"><h3>{esc(d)}<span>{len(by_d[d])} 個</span></h3>'
+        f'<table class="bins"><thead><tr><th>位置</th><th>地圖</th></tr></thead><tbody>{"".join(row(b, "bin") for b in by_d[d])}</tbody></table></section>'
+        for d in order if d in by_d)
+    venue_rows = "".join(row(v, "venue") for v in sorted(venues, key=lambda v: (order.index(v[0]) if v[0] in order else 99, v[1])))
+    options = "".join(f'<option value="{esc(d)}">{esc(d)}（{len(by_d[d])}）</option>' for d in order if d in by_d)
+    venue_total = sum(int(re.sub(r"\D", "", v[4]) or 0) for v in venues)
+    first_date = updated
+    title = f"台北市行人專用清潔箱位置｜路邊垃圾桶在哪？{len(bins)} 個清潔箱地圖查詢"
+    desc = (f"台北市路邊垃圾桶在哪？臺北市環保局公開的 {len(bins)} 個行人專用清潔箱位置，加上捷運站、公園等 {len(venues)} 個場域自設清潔箱，"
+            f"按定位找最近的並一鍵導航。清潔箱只能丟隨手小垃圾，家用垃圾請交垃圾車。資料更新：{first_date}。")
+    missing_note = f"<p class=\"lead\">目前官方資料沒有{'、'.join(missing)}的行人專用清潔箱位置。</p>" if missing else ""
+    body = f"""<p class="crumb"><a href="../">台北市</a> › 行人專用清潔箱</p>
+<h1>台北市行人專用清潔箱在哪？</h1>
+<p class="lead">全市 {len(bins)} 個行人專用清潔箱（路邊垃圾桶），加上捷運站、公園、商圈等 {len(venues)} 個地點自行設置的清潔箱。按定位找最近的，一鍵步行導航。資料更新：{esc(updated)}</p>
+<div class="warn" role="note">{icon("alert")}<div><b>清潔箱只能丟隨手小垃圾</b>，例如飲料杯、面紙、包裝紙。家用垃圾、垃圾袋請交給垃圾車，丟進清潔箱依規定可處新臺幣 6,000 元罰鍰。<br><a href="../">錯過垃圾車？查附近清運點的下一班 →</a></div></div>
+<div class="bin-tool" id="binTool">
+<button type="button" class="cta" id="binGeo">{icon("locate")}找離我最近的清潔箱</button>
+<p id="binStatus" class="lead" role="status"></p>
+<ol id="binNearest" class="bin-nearest" hidden></ol>
+</div>
+<h2>{icon("bin")}依行政區查看</h2>
+<div class="bin-filters"><select id="binDistrict" aria-label="行政區"><option value="">全部行政區（{len(bins)}）</option>{options}</select>
+<input type="search" id="binFilter" class="filter" placeholder="篩選路名或地標，例如：捷運、公車站、忠孝東路" aria-label="篩選路名或地標"></div>
+<p id="binEmpty" class="lead" hidden>沒有符合的清潔箱，試試只輸入路名。</p>
+{missing_note}
+{sections}
+<h2>景點、商圈、捷運站周邊（場域自行設置）</h2>
+<p class="lead">以下 {len(venues)} 個地點由各場域自行設置清潔箱，共約 {venue_total} 處，位置為該地點的大致座標。</p>
+<table class="bins venues"><thead><tr><th>地點</th><th class="r">數量</th><th>地圖</th></tr></thead><tbody>{venue_rows}</tbody></table>
+<h2>常見問題</h2>
+<div class="rules">
+<div><b>可以把家裡的垃圾丟進清潔箱嗎？</b>不行。清潔箱只給路人丟隨手的小垃圾，家用垃圾請交給垃圾車，違者依規定可處罰鍰。</div>
+<div><b>錯過垃圾車怎麼辦？</b>附近常有其他清運點較晚才到，可以回到<a href="../">台北倒垃圾</a>按定位，看看附近還有哪一班。</div>
+<div><b>資料多久更新？</b>本頁每月自動同步臺北市環保局的開放資料；官方資料最後更新為 {esc(updated)}。</div>
+</div>
+<p class="source">資料來源：<a href="{BINS_DATASET}" rel="noopener">政府資料開放平臺「臺北市行人專用清潔箱」</a>（臺北市政府環境保護局提供）・資料更新：{esc(updated)}・本站每月自動同步</p>
+<script src="../assets/bins.js" defer></script>"""
+    faq = {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+            {"@type": "Question", "name": "台北市路邊垃圾桶（行人專用清潔箱）在哪裡？",
+             "acceptedAnswer": {"@type": "Answer", "text": f"臺北市環保局公開 {len(bins)} 個行人專用清潔箱位置，另有 {len(venues)} 個捷運站、公園、商圈等場域自行設置清潔箱，本頁可依行政區查看或定位找最近的。"}},
+            {"@type": "Question", "name": "可以把家裡的垃圾丟進清潔箱嗎？",
+             "acceptedAnswer": {"@type": "Answer", "text": "不行。清潔箱只能丟隨手小垃圾，家用垃圾請交給垃圾車，丟進清潔箱依規定可處新臺幣 6,000 元罰鍰。"}},
+        ],
+    }
+    ld = [breadcrumbs([("台北市垃圾車時間查詢", SITE), ("行人專用清潔箱", url)]), faq,
+          {**webpage_ld(title, url, updated), "isBasedOn": BINS_DATASET}]
+    out = ROOT / BINS_DIR / "index.html"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(page(title, desc, url, 1, body, ld), "utf-8")
     return url
 
 

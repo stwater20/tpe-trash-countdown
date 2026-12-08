@@ -172,6 +172,20 @@ const assert = require('node:assert/strict');
   await page.locator('tbody a').first().click();
   await page.locator('.result').waitFor();
   assert((await page.locator('.sname').innerText()).includes(stopName));
+  // Street litter bin page: warning, district/keyword filter, nearest bins from the user's location.
+  await page.goto('http://localhost/' + encodeURIComponent('行人清潔箱') + '/');
+  assert.match(await page.locator('.warn').innerText(), /只能丟隨手小垃圾/);
+  assert((await page.locator('tr[data-k="bin"]').count()) > 300);
+  await page.selectOption('#binDistrict','大安區');
+  assert.equal(await page.locator('.bin-district:visible').count(),1);
+  await page.fill('#binFilter','不存在的地點');
+  assert(await page.locator('#binEmpty').isVisible());
+  await page.fill('#binFilter','');
+  await page.selectOption('#binDistrict','');
+  await page.evaluate(()=>{navigator.geolocation.getCurrentPosition=ok=>ok({coords:{latitude:25.0478,longitude:121.517}});});
+  await page.click('#binGeo');
+  assert.equal(await page.locator('#binNearest li').count(),10);
+  assert.match(await page.locator('#binNearest li').first().innerText(), /公尺|公里/);
   // "Is there a truck today" page is computed from weekly rules in Taipei time.
   await page.goto('http://localhost/' + encodeURIComponent('今天有垃圾車嗎') + '/');
   assert(await page.locator('#today').isVisible());

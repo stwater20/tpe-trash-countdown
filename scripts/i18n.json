@@ -213,7 +213,8 @@
    "看起來你在新北市{city}附近。最近的新北清運點「{addr}」在 {d} 外，比台北的清運點更近。": "Looks like you're near {city}, New Taipei. The nearest New Taipei stop, {addr}, is {d} away — closer than any Taipei stop.",
    "改用新北倒垃圾查看 →": "Open New Taipei Trash Truck →",
    "繼續看台北的清運點": "Stay with Taipei stops",
-   "倒完垃圾休息一下？<a href=\"https://gacha-sho.sectools.tw/?utm_source=tpe-trash&amp;utm_medium=referral&amp;utm_campaign=crosslink\" target=\"_blank\" rel=\"noopener\">轉一顆資安扭蛋 ✈</a>": "Trash is out? Take a break: <a href=\"https://gacha-sho.sectools.tw/?utm_source=tpe-trash&amp;utm_medium=referral&amp;utm_campaign=crosslink\" target=\"_blank\" rel=\"noopener\">spin a security gacha ✈</a>"
+   "倒完垃圾休息一下？<a href=\"https://gacha-sho.sectools.tw/?utm_source=tpe-trash&amp;utm_medium=referral&amp;utm_campaign=crosslink\" target=\"_blank\" rel=\"noopener\">轉一顆資安扭蛋 ✈</a>": "Trash is out? Take a break: <a href=\"https://gacha-sho.sectools.tw/?utm_source=tpe-trash&amp;utm_medium=referral&amp;utm_campaign=crosslink\" target=\"_blank\" rel=\"noopener\">spin a security gacha ✈</a>",
+   "路邊的行人清潔箱在哪？（只收隨手小垃圾）→": "Where are the street litter bins? (small litter only, in Chinese) →"
   },
   "vi": {
    "台北倒垃圾": "Xe rác Đài Bắc",
@@ -402,7 +403,8 @@
    "看起來你在新北市{city}附近。最近的新北清運點「{addr}」在 {d} 外，比台北的清運點更近。": "Có vẻ bạn đang ở gần {city}, Tân Bắc. Điểm thu gom gần nhất của Tân Bắc là {addr}, cách {d} — gần hơn các điểm của Đài Bắc.",
    "改用新北倒垃圾查看 →": "Mở Xe rác Tân Bắc →",
    "繼續看台北的清運點": "Tiếp tục xem điểm ở Đài Bắc",
-   "倒完垃圾休息一下？<a href=\"https://gacha-sho.sectools.tw/?utm_source=tpe-trash&amp;utm_medium=referral&amp;utm_campaign=crosslink\" target=\"_blank\" rel=\"noopener\">轉一顆資安扭蛋 ✈</a>": "Đổ rác xong? Nghỉ một chút: <a href=\"https://gacha-sho.sectools.tw/?utm_source=tpe-trash&amp;utm_medium=referral&amp;utm_campaign=crosslink\" target=\"_blank\" rel=\"noopener\">quay gacha bảo mật ✈</a>"
+   "倒完垃圾休息一下？<a href=\"https://gacha-sho.sectools.tw/?utm_source=tpe-trash&amp;utm_medium=referral&amp;utm_campaign=crosslink\" target=\"_blank\" rel=\"noopener\">轉一顆資安扭蛋 ✈</a>": "Đổ rác xong? Nghỉ một chút: <a href=\"https://gacha-sho.sectools.tw/?utm_source=tpe-trash&amp;utm_medium=referral&amp;utm_campaign=crosslink\" target=\"_blank\" rel=\"noopener\">quay gacha bảo mật ✈</a>",
+   "路邊的行人清潔箱在哪？（只收隨手小垃圾）→": "Thùng rác công cộng ở đâu? (chỉ rác nhỏ, tiếng Trung) →"
   },
   "id": {
    "台北倒垃圾": "Truk Sampah Taipei",
@@ -591,7 +593,8 @@
    "看起來你在新北市{city}附近。最近的新北清運點「{addr}」在 {d} 外，比台北的清運點更近。": "Sepertinya Anda di dekat {city}, New Taipei. Titik terdekat di New Taipei, {addr}, berjarak {d} — lebih dekat dari titik di Taipei.",
    "改用新北倒垃圾查看 →": "Buka Truk Sampah New Taipei →",
    "繼續看台北的清運點": "Tetap lihat titik Taipei",
-   "倒完垃圾休息一下？<a href=\"https://gacha-sho.sectools.tw/?utm_source=tpe-trash&amp;utm_medium=referral&amp;utm_campaign=crosslink\" target=\"_blank\" rel=\"noopener\">轉一顆資安扭蛋 ✈</a>": "Sampah sudah dibuang? Istirahat sejenak: <a href=\"https://gacha-sho.sectools.tw/?utm_source=tpe-trash&amp;utm_medium=referral&amp;utm_campaign=crosslink\" target=\"_blank\" rel=\"noopener\">putar gacha keamanan ✈</a>"
+   "倒完垃圾休息一下？<a href=\"https://gacha-sho.sectools.tw/?utm_source=tpe-trash&amp;utm_medium=referral&amp;utm_campaign=crosslink\" target=\"_blank\" rel=\"noopener\">轉一顆資安扭蛋 ✈</a>": "Sampah sudah dibuang? Istirahat sejenak: <a href=\"https://gacha-sho.sectools.tw/?utm_source=tpe-trash&amp;utm_medium=referral&amp;utm_campaign=crosslink\" target=\"_blank\" rel=\"noopener\">putar gacha keamanan ✈</a>",
+   "路邊的行人清潔箱在哪？（只收隨手小垃圾）→": "Di mana tempat sampah pinggir jalan? (sampah kecil saja, bahasa Mandarin) →"
   }
  }
 }
