@@ -16,6 +16,12 @@ button:disabled { cursor:default; }
 svg,img { display:block; }
 .ic { width:19px; height:19px; flex:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; fill:none; }
 .wrap { max-width:1168px; margin:auto; padding:0 28px; }
+/* Leave room to scroll the last card and footer above mobile anchor ads. */
+html:has(ins[data-anchor-shown="true"]) { --anchor-room:120px; scroll-padding-bottom:var(--anchor-room); }
+html:has(ins[data-anchor-shown="true"]) .wrap { padding-bottom:var(--anchor-room); }
+@media(max-width:760px) {
+  html:has(ins[data-anchor-shown="true"]) { --anchor-room:clamp(180px,32svh,290px); }
+}
 .bar,.bar > *,.brand,.actions,.actions > *,#achievements,.filters,.filters button,.back,.back > *,dialog form,dialog form button,#shareSheet > a,.neighbors,.neighbors a,.lookup,.primary {
   display:flex; align-items:center; gap:8px;
 }
@@ -65,6 +71,12 @@ progress::-moz-progress-bar { background:var(--pine); border-radius:8px; }
 .filters [aria-pressed="true"],.filters [aria-pressed="true"]:hover { background:var(--pine); color:white; }
 .filters [data-filter="missing"] { margin-left:auto; border:1px solid #b9cdc0; }
 .cards { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:18px; }
+#sendCard { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; color:var(--pine); background:#fff9e9; border:2px dashed #d9ccab; border-radius:18px; }
+#sendCard:hover { border-color:var(--pine); }
+#sendCard > svg { width:52%; max-width:145px; margin-bottom:4px; }
+#sendCard b { display:flex; align-items:center; font-size:clamp(14px,2vw,18px); }
+#sendCard .ic { width:1em; }
+#sendCard span { font-size:13px; color:var(--mute); }
 .card { display:block; border:1px solid var(--line); border-radius:18px; background:white; overflow:hidden; scroll-margin:120px; transition:transform .2s ease,box-shadow .2s ease; }
 .card-top,.caption,.caption h3,.caption p,.stamp { display:flex; align-items:center; }
 .card-top { justify-content:space-between; padding:10px 16px 0; }

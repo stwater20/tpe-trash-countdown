@@ -26,6 +26,21 @@ async function badges(page, count) {
   assert.equal(await page.locator('#badges .badge.earned').count(), count);
 }
 
+async function checkFooter(page) {
+  await page.evaluate(() => {
+    const ad = document.createElement('ins');
+    ad.dataset.anchorShown = 'true';
+    ad.style.cssText = 'position:fixed;bottom:0;left:0;right:0;z-index:9999;height:180px';
+    document.body.append(ad);
+    scrollTo(0, document.documentElement.scrollHeight);
+  });
+  assert(await page.locator('footer a').evaluateAll(links => links.every(link => {
+    const box = link.getBoundingClientRect();
+    return document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)?.closest('a') === link;
+  })));
+  await page.locator('ins[data-anchor-shown]').evaluate(ad => ad.remove());
+}
+
 async function share(page, slug, progress = false) {
   const url = site + 'trucks/' + (slug === 'album' ? '' : slug + '/');
   const image = 'assets/postcards/' + slug + '.png';
@@ -86,6 +101,7 @@ async function main() {
     const page = await context.newPage();
     await page.goto(album);
     await fits(page);
+    await checkFooter(page);
     const cards = page.locator('.card[data-city]');
     const cities = await cards.evaluateAll(links => links.map(a => a.dataset.city));
     assert.equal(new Set(cities).size, 19);
@@ -114,6 +130,7 @@ async function main() {
     await page.waitForURL(album + 'taichung/');
     await page.goto(album + 'taichung/' + suffix);
     await fits(page);
+    await checkFooter(page);
     await share(page, 'taichung');
     const stored = slug => page.evaluate(key => localStorage.getItem(key), stamp + slug);
     assert.notEqual(await stored('taichung'), '1', 'previewing or sharing should not collect a stamp');
@@ -157,7 +174,11 @@ async function main() {
     }
     assert.equal(await page.innerText('#count'), String(cities.length));
     assert.equal(await page.locator('.card.is-collected').count(), cities.length);
+    await page.click('#sendCard');
+    assert.match(await page.inputValue('#shareText'), /19 \/ 19/);
+    await page.keyboard.press('Escape');
     await page.click('[data-filter="missing"]');
+    assert(await page.locator('#sendCard').isHidden());
     assert.equal(await page.locator('.card:visible').count(), 0);
 
     await page.addInitScript(() => Object.defineProperty(window, 'localStorage', {

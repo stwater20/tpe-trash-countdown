@@ -125,7 +125,21 @@ def album_page(groups):
       <button data-filter="missing" aria-pressed="false">未收集</button>
     </div>
     <span class="sr" role="status" id="matches"></span>
-    <div class="cards">{''.join(cards)}</div>
+    <div class="cards">{''.join(cards)}
+      <button id="sendCard" aria-haspopup="dialog" hidden>
+        <svg viewBox="0 0 160 106" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round">
+          <g transform="rotate(-9 80 52)" stroke="#316c57" stroke-width="4">
+            <rect x="24" y="19" width="112" height="72" rx="7" fill="#fffdf5"/>
+            <path fill="#f3eaca" d="M26 87 80 42l54 45q-2 4-7 4H33q-5 0-7-4Z"/>
+            <path fill="#fffbeb" d="m26 23 54 43 54-43q-1-4-7-4H33q-5 0-7 4Z"/>
+            <path d="M80 80Q43 53 66 46q10-2 14 6 8-13 20-3 11 10-20 31" fill="#e37551" stroke="none"/>
+          </g>
+          <path d="m8 49 7 2m-5-21 5 5m128 44 9 3m-13 6 5 8" stroke="#e7ab42" stroke-width="4"/>
+        </svg>
+        <b>分享集章進度{icon('next')}</b>
+        <span></span>
+      </button>
+    </div>
     <p id="complete" hidden>全套小車都收集到了！<button id="showAll">回顧全部小車</button></p>
   </section>"""
 

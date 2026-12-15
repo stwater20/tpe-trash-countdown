@@ -21,6 +21,8 @@
       if (!card.hidden) shown++;
     }
     $("matches").textContent = "顯示 " + shown + " 台小車";
+    $("sendCard").hidden = filter !== "all";
+    $("sendCard").querySelector("span").textContent = "已收集 " + stamps.size + " / " + cities.length + " 台";
     $("complete").hidden = shown !== 0;
   }
 
@@ -181,6 +183,7 @@
   }
   $("share").addEventListener("click", () => openShare(false));
   $("shareProgress").addEventListener("click", () => openShare(true));
+  $("sendCard")?.addEventListener("click", () => openShare(true));
   $("copy").addEventListener("click", async () => {
     const field = $("shareText");
     try {
