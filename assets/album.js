@@ -14,6 +14,9 @@
   const assets = albumPath + "../assets/";
   const reward = $("reward");
   const sheet = $("shareSheet");
+  const bonusFile = $("saveBonus");
+  const bonusArt = $("rewardArt");
+  let loadingBonus = false;
   let sharingBonus = false;
   let filter = "all";
 
@@ -30,6 +33,27 @@
     $("sendCard").hidden = filter !== "all";
     $("sendCard").querySelector("span").textContent = "已收集 " + stamps.size + " / " + cities.length + " 台";
     $("complete").hidden = shown !== 0;
+  }
+
+  // Use the same local file for preview and download. This keeps saving a
+  // postcard inside the modal from being mistaken for a page navigation.
+  async function loadBonus() {
+    if (loadingBonus || bonusArt.hasAttribute("src")) return;
+    loadingBonus = true;
+    const path = assets + "postcards/sectools.png";
+    let src = path;
+    try {
+      const res = await fetch(path);
+      if (res.ok && res.headers.get("content-type")?.startsWith("image/png")) {
+        const blob = await res.blob();
+        if (stamps.size === cities.length) src = URL.createObjectURL(blob);
+      }
+    } catch { /* Keep the direct PNG link for browsers without local file support. */ }
+    loadingBonus = false;
+    if (stamps.size !== cities.length) return;
+    bonusArt.src = bonusFile.href = src;
+    bonusArt.hidden = $("shareBonus").disabled = false;
+    $("artStatus").hidden = true;
   }
 
   // The bonus is derived from the same 19 stamps, never a separate city or stored flag.
@@ -57,12 +81,13 @@
     if (!unlocked) {
       $("findNext").href = albumPath + missing[0] + "/";
       $("findNext").querySelector("span").textContent = "還差 " + missing.length + " 台，繼續集章";
-      $("rewardArt").removeAttribute("src");
-      $("saveBonus").removeAttribute("href");
+      if (bonusArt.src.startsWith("blob:")) URL.revokeObjectURL(bonusArt.src);
+      bonusArt.removeAttribute("src");
+      bonusFile.removeAttribute("href");
+      bonusArt.hidden = $("shareBonus").disabled = true;
+      $("artStatus").hidden = false;
       if (sharingBonus && sheet.open) sheet.close();
-    } else if (reward.open && !$("rewardArt").hasAttribute("src")) {
-      $("rewardArt").src = $("saveBonus").href = assets + "postcards/sectools.png";
-    }
+    } else if (reward.open) loadBonus();
   }
 
   function openReward() {
@@ -226,12 +251,12 @@
       : progress ? "跟著垃圾車逛台灣，我已收集 " + stamps.size + " / " + cities.length + " 台小車！"
       : city ? title + "，跟著垃圾車逛台灣！" : "跟著垃圾車逛台灣，一起集章、收藏小車明信片！";
     payload = { title: progress ? "我的集章進度" : title, text, url };
-    const image = assets + "postcards/" + (sharingBonus ? "sectools" : progress || !city ? "album" : city) + ".png";
+    const image = sharingBonus ? bonusFile.href : assets + "postcards/" + (progress || !city ? "album" : city) + ".png";
     preview.src = image;
     preview.height = 630;
     preview.alt = progress ? "跟著垃圾車逛台灣" : title;
     download.href = image;
-    download.download = "";
+    download.download = sharingBonus ? bonusFile.download : "";
     download.lastChild.textContent = "下載明信片";
     $("shareTitle").textContent = sharingBonus ? "分享隱藏款挑戰" : progress ? "分享集章進度" : city ? "分享小車" : "分享圖鑑";
     $("message").textContent = "";

@@ -126,12 +126,13 @@ def reward():
       <a id="findNext"><span></span>{icon('next')}</a>
     </div>
     <div id="rewardPrize" hidden>
-      <img id="rewardArt" alt="SecTools.tw 夜巡號載著藍橘標誌工具箱，在月光下巡遊" width="1200" height="630">
+      <div id="artStatus" role="status">夜巡號正在路上…</div>
+      <img id="rewardArt" alt="SecTools.tw 夜巡號載著藍橘標誌工具箱，在月光下巡遊" width="1200" height="630" hidden>
       <h3>SecTools.tw 夜巡號</h3>
       <p>最後一枚章蓋下，街角亮起兩盞小燈。夜巡號載著工具箱來接班，替跑遍台灣的小車們鎖好螺絲，換上新燈泡。</p>
       <div class="actions">
         <a id="saveBonus" download="SecTools.tw-夜巡號.png">{icon('download')}存明信片</a>
-        <button id="shareBonus" aria-haspopup="dialog">{icon('share')}分享挑戰</button>
+        <button id="shareBonus" aria-haspopup="dialog" disabled>{icon('share')}分享挑戰</button>
       </div>
       <a class="lookup" href="https://sectools.tw/tools" target="_blank" rel="noopener noreferrer">逛逛 SecTools.tw 工具箱{icon('next')}</a>
     </div>

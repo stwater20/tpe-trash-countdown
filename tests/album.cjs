@@ -100,15 +100,11 @@ async function checkBonus(page, cities, requests) {
   await page.click('#bonusNotice');
   await page.waitForSelector('#reward[open] #rewardPrize');
   await fits(page);
-  await page.locator('#rewardArt').evaluate(img => img.decode());
+  await page.locator('#rewardArt[src]').evaluate(img => img.decode());
   assert(requests.length > 0);
-  // Browser-managed downloads bypass the mocked localhost server. Read the same
-  // URL through the page's HTTP route so we can compare the actual PNG bytes.
-  const png = await page.locator('#saveBonus[download]').evaluate(async a => {
-    const response = await fetch(a.href);
-    return Array.from(new Uint8Array(await response.arrayBuffer()));
-  });
-  assert.deepEqual(Buffer.from(png), readFileSync(join(root, 'assets/postcards/sectools.png')));
+  const [file] = await Promise.all([page.waitForEvent('download'), page.click('#saveBonus')]);
+  assert.deepEqual(readFileSync(await file.path()), readFileSync(join(root, 'assets/postcards/sectools.png')));
+  assert.equal(page.url(), album + last + '/');
   await page.click('#shareBonus');
   await page.waitForSelector('#shareSheet[open]');
   const text = await page.inputValue('#shareText');
