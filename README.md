@@ -56,6 +56,8 @@ manifest.webmanifest, sw.js, assets/ ← PWA、圖示、社群分享預覽圖
 
 資料更新後執行 `python3 scripts/build-pages.py` 重建頁面。排程只在班次變動時提交並要求 GitHub Pages 重新建置。CI 會檢查產生頁面與資料是否同步。
 
+修改地圖、新北快查、時刻表或指南的 JS 與 CSS 後，也請執行同一指令。它會依檔案內容更新資源網址的版本，讓首頁、語系頁、靜態頁及離線快取取得一致的檔案。
+
 ## 🚀 部署
 
 1. Fork 或推這個 repo 到 GitHub

@@ -144,7 +144,7 @@ footer { border-top:1px solid var(--line); padding-top:22px; color:var(--muted);
 .quick-links a { padding:6px 0; text-underline-offset:4px; }
 @media(max-width:380px) { .stop-item .t { font-size:13px; }.stop-item { gap:6px; }.search-head { flex-wrap:wrap; } }
 </style>
-<link rel="stylesheet" href="assets/ntpc.css">
+<link rel="stylesheet" href="assets/ntpc.css?v=c27332c05008">
 </head>
 <body>
 <main class="wrap">
@@ -554,7 +554,7 @@ async function findNearby([la, lo], request, version, fromMap) {
 let mapAssets, mapCenter = null, mapVersion = 0;
 function mapFile(path) {
   return new Promise((resolve, reject) => {
-    const css = path.endsWith(".css");
+    const css = path.split("?")[0].endsWith(".css");
     const el = document.createElement(css ? "link" : "script");
     if (css) { el.rel = "stylesheet"; el.href = path; } else el.src = path;
     el.onload = resolve;
@@ -564,8 +564,8 @@ function mapFile(path) {
 }
 function loadMapAssets() {
   if (!mapAssets) mapAssets = Promise.all([
-    mapFile("assets/vendor/leaflet/leaflet.css"), mapFile("assets/map.css"),
-    mapFile("assets/vendor/leaflet/leaflet.js").then(() => mapFile("assets/map.js"))
+    mapFile("assets/vendor/leaflet/leaflet.css"), mapFile("assets/map.css?v=5f96e3f1c91d"),
+    mapFile("assets/vendor/leaflet/leaflet.js").then(() => mapFile("assets/map.js?v=c5384b042086"))
   ]).catch(error => { mapAssets = null; throw error; });
   return mapAssets;
 }
@@ -1299,6 +1299,6 @@ init().catch(() => {
   $("stops").innerHTML = `<div class="hint">${esc(t("資料載入失敗，請檢查網路。"))}<br><button class="btn map" onclick="location.reload()">${esc(t("重新載入"))}</button></div>`;
 });
 </script>
-<script src="assets/ntpc.js" defer></script>
+<script src="assets/ntpc.js?v=b15254c43b3f" defer></script>
 </body>
 </html>

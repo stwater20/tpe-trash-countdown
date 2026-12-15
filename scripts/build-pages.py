@@ -4,11 +4,13 @@
 讓搜尋引擎直接索引「大安區民輝里垃圾車時間」這類長尾關鍵字；
 每個清運點連回首頁的可分享網址（#行政區~里~stopKey），開啟即顯示倒數與日曆。
 """
+import hashlib
 import json
 import re
 import shutil
 import sys
 from html import escape
+from functools import lru_cache
 from pathlib import Path
 from urllib.parse import quote
 
@@ -59,6 +61,23 @@ def app_hash(city, stop):
     return "#" + quote(f"{city}~{stop[1]}~{key}", safe="")
 
 
+@lru_cache(maxsize=None)
+def asset(path):
+    """The CDN can retain JS and CSS for hours, so each version gets a distinct URL."""
+    version = hashlib.sha256((ROOT / path).read_bytes()).hexdigest()[:12]
+    return f"{path}?v={version}"
+
+
+def refresh_shell_assets():
+    # Keep the original homepage, its translated copies and the offline cache in sync.
+    pattern = r'(assets/(?:map|ntpc)\.(?:js|css))(?:\?v=[a-f0-9]+)?(?=")'
+    for path in [ROOT / "index.html", ROOT / "sw.js"]:
+        original = path.read_text("utf-8")
+        updated = re.sub(pattern, lambda m: asset(m[1]), original)
+        if original != updated:
+            path.write_text(updated, "utf-8")
+
+
 def page(title, description, canonical, depth, body, ld, attrs=""):
     up = "../" * depth
     metadata = json.dumps(ld, ensure_ascii=False).replace("<", "\\u003c")
@@ -82,9 +101,9 @@ def page(title, description, canonical, depth, body, ld, attrs=""):
 <link rel="icon" href="{up}assets/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="{up}assets/icon-180.png">
 <link rel="manifest" href="{up}manifest.webmanifest">
-<link rel="stylesheet" href="{up}assets/page.css">
+<link rel="stylesheet" href="{up}{asset('assets/page.css')}">
 <script type="application/ld+json">{metadata}</script>
-<script src="{up}assets/page.js" defer></script>
+<script src="{up}{asset('assets/page.js')}" defer></script>
 </head>
 <body>
 <main class="wrap"{attrs}>
@@ -296,6 +315,7 @@ def build_local(city, city_url, name, stops, updated, related, road=False):
 
 
 def main():
+    refresh_shell_assets()
     index = json.loads((ROOT / "data/index.json").read_text("utf-8"))
     updated = index["updated"]
 
@@ -373,7 +393,7 @@ def main():
                 write_village_redirect(city, old, new)
 
     urls.append(build_today(index, updated))
-    urls.extend(build_guides(ROOT, SITE, page, updated))
+    urls.extend(build_guides(ROOT, SITE, page, updated, asset))
     bins_url = build_bins()
     if bins_url:
         urls.append(bins_url)
@@ -510,7 +530,7 @@ def build_bins():
 <div><b>資料多久更新？</b>本頁每月自動同步臺北市環保局的開放資料；官方資料最後更新為 {esc(updated)}。</div>
 </div>
 <p class="source">資料來源：<a href="{BINS_DATASET}" rel="noopener">政府資料開放平臺「臺北市行人專用清潔箱」</a>（臺北市政府環境保護局提供）・資料更新：{esc(updated)}・本站每月自動同步</p>
-<script src="../assets/bins.js" defer></script>"""
+<script src="../{asset('assets/bins.js')}" defer></script>"""
     faq = {
         "@context": "https://schema.org",
         "@type": "FAQPage",

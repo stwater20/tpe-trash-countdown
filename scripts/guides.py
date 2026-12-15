@@ -78,7 +78,7 @@ PAGES = {
 }
 
 
-def build_guides(root, site, page, updated):
+def build_guides(root, site, page, updated, asset):
     urls = []
     for name, (title, desc, content) in PAGES.items():
         url = site + quote(name) + "/"
@@ -93,7 +93,8 @@ def build_guides(root, site, page, updated):
         ld = {"@context": "https://schema.org", "@type": "WebPage", "url": url, "name": title,
               "description": desc, "inLanguage": "zh-Hant-TW"}
         html = page(title + "｜台北倒垃圾", desc, url, 1, body, ld)
-        assets = '<link rel="stylesheet" href="../assets/guides.css">\n<script src="../assets/guides.js" defer></script>'
+        assets = f"""<link rel="stylesheet" href="../{asset('assets/guides.css')}">
+<script src="../{asset('assets/guides.js')}" defer></script>"""
         out = root / name / "index.html"
         out.parent.mkdir(exist_ok=True)
         out.write_text(html.replace("</head>", assets + "\n</head>"), "utf-8")
