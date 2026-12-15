@@ -35,6 +35,9 @@ async function main() {
     assert.match(await row.innerText(), /19:30[\s\S]*19:35/);
     await row.locator(".actions a").last().click();
     await page.locator("#stopMap .map-picked").waitFor();
+    const toolbar = await page.locator(".stop-map-actions").boundingBox();
+    const map = await page.locator(".stop-map-stage").boundingBox();
+    assert(toolbar.y >= 0 && toolbar.y < map.y && map.y + map.height < 520);
     await fits();
     assert.match(await page.locator(".sname").innerText(), /復興南路2段10號/);
     assert.equal(await page.locator(".next-label").innerText(), "距表定離站");
@@ -52,7 +55,8 @@ async function main() {
     await page.getByRole("button", { name: "搜尋這一帶" }).click();
     await page.locator("#status", { hasText: "地圖中心附近的 20 個清運點" }).waitFor();
     assert.equal(await page.locator(".stop-item").count(), 20);
-    await page.click("#mapToggle");
+    await page.click(".map-collapse");
+    assert.equal(await page.locator("#mapToggle").getAttribute("aria-expanded"), "false");
     assert.equal(await page.locator(".leaflet-container").count(), 0);
     await go("行人清潔箱/?blocked");
     await page.click("#binGeo");

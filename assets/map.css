@@ -1,6 +1,6 @@
 .stop-map-stage {
   isolation: isolate;
-  height: clamp(300px, 46vh, 430px);
+  height: clamp(270px, 46vh, 430px);
   width: 100%;
   margin-top: 10px;
   border: 1px solid var(--line);
@@ -73,7 +73,9 @@
   pointer-events: none;
 }
 .stop-map-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 8px; }
-.stop-map-actions .btn { flex: 1 1 auto; min-height: 42px; padding: 9px; }
+.stop-map-actions .btn { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 8px 4px; overflow-wrap: anywhere; }
+.stop-map-actions .map-collapse { flex: 0 0 42px; font-size: 22px; line-height: 1; }
+.stop-map-stage { margin-bottom: 10px; }
 .stop-map-actions .btn:not(.map) { color: white; background: var(--green); }
 .stop-map-help, .stop-map-privacy { font-size: 12px; line-height: 1.6; color: var(--muted); }
 .stop-map-privacy { margin-top: 4px; font-size: 11px; }

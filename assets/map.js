@@ -85,7 +85,7 @@
     active = null;
   }
 
-  function show({ container, rows, center, onSelect, onNearby, lang, selectedStop, getNext }) {
+  function show({ container, rows, center, onSelect, onNearby, onClose, lang, selectedStop, getNext }) {
     const previous = active?.map && active.container === container && active.rows === rows
       ? { center: active.map.getCenter(), zoom: active.map.getZoom() } : null;
     hide();
@@ -109,13 +109,19 @@
     const near = element("button", "btn", copy.near);
     tools.append(fit);
     if (onNearby) tools.append(near);
+    if (onClose) {
+      const collapse = element("button", "btn map map-collapse", "×");
+      collapse.setAttribute("aria-label", copy.close + " · " + copy.map);
+      collapse.onclick = onClose;
+      tools.append(collapse);
+    }
     const choices = element("div", "stop-map-choices");
     const notice = element("div", "map-notice");
     notice.setAttribute("role", "status");
     const retry = element("button", "map-retry", copy.retry);
     notice.append(element("span", "", copy.failed), retry);
     choices.hidden = notice.hidden = true;
-    container.replaceChildren(stage, notice, tools, choices,
+    container.replaceChildren(tools, stage, notice, choices,
       element("p", "stop-map-help", copy.help), element("p", "stop-map-privacy", copy.privacy));
 
     const map = L.map(stage, {

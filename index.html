@@ -586,7 +586,12 @@ async function updateStopMap() {
         return at ? dayLabel(at, now) + " " + scheduleRange(stop) : t("目前無收運資訊");
       },
       onSelect: ({ data, group }) => openResult(data, nextGroupRun(group, tpeNow()).stop),
-      onNearby: point => findNearby(point, ++geoVersion, loadVersion, true)
+      onNearby: point => findNearby(point, ++geoVersion, loadVersion, true),
+      onClose: () => {
+        setMapOpen(false);
+        $("mapToggle").focus({ preventScroll: true });
+        $("mapToggle").scrollIntoView({ block: "start" });
+      }
     });
   } catch {
     if (version !== mapVersion) return;
@@ -605,7 +610,9 @@ function setMapOpen(open) {
   history.replaceState(null, "", url);
   if (!open) { mapVersion++; window.TrashMap?.hide(); return; }
   updateStopMap().then(() => {
-    if (!$("stopMap").hidden) $("stopMap").scrollIntoView({ block: "nearest" });
+    if ($("stopMap").hidden) return;
+    const mobile = matchMedia("(max-width: 760px)").matches;
+    $("stopMap").scrollIntoView({ block: mobile ? "start" : "nearest" });
   });
 }
 $("mapToggle").onclick = () => setMapOpen($("stopMap").hidden);
