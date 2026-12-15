@@ -48,6 +48,7 @@ ICONS = {
     "download": "M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4",
     "zoom": "M17 17l4 4M19 11a8 8 0 1 0-16 0 8 8 0 1 0 16 0M7 11h8m-4-4v8",
     "book": "M3 5q4-2 9 1 5-3 9-1v14q-4-2-9 1-5-3-9-1ZM12 6v14",
+    "moon": "M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14ZM17 3v6m-3-3h6",
 }
 
 
@@ -94,6 +95,49 @@ def cover():
     </svg>"""
 
 
+def mystery():
+    return """<svg class="mystery" aria-hidden="true" viewBox="0 0 260 144" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M44 22a17 17 0 1 0 18 20 18 18 0 0 1-18-20Z" fill="#ffda83"/>
+      <path d="M215 11q0 9 8 10-8 1-8 10-1-9-9-10 8-1 9-10M18 64l2 6 5 2-5 2-2 6-2-6-5-2 5-2ZM171 27l2 5 5 2-5 2-2 6-2-6-5-2 5-2Z" fill="#ffe1a7"/>
+      <path d="M10 129V97h24V84h16v45H8m184-1V99h27V78h17v33h16v18Z" fill="#29516b"/>
+      <path d="M12 130h236" stroke="#6396b0" stroke-width="2.5" stroke-dasharray="13 8"/>
+      <g fill="#0b172e" stroke="#759db3" stroke-width="2.4">
+        <path d="M88 53v-8a11 11 0 0 1 11-11h15a11 11 0 0 1 11 11v8M65 53h89q12 0 12 12v7h27q7 0 11 6l18 23v14H56q-8 0-8-10V68q0-15 17-15Z"/>
+        <circle cx="77" cy="116" r="13"/><circle cx="191" cy="116" r="13"/>
+      </g>
+      <path d="M176 80h15l12 16h-27Z" fill="#26485f"/>
+      <path d="M95 75a11 10 0 1 1 18 8q-7 4-7 8m0 10v.2" fill="none" stroke="#ffda83" stroke-width="6"/>
+    </svg>"""
+
+
+def bonus_notice():
+    return f"""<button id="bonusNotice" hidden aria-haspopup="dialog">
+      {icon('moon')}已解鎖隱藏款，點我開箱{icon('next')}
+    </button>"""
+
+
+def reward():
+    return f"""<dialog id="reward" aria-labelledby="rewardTitle">
+    <form method="dialog"><h2 id="rewardTitle">隱藏款</h2><button aria-label="關閉">{icon("close")}</button></form>
+    <div id="rewardHint">
+      {mystery()}
+      <h3>最後一班，等你集滿再發車</h3>
+      <p>集齊 {len(THEMES)} 個縣市的章，就能解鎖第 {len(THEMES)+1} 台小車和專屬明信片。</p>
+      <a id="findNext"><span></span>{icon('next')}</a>
+    </div>
+    <div id="rewardPrize" hidden>
+      <img id="rewardArt" alt="SecTools.tw 夜巡號載著藍橘標誌工具箱，在月光下巡遊" width="1200" height="630">
+      <h3>SecTools.tw 夜巡號</h3>
+      <p>最後一枚章蓋下，街角亮起兩盞小燈。夜巡號載著工具箱來接班，替跑遍台灣的小車們鎖好螺絲，換上新燈泡。</p>
+      <div class="actions">
+        <a id="saveBonus" download="SecTools.tw-夜巡號.png">{icon('download')}存明信片</a>
+        <button id="shareBonus" aria-haspopup="dialog">{icon('share')}分享挑戰</button>
+      </div>
+      <a class="lookup" href="https://sectools.tw/tools" target="_blank" rel="noopener noreferrer">逛逛 SecTools.tw 工具箱{icon('next')}</a>
+    </div>
+  </dialog>"""
+
+
 def album_page(groups):
     cards = []
     for n, (slug, (name, place, _)) in enumerate(THEMES.items(), 1):
@@ -117,6 +161,7 @@ def album_page(groups):
       <progress max="{len(cards)}" value="0" aria-label="已收集的小車"></progress>
     </div>
     <p id="hint">開啟縣市查詢頁，或點小車進去蓋章。</p>
+    {bonus_notice()}
     <button id="achievements" aria-haspopup="dialog"><span class="seals">{''.join(map(badge, BADGES))}</span>我的成就{icon('next')}</button>
   </section>
   <section id="collection" aria-label="小車圖鑑">
@@ -126,6 +171,15 @@ def album_page(groups):
     </div>
     <span class="sr" role="status" id="matches"></span>
     <div class="cards">{''.join(cards)}
+      <button id="bonusCard" aria-haspopup="dialog" hidden>
+        <span class="number">No. {len(cards)+1:02} {icon("moon")}</span>
+        {mystery()}
+        <img alt="" hidden width="260" height="144">
+        <b>隱藏款</b>
+        <small></small>
+      </button>
+    </div>
+    <p id="complete" hidden>全套小車都收集到了！<button id="showAll">回顧全部小車</button></p>
       <button id="sendCard" aria-haspopup="dialog" hidden>
         <svg viewBox="0 0 160 106" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round">
           <g transform="rotate(-9 80 52)" stroke="#316c57" stroke-width="4">
@@ -139,8 +193,6 @@ def album_page(groups):
         <b>分享集章進度{icon('next')}</b>
         <span></span>
       </button>
-    </div>
-    <p id="complete" hidden>全套小車都收集到了！<button id="showAll">回顧全部小車</button></p>
   </section>"""
 
 
@@ -177,6 +229,7 @@ def detail_page(slug, image):
         <a download href="{src}">{icon("download")}存明信片</a>
       </div>
       <p id="result" role="status"></p>
+      {bonus_notice()}
       <a href="{schedule}" class="lookup">查{regions.NAMES[city]}垃圾車時間 {icon("next")}</a>
     </div>
   </article>
@@ -197,6 +250,10 @@ def achievements(groups):
     return f"""<dialog id="badges" aria-labelledby="badgeTitle">
     <form method="dialog"><h2 id="badgeTitle">我的成就</h2><button aria-label="關閉">{icon("close")}</button></form>
     <ul>{''.join(rows)}</ul>
+    <button id="bonusBadge" aria-haspopup="dialog">
+      <span class="seal">{icon('moon')}</span>
+      <span><b>隱藏成就</b><small>集齊所有縣市解鎖</small></span>{icon('next')}
+    </button>
     <button id="shareProgress" class="primary">{icon('share')}分享集章進度</button>
     <p>只分享收集數量，不會列出縣市。</p>
   </dialog>"""
@@ -253,6 +310,7 @@ def page(site, asset, groups, slug=""):
     <p id="storageNote" role="status" hidden>瀏覽器無法儲存集章紀錄，離開這一頁後可能會遺失進度。</p>
     <noscript>開啟 JavaScript 即可收集小車、查看成就與分享連結。</noscript>
   </main>
+  {reward()}
   <footer>
     <p>集章紀錄保存在這個瀏覽器。<a href="{up}privacy/">隱私權與清除紀錄</a></p>
     <a href="https://github.com/stwater20/tpe-trash-countdown#授權與署名" target="_blank" rel="noopener noreferrer">插圖授權 · Sheng-Shan Chen</a>

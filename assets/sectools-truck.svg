@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 144" stroke-linecap="round" stroke-linejoin="round">
+  <title>SecTools.tw 夜巡號</title>
+  <ellipse cx="130" cy="133" rx="97" ry="4.5" fill="#081328" opacity=".58"/>
+  <!-- The open toolbox and the SecTools.tw mark -->
+  <path d="M65 37 69 14Q70 9 76 9h52q5 0 6 6l3 23" fill="#a44424" stroke="#ffae58" stroke-width="2"/>
+  <path d="M91 10V7q0-4 4-4h14q4 0 4 4v3" fill="none" stroke="#ffd78c" stroke-width="3.5"/>
+  <g transform="translate(73 31) rotate(-27)">
+    <path d="M-4 5V-11A10 10 0 0 1-6-28v9h11v-10q10 7 0 18V5" fill="#9fd6de" stroke="#e2f5ed" stroke-width="2"/>
+    <path d="M0 5V-8" stroke="#6393a4" stroke-width="3"/>
+  </g>
+  <g transform="translate(129 33) rotate(28)">
+    <path d="M-2 3v-23l-2-5 2-7h4l2 7-2 5V3" fill="#e5f9f4"/>
+    <rect x="-6" y="-14" width="12" height="20" rx="4" fill="#fdd666" stroke="#ffedb7" stroke-width="1.5"/>
+    <path d="M0-10v8" stroke="#df7a36" stroke-width="2.8"/>
+  </g>
+  <rect x="62" y="26" width="79" height="29" rx="6" fill="#e2702e" stroke="#ffc274" stroke-width="2"/>
+  <path d="M62 35h79" stroke="#ae4b20" stroke-width="2"/>
+  <path d="M73 32v8m57-8v8" stroke="#fff1c0" stroke-width="5"/>
+  <g transform="translate(83.5 14) scale(.56)">
+    <rect width="64" height="64" rx="16" fill="#fbfaf7"/>
+    <path fill="#28566e" d="M46 11H27c-7.18 0-13 5.82-13 13s5.82 13 13 13h1l6-10h-7a3 3 0 0 1 0-6h19V11Z"/>
+    <path fill="#e2702e" d="M18 53h19c7.18 0 13-5.82 13-13s-5.82-13-13-13h-1l-6 10h7a3 3 0 0 1 0 6H18v10Z"/>
+  </g>
+  <!-- Night cab and illuminated trim -->
+  <path d="M49 100h162v20H49z" fill="#142c42"/>
+  <path d="M155 67h33q7 0 11 6l22 25v18h-66Z" fill="#e2702e" stroke="#ffc274" stroke-width="2"/>
+  <path d="M169 75h19q3 0 5 3l14 17h-38Z" fill="#b8e6e3"/>
+  <path d="m173 93 10-16h6l-10 16zm11 0 8-13 2 3-7 10z" fill="#fff" opacity=".68"/>
+  <path d="M170 101h6" stroke="#843a25" stroke-width="3"/>
+  <rect x="34" y="51" width="127" height="66" rx="13" fill="#28566e" stroke="#91d5de" stroke-width="2.3"/>
+  <path d="M35 93h21l7 7h69l7-7h21v11q-1 11-13 11H48q-13-1-13-12Z" fill="#14364b"/>
+  <path d="M36 93h20l7 7h69l7-7h21" stroke="#ffae51" fill="none" stroke-width="3.5"/>
+  <g stroke="#90dadd" stroke-width="2" fill="none">
+    <path d="M42 79h9l9-10m65 0 10 10h17"/>
+    <circle cx="61" cy="67" r="2"/><circle cx="124" cy="67" r="2"/>
+  </g>
+  <g fill="#fffdee">
+    <circle cx="80" cy="76" r="4.5"/><circle cx="113" cy="76" r="4.5"/>
+    <path fill="none" stroke="#fffdee" stroke-width="3.5" d="M87 86q9 10 19 0"/>
+    <circle cx="71" cy="86" r="5" fill="#ffac8a"/><circle cx="122" cy="86" r="5" fill="#ffac8a"/>
+  </g>
+  <rect x="211" y="102" width="12" height="7" rx="2" fill="#ffef9a"/>
+  <rect x="211" y="114" width="14" height="6" rx="2" fill="#88bccc"/>
+  <g fill="#0c1e32" stroke="#608da0" stroke-width="2">
+    <circle cx="67" cy="119" r="15"/><circle cx="190" cy="119" r="15"/>
+  </g>
+  <g fill="#fef0bb" stroke="#e8883a" stroke-width="3">
+    <circle cx="67" cy="119" r="7"/><circle cx="190" cy="119" r="7"/>
+  </g>
+  <g fill="#ffe584"><path d="M236 86q1 9 9 10-8 1-9 10-1-9-9-10 8-1 9-10M23 47q1 7 7 8-6 1-7 8-1-7-7-8 6-1 7-8"/></g>
+</svg>

@@ -18,8 +18,8 @@
 <meta property="og:image:alt" content="連江縣・浪花號｜跟著垃圾車逛台灣">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/album.css?v=cf7eb931d775">
-<script src="../../assets/album.js?v=d039c3edf81e" defer></script>
+<link rel="stylesheet" href="../../assets/album.css?v=ac4bdd5ad953">
+<script src="../../assets/album.js?v=a1236319ff45" defer></script>
 </head>
 <body>
 <div class="wrap">
@@ -48,6 +48,9 @@
         <a download href="../../assets/postcards/lienchiang.png"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>存明信片</a>
       </div>
       <p id="result" role="status"></p>
+      <button id="bonusNotice" hidden aria-haspopup="dialog">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14ZM17 3v6m-3-3h6"/></svg>已解鎖隱藏款，點我開箱<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7"/></svg>
+    </button>
       <a href="../../lienchiang/" class="lookup">查連江縣垃圾車時間 <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7"/></svg></a>
     </div>
   </article>
@@ -65,12 +68,46 @@
           <span class="seal" data-medal="南部" style="--ink:#ac5621" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 16h18M6 16a6 6 0 0 1 12 0M12 3v3M3 7l2 2m16-2-2 2M7 20h10"/></svg></span><span><b>南方追日人</b><small>集齊南部小車</small></span><strong></strong></li><li class="badge" data-members="hualien taitung penghu kinmen lienchiang" data-goal="5">
           <span class="seal" data-medal="東部與離島" style="--ink:#196e72" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 5 13h7zm3 3 4 7h-4zM3 16h18l-4 4H7z"/></svg></span><span><b>東岸跳島王</b><small>集齊東部與離島小車</small></span><strong></strong></li><li class="badge" data-members="taipei new-taipei keelung taoyuan hsinchu-city hsinchu-county yilan miaoli taichung yunlin chiayi-city chiayi-county tainan kaohsiung hualien taitung penghu kinmen lienchiang" data-goal="19">
           <span class="seal" data-medal="環島" style="--ink:#ab3f49" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 3 3 6 6 .8-4.5 4.5 1 6.2-5.5-3-5.5 3 1-6.2L3 9.8 9 9Z"/></svg></span><span><b>環島收藏家</b><small>集齊所有小車</small></span><strong></strong></li></ul>
+    <button id="bonusBadge" aria-haspopup="dialog">
+      <span class="seal"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14ZM17 3v6m-3-3h6"/></svg></span>
+      <span><b>隱藏成就</b><small>集齊所有縣市解鎖</small></span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7"/></svg>
+    </button>
     <button id="shareProgress" class="primary"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M12 15V3m-5 5 5-5 5 5"/></svg>分享集章進度</button>
     <p>只分享收集數量，不會列出縣市。</p>
   </dialog>
     <p id="storageNote" role="status" hidden>瀏覽器無法儲存集章紀錄，離開這一頁後可能會遺失進度。</p>
     <noscript>開啟 JavaScript 即可收集小車、查看成就與分享連結。</noscript>
   </main>
+  <dialog id="reward" aria-labelledby="rewardTitle">
+    <form method="dialog"><h2 id="rewardTitle">隱藏款</h2><button aria-label="關閉"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 6 12 12M6 18 18 6"/></svg></button></form>
+    <div id="rewardHint">
+      <svg class="mystery" aria-hidden="true" viewBox="0 0 260 144" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M44 22a17 17 0 1 0 18 20 18 18 0 0 1-18-20Z" fill="#ffda83"/>
+      <path d="M215 11q0 9 8 10-8 1-8 10-1-9-9-10 8-1 9-10M18 64l2 6 5 2-5 2-2 6-2-6-5-2 5-2ZM171 27l2 5 5 2-5 2-2 6-2-6-5-2 5-2Z" fill="#ffe1a7"/>
+      <path d="M10 129V97h24V84h16v45H8m184-1V99h27V78h17v33h16v18Z" fill="#29516b"/>
+      <path d="M12 130h236" stroke="#6396b0" stroke-width="2.5" stroke-dasharray="13 8"/>
+      <g fill="#0b172e" stroke="#759db3" stroke-width="2.4">
+        <path d="M88 53v-8a11 11 0 0 1 11-11h15a11 11 0 0 1 11 11v8M65 53h89q12 0 12 12v7h27q7 0 11 6l18 23v14H56q-8 0-8-10V68q0-15 17-15Z"/>
+        <circle cx="77" cy="116" r="13"/><circle cx="191" cy="116" r="13"/>
+      </g>
+      <path d="M176 80h15l12 16h-27Z" fill="#26485f"/>
+      <path d="M95 75a11 10 0 1 1 18 8q-7 4-7 8m0 10v.2" fill="none" stroke="#ffda83" stroke-width="6"/>
+    </svg>
+      <h3>最後一班，等你集滿再發車</h3>
+      <p>集齊 19 個縣市的章，就能解鎖第 20 台小車和專屬明信片。</p>
+      <a id="findNext"><span></span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7"/></svg></a>
+    </div>
+    <div id="rewardPrize" hidden>
+      <img id="rewardArt" alt="SecTools.tw 夜巡號載著藍橘標誌工具箱，在月光下巡遊" width="1200" height="630">
+      <h3>SecTools.tw 夜巡號</h3>
+      <p>最後一枚章蓋下，街角亮起兩盞小燈。夜巡號載著工具箱來接班，替跑遍台灣的小車們鎖好螺絲，換上新燈泡。</p>
+      <div class="actions">
+        <a id="saveBonus" download="SecTools.tw-夜巡號.png"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>存明信片</a>
+        <button id="shareBonus" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M12 15V3m-5 5 5-5 5 5"/></svg>分享挑戰</button>
+      </div>
+      <a class="lookup" href="https://sectools.tw/tools" target="_blank" rel="noopener noreferrer">逛逛 SecTools.tw 工具箱<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7"/></svg></a>
+    </div>
+  </dialog>
   <footer>
     <p>集章紀錄保存在這個瀏覽器。<a href="../../privacy/">隱私權與清除紀錄</a></p>
     <a href="https://github.com/stwater20/tpe-trash-countdown#授權與署名" target="_blank" rel="noopener noreferrer">插圖授權 · Sheng-Shan Chen</a>

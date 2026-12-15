@@ -11,6 +11,7 @@
 點查詢頁的小車，就能翻閱 19 張縣市明信片。從[台北小籠包號](https://tpe-trash-countdown.sectools.tw/trucks/taipei/)到[台中珍奶號](https://tpe-trash-countdown.sectools.tw/trucks/taichung/)，每張都有在地地標、故事和專屬分享網址。
 
 - 開啟縣市查詢頁會自動蓋章，也可以到明信片頁按「蓋章收集」。第一次集章、集齊各區和全套小車，合計能解鎖六枚徽章。
+- 集滿 19 個縣市還能打開[第 20 台隱藏款](https://tpe-trash-countdown.sectools.tw/trucks/#bonus)，獲得額外成就和限定明信片。「分享挑戰」會讓朋友從自己的集章進度接著玩。
 - 「我的成就」可以分享數量和下載進度卡。集章不需要帳號或定位，紀錄只留在目前的瀏覽器，可從[隱私權頁面](https://tpe-trash-countdown.sectools.tw/privacy/#settings)一併清除本站設定。
 
 ## 選擇縣市
@@ -83,7 +84,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 修改來源檔或資料後，從專案根目錄執行 `python3 scripts/build-pages.py`。它會重建時刻表、指南、語系頁和 `sitemap.xml`，並更新靜態資源版本。建置時會刪除並重建根目錄下以「區」結尾的中文行政區資料夾，請把改動寫在產生器和來源檔中。
 
-小車編號由 `scripts/album.py` 的 `THEMES` 順序決定，新增時請接在最後。調整插圖、車名或地標後，使用有繁體中文字型的環境，依下方測試步驟安裝 Playwright 與 Chromium，再執行 `python3 scripts/truck_postcards.py` 更新分享圖。也可指定 `python3 scripts/truck_postcards.py taipei album` 只重畫台北和封面。請一併提交 `assets/postcards/` 內的 PNG。
+小車編號由 `scripts/album.py` 的 `THEMES` 順序決定，新增時請接在最後。調整插圖、車名或地標後，使用有繁體中文字型的環境，依下方測試步驟安裝 Playwright 與 Chromium，再執行 `python3 scripts/truck_postcards.py` 更新分享圖。也可指定 `python3 scripts/truck_postcards.py taipei album` 只重畫台北和封面，或用 `python3 scripts/truck_postcards.py sectools` 重畫隱藏款。請一併提交 `assets/postcards/` 內的 PNG。
 
 ### 資料更新
 

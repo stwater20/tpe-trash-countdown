@@ -105,6 +105,57 @@ def postcard(key):
       {postmark(f'No. {number:02}')}""")
 
 
+def night_patrol():
+    """The collector's night edition shares its hand-drawn vehicle with the album."""
+    truck = (ROOT / "assets/sectools-truck.svg").read_text("utf-8")
+    towers = []
+    for i, height in enumerate((60, 84, 46, 58, 75, 36, 72, 130, 80, 52, 104, 52, 81, 114, 72, 57, 119, 82, 71, 108)):
+        x, y = i * 62 - 12, 478 - height
+        windows = "#6092a5" if i % 3 else "#d4a766"
+        towers.append(f'<rect x="{x}" y="{y}" width="51" height="{height}" rx="5" fill="#254660"/>'
+                      f'<path d="M{x+8} {y+16}h36m-36 17h36" stroke="{windows}" stroke-width="7" stroke-dasharray="7 6"/>')
+    stars = "".join(f'<use href="#star" transform="translate({x} {y}) scale({r})"/>'
+                    for x, y, r in [(98, 134, .7), (495, 105, .8), (658, 122, .45), (941, 75, .6),
+                                    (382, 147, .5), (562, 331, .65), (1126, 249, .7), (734, 68, .5)])
+    return f"""<!doctype html><html lang="zh-Hant-TW"><meta charset="utf-8"><body style="margin:0">
+    <svg viewBox="0 0 1200 630" width="1200" height="630" font-family="Arial, PingFang TC, Noto Sans CJK TC, sans-serif"
+         font-weight="700" fill="#fff5de" stroke-linejoin="round" stroke-linecap="round">
+      <defs>
+        <linearGradient id="night" x2="0" y2="1">
+          <stop stop-color="#091930"/><stop offset="1" stop-color="#34657e"/>
+        </linearGradient>
+        <pattern id="trim" width="96" height="12" patternUnits="userSpaceOnUse" patternTransform="skewX(-35)">
+          <rect width="26" height="12" fill="#80c8d3"/><rect x="48" width="26" height="12" fill="#f6a156"/>
+        </pattern>
+        <path id="star" fill="#ffda83" d="M0-16Q2-2 14 0 2 2 0 16-2 2-14 0-2-2 0-16"/>
+      </defs>
+      <rect width="1200" height="630" fill="url(#night)"/>
+      <path d="M0 451q137-142 279-64t285-83 216 92 289-68l131 88v80H0Z" fill="#36617b"/>
+      <path d="M0 470q115-101 227-57t255-19 224 1 246-41 248 27v100H0Z" fill="#30536d"/>
+      {''.join(towers)}
+      <path d="M0 475h1200v155H0Z" fill="#0e223b"/>
+      <path d="M0 480h1200v72H0Z" fill="#365671"/>
+      <path d="M0 536H1200" stroke="#8cb6c2" stroke-dasharray="34 32" stroke-width="6"/>
+      <path fill="url(#trim)" d="M0 0H1200V12H0ZM0 618H1200V630H0Z"/>
+      <path d="M547 96a68 68 0 1 0 76 83 63 63 0 0 1-76-83Z" fill="#ffdc8a"/>
+      {stars}
+      <path fill="#8ed2dd" d="M826 62v29a11 9 0 1 0 7 8V74l19 7v-12ZM980 199v31a11 9 0 1 0 7 8v-20l23-6v14a11 9 0 1 0 7 8v-35Z"/>
+      <g transform="translate(1068 121) rotate(12)" fill="#ffd989" text-anchor="middle">
+        <g fill="none" stroke="#ffd989" stroke-width="3">
+          <circle r="70"/><circle r="62" stroke-width="1.6"/><path d="M-52-22H52M-52 22H52"/>
+        </g>
+        <text y="-33" font-size="15" letter-spacing="2">TAIWAN</text>
+        <text y="11" font-size="32">No. {len(THEMES)+1}</text>
+        <text y="46" font-size="16" letter-spacing="2">BONUS</text>
+      </g>
+      <text x="67" y="91" font-size="35" fill="#a7dae1" letter-spacing="2">跟著垃圾車逛台灣</text>
+      <text x="65" y="223" font-size="68" fill="#ffb96b">SecTools.tw</text>
+      <text x="60" y="346" font-size="111" stroke="#fff5de" stroke-width="2" letter-spacing="4">夜巡號</text>
+      <svg x="509" y="145" width="681" height="377">{truck}</svg>
+      <text x="600" y="597" text-anchor="middle" font-size="30" fill="#b3d9df" letter-spacing="1.5">tpe-trash-countdown.sectools.tw/trucks/</text>
+    </svg></body></html>"""
+
+
 def cover():
     return frame(f"""
       <circle cx="122" cy="128" r="64" fill="#ffda7a"/>
@@ -140,6 +191,7 @@ const { chromium } = require('playwright');
 """
 
 if __name__ == "__main__":
-    keys = sys.argv[1:] or ["album", *THEMES]
-    postcards = {key: cover() if key == "album" else postcard(key) for key in keys}
+    special = {"album": cover, "sectools": night_patrol}
+    keys = sys.argv[1:] or [*special, *THEMES]
+    postcards = {key: special[key]() if key in special else postcard(key) for key in keys}
     subprocess.run(["node", "-e", RENDER], cwd=ROOT, input=json.dumps(postcards), text=True, check=True)

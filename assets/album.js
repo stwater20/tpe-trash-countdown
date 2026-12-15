@@ -10,6 +10,11 @@
   const cards = Array.from(document.querySelectorAll(".card"));
   const badges = Array.from(document.querySelectorAll(".badge"));
   const filters = Array.from(document.querySelectorAll("[data-filter]"));
+  const albumPath = city ? "../" : "./";
+  const assets = albumPath + "../assets/";
+  const reward = $("reward");
+  const sheet = $("shareSheet");
+  let sharingBonus = false;
   let filter = "all";
 
   function applyFilter() {
@@ -21,9 +26,49 @@
       if (!card.hidden) shown++;
     }
     $("matches").textContent = "顯示 " + shown + " 台小車";
+    $("bonusCard").hidden = filter !== "all";
     $("sendCard").hidden = filter !== "all";
     $("sendCard").querySelector("span").textContent = "已收集 " + stamps.size + " / " + cities.length + " 台";
     $("complete").hidden = shown !== 0;
+  }
+
+  // The bonus is derived from the same 19 stamps, never a separate city or stored flag.
+  function refreshBonus() {
+    const missing = cities.filter(slug => !stamps.has(slug));
+    const unlocked = !missing.length;
+    const badge = $("bonusBadge");
+    badge.classList.toggle("earned", unlocked);
+    badge.querySelector("b").textContent = unlocked ? "夜巡夥伴" : "隱藏成就";
+    badge.querySelector("small").textContent = unlocked ? "已達成，查看隱藏款" : "集齊所有縣市解鎖";
+    $("bonusNotice").hidden = !unlocked;
+    const card = $("bonusCard");
+    if (card) {
+      $("hint").hidden = unlocked;
+      card.querySelector("b").textContent = unlocked ? "夜巡號" : "隱藏款";
+      card.querySelector("small").textContent = unlocked ? "SecTools.tw" : "還差 " + missing.length + " 台解鎖";
+      card.querySelector(".mystery").toggleAttribute("hidden", unlocked);
+      const truck = card.querySelector("img");
+      truck.hidden = !unlocked;
+      if (unlocked && !truck.hasAttribute("src")) truck.src = assets + "sectools-truck.svg";
+    }
+    $("rewardHint").hidden = unlocked;
+    $("rewardPrize").hidden = !unlocked;
+    $("rewardTitle").textContent = unlocked ? "隱藏款已解鎖" : "神祕的第 " + (cities.length + 1) + " 台";
+    if (!unlocked) {
+      $("findNext").href = albumPath + missing[0] + "/";
+      $("findNext").querySelector("span").textContent = "還差 " + missing.length + " 台，繼續集章";
+      $("rewardArt").removeAttribute("src");
+      $("saveBonus").removeAttribute("href");
+      if (sharingBonus && sheet.open) sheet.close();
+    } else if (reward.open && !$("rewardArt").hasAttribute("src")) {
+      $("rewardArt").src = $("saveBonus").href = assets + "postcards/sectools.png";
+    }
+  }
+
+  function openReward() {
+    $("badges").close();
+    if (!reward.open) reward.showModal();
+    refreshBonus();
   }
 
   function refresh() {
@@ -37,6 +82,7 @@
     }
     temporary.forEach(slug => stamps.add(slug));
     $("count").textContent = stamps.size;
+    refreshBonus();
     for (const badge of badges) {
       const n = badge.dataset.members.split(" ").filter(slug => stamps.has(slug)).length;
       const goal = Number(badge.dataset.goal);
@@ -52,7 +98,6 @@
       return;
     }
     document.querySelector("progress").value = stamps.size;
-    $("hint").textContent = stamps.size === cities.length ? "環島成功！全套小車都到齊了。" : "開啟縣市查詢頁，或點小車進去蓋章。";
     for (const card of cards) card.classList.toggle("is-collected", stamps.has(card.dataset.city));
     applyFilter();
   }
@@ -71,6 +116,10 @@
       $("result").textContent = earned.length
         ? "解鎖成就「" + earned.map(b => b.querySelector("b").textContent).join("」、「") + "」！"
         : "蓋好章了！還差 " + (cities.length - stamps.size) + " 台就集滿。";
+      if (stamps.size === cities.length) {
+        $("bonusNotice").focus({ preventScroll: true });
+        $("bonusNotice").scrollIntoView({ block: "nearest" });
+      }
     });
     document.querySelector(".postcard").addEventListener("click", event => {
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -101,6 +150,19 @@
   });
 
   $("achievements").addEventListener("click", () => $("badges").showModal());
+  $("bonusCard")?.addEventListener("click", openReward);
+  $("bonusBadge").addEventListener("click", openReward);
+  $("bonusNotice").addEventListener("click", openReward);
+  if (!city) {
+    if (location.hash === "#bonus") openReward();
+    window.addEventListener("hashchange", () => {
+      if (location.hash === "#bonus") openReward();
+      else reward.close();
+    });
+    reward.addEventListener("close", () => {
+      if (location.hash === "#bonus") history.replaceState(history.state, "", location.pathname + location.search);
+    });
+  }
   for (const dialog of document.querySelectorAll("dialog")) {
     dialog.addEventListener("click", event => {
       if (event.target !== dialog) return;
@@ -112,7 +174,6 @@
 
   // Always share public, canonical URLs. A progress message contains totals only.
   const canonical = document.querySelector('link[rel="canonical"]').href;
-  const sheet = $("shareSheet");
   const preview = sheet.querySelector("img");
   const download = sheet.querySelector("a[download]");
   let payload, copyValue;
@@ -153,21 +214,26 @@
     download.lastChild.textContent = "下載進度卡";
   }
 
-  function openShare(progress) {
+  function openShare(mode) {
+    const progress = mode === "progress";
+    sharingBonus = mode === "bonus";
     $("badges").close();
-    const url = progress && city ? new URL("../", canonical).href : canonical;
-    const title = document.title.split("｜")[0];
-    const text = progress ? "跟著垃圾車逛台灣，我已收集 " + stamps.size + " / " + cities.length + " 台小車！"
+    reward.close();
+    const albumUrl = new URL(albumPath, canonical).href;
+    const url = sharingBonus ? albumUrl + "#bonus" : progress ? albumUrl : canonical;
+    const title = sharingBonus ? "SecTools.tw 夜巡號" : document.title.split("｜")[0];
+    const text = sharingBonus ? "我解鎖了 SecTools.tw 的隱藏款小車！你也來挑戰環島集章吧。"
+      : progress ? "跟著垃圾車逛台灣，我已收集 " + stamps.size + " / " + cities.length + " 台小車！"
       : city ? title + "，跟著垃圾車逛台灣！" : "跟著垃圾車逛台灣，一起集章、收藏小車明信片！";
     payload = { title: progress ? "我的集章進度" : title, text, url };
-    const image = (city ? "../../" : "../") + "assets/postcards/" + (progress || !city ? "album" : city) + ".png";
+    const image = assets + "postcards/" + (sharingBonus ? "sectools" : progress || !city ? "album" : city) + ".png";
     preview.src = image;
     preview.height = 630;
     preview.alt = progress ? "跟著垃圾車逛台灣" : title;
     download.href = image;
     download.download = "";
     download.lastChild.textContent = "下載明信片";
-    $("shareTitle").textContent = progress ? "分享集章進度" : city ? "分享小車" : "分享圖鑑";
+    $("shareTitle").textContent = sharingBonus ? "分享隱藏款挑戰" : progress ? "分享集章進度" : city ? "分享小車" : "分享圖鑑";
     $("message").textContent = "";
     $("shareText").value = text + "\n" + url;
     copyValue = progress ? $("shareText").value : url;
@@ -181,9 +247,12 @@
     field.style.height = "auto";
     field.style.height = (field.scrollHeight + 2) + "px";
   }
-  $("share").addEventListener("click", () => openShare(false));
-  $("shareProgress").addEventListener("click", () => openShare(true));
-  $("sendCard")?.addEventListener("click", () => openShare(true));
+  $("share").addEventListener("click", () => openShare("page"));
+  $("shareProgress").addEventListener("click", () => openShare("progress"));
+  $("sendCard")?.addEventListener("click", () => openShare("progress"));
+  $("shareBonus").addEventListener("click", () => {
+    if (stamps.size === cities.length) openShare("bonus");
+  });
   $("copy").addEventListener("click", async () => {
     const field = $("shareText");
     try {
