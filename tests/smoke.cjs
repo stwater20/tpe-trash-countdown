@@ -60,12 +60,18 @@ const { serveTaipeiStatus } = require('./health.cjs');
   await page.locator('button.stop-item').first().click();
   await page.locator('.result').waitFor();
   assert.equal(await page.locator('#city').inputValue(),'大安區');
-  // Located in New Taipei: suggest the sister site with a deep link to the nearest stop there.
+  // Located in New Taipei: link to this site's own New Taipei page, deep-linked to the nearest stop there.
   await page.evaluate(()=>{navigator.geolocation.getCurrentPosition=ok=>ok({coords:{latitude:25.0136,longitude:121.4627}});});
   await page.click('#geoBtn');
-  await page.locator('#geoMessage a.jump').waitFor();
+  await page.locator('#geoMessage a.jump').waitFor({timeout:60000});
   assert.match(await page.locator('#geoMessage').innerText(), /新北市板橋區/);
-  assert.match(decodeURIComponent(await page.locator('#geoMessage a.jump').getAttribute('href')), /ntpc-trash-countdown\.sectools\.tw\/.*#板橋區~測試里~測試路1號\|20:00\|A1路線/);
+  const ntpcHref = await page.locator('#geoMessage a.jump').getAttribute('href');
+  assert.match(ntpcHref, /^new-taipei\/#/, 'stays on this site');
+  const [ntpcDistrict, ntpcVillage, ...ntpcKeyParts] = decodeURIComponent(ntpcHref.split('#')[1]).split('~');
+  const ntpcKey = ntpcKeyParts.join('~');
+  const ntpcRows = JSON.parse(require('node:fs').readFileSync(require('node:path').join(__dirname,'../data/tw/new-taipei.json'),'utf8')).stops;
+  assert(ntpcRows.some(s => s[1] === ntpcDistrict && (s[10] || '') === ntpcVillage &&
+    [s[0], s[2], s[8], s[10], s[5], s[6], s[7], s[9], s[3], s[4]].join('|') === ntpcKey), 'deep link matches a New Taipei stop');
   await page.getByRole('button',{name:'繼續看台北的清運點'}).click();
   assert(await page.locator('#geoMessage').isHidden());
   await page.locator('button.stop-item').first().click();

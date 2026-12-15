@@ -574,21 +574,24 @@ function setMapOpen(open, navigate = true) {
 }
 $("mapToggle").onclick = () => setMapOpen($("stopMap").hidden);
 
-// ===== 人在新北市時，推薦改用姊妹站「新北倒垃圾」=====
+// ===== 人在新北市時，改到本站的新北市頁（全台都在本站，不跳出去）=====
+// NTPC_SITE 仍供「新北快查」（assets/ntpc.js）使用
 const NTPC_SITE = "https://ntpc-trash-countdown.sectools.tw";
 async function nearestNtpc(la, lo) {
   const dist = (x, y) => Math.hypot((x - lo) * 111320 * Math.cos(la * Math.PI / 180), (y - la) * 110600);
-  const geo = await fetchJSON(`${NTPC_SITE}/data/geo.json`);
-  const near = geo.map(g => [dist(g.lon, g.lat), g.name]).sort((a, b) => a[0] - b[0]).slice(0, 2);
-  if (!near.length || near[0][0] > 40000) return null;
-  const datas = await Promise.all(near.map(([, name]) => fetchJSON(`${NTPC_SITE}/data/${encodeURIComponent(name)}.json`).then(d => [name, d])));
+  const stamp = await fetchJSON("data/tw/new-taipei.status.json");
+  const data = await fetchJSON("data/tw/new-taipei.json?v=" + String(stamp.version || "").slice(0, 16));
   let best = null;
-  for (const [name, data] of datas) for (const s of data.stops) {
+  for (const s of data.stops) {
+    // [地址, 行政區, 時間, 經度, 緯度, 垃圾, 回收, 廚餘, 路線, 離站, 里別, 編號]
+    if (!(s[3] > 0 && s[4] > 0)) continue;
     const d = dist(s[3], s[4]);
-    if (!best || d < best.d) best = { d, s, city: name };
+    if (!best || d < best.d) best = { d, s, city: s[1] };
   }
   return best;
 }
+// 與新北市頁 app.js 的 stopKey（region 版本）相同，確保深連結能直接開到這個清運點
+const ntpcStopKey = s => [s[0], s[2], s[8], s[10], s[5], s[6], s[7], s[9], s[3], s[4]].join("|");
 function showNtpcSuggestion(n) {
   const box = $("geoMessage");
   box.replaceChildren(); box.hidden = false;
@@ -596,8 +599,8 @@ function showNtpcSuggestion(n) {
   text.textContent = t("新北市{city}的「{addr}」距離查詢位置 {d}，比台北的清運點更近。", { city: n.city, addr: n.s[0], d: fmtDist(n.d) });
   const jump = document.createElement("a");
   jump.className = "jump";
-  jump.href = `${NTPC_SITE}/?utm_source=tpe-trash&utm_medium=referral&utm_campaign=geo#` + encodeURIComponent(`${n.city}~${n.s[1]}~${n.s[0]}|${n.s[2]}|${n.s[8]}`);
-  jump.textContent = t("改用新北倒垃圾查看 →");
+  jump.href = "new-taipei/#" + encodeURIComponent(`${n.city}~${n.s[10] || ""}~${ntpcStopKey(n.s)}`);
+  jump.textContent = t("到新北市頁查看這個清運點 →");
   const stay = document.createElement("button");
   stay.type = "button"; stay.textContent = t("繼續看台北的清運點");
   stay.onclick = () => { box.hidden = true; reveal($("resultsTop"), $("resultsTop")); };

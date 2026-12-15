@@ -122,7 +122,6 @@ select,input[type=search] { min-width:0; width:100%; border:1px solid #cbd8cb; b
 .explore .ic { width:24px; height:24px; flex:none; }
 .explore b { display:block; font-size:15px; line-height:1.45; }
 .explore small { display:block; margin-top:3px; color:var(--muted); font-size:13px; line-height:1.5; }
-.explore a::after { content:"↗"; margin-left:auto; font-size:19px; }
 .footer-links { display:flex; flex-wrap:wrap; align-items:center; gap:0 16px; margin-top:8px; font-size:13px; }
 .footer-links a { padding:9px 0; text-underline-offset:4px; }
 footer { border-top:1px solid var(--line); padding-top:22px; color:var(--muted); font-size:12px; line-height:1.9; }
