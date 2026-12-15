@@ -65,6 +65,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 | --- | --- |
 | 首頁、搜尋、倒數、收藏與日曆 | [index.html](index.html) · [app.js](assets/app.js) · [app.css](assets/app.css) · [翻譯字典](scripts/i18n.json) |
 | 各縣市頁面與班表驗證 | [regions.py](scripts/regions.py) · [regions.js](assets/regions.js) · [sync_regions.py](scripts/sync_regions.py) |
+| 縣市小車與頁尾風景 | [車色、車頂與構圖](scripts/trucks.py) · [北部地標](scripts/landmarks_north.py) · [中南部地標](scripts/landmarks_west.py) · [東部和離島地標](scripts/landmarks_east.py) |
 | 車輛回報 | [live.js](assets/live.js) · [live.css](assets/live.css) |
 | 清運地圖與新北快查 | [map.js](assets/map.js) · [ntpc.js](assets/ntpc.js) |
 | 區、里、道路時間表與語系頁 | [build-pages.py](scripts/build-pages.py) · [page.js](assets/page.js) · [page.css](assets/page.css) |

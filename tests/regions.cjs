@@ -191,6 +191,20 @@ async function main() {
     const links = await taipei.locator('#cityDialog a').evaluateAll(list => list.map(a => a.pathname.slice(1, -1)));
     assert(slugs.length > 0);
     assert.deepEqual(links.sort(), slugs.sort());
+    const trucks = new Set(), scenes = new Set();
+    async function checkArtwork(page) {
+      const hero = page.locator('.hero-art .truck');
+      const mini = page.locator('.skyline .mini-truck .truck');
+      const landmark = page.locator('.panorama .landmark');
+      const design = await hero.innerHTML();
+      assert.equal(await mini.innerHTML(), design);
+      trucks.add(design);
+      scenes.add(await landmark.innerHTML());
+      const bounds = await landmark.boundingBox();
+      assert(bounds.width > 50 && bounds.x >= 0 && bounds.x + bounds.width <= page.viewportSize().width);
+      assert.equal(await page.locator('#cityDialog section a svg[aria-hidden=true]').count(), slugs.length);
+    }
+    await checkArtwork(taipei);
     for (const slug of slugs) {
       await taipei.click('#cityPicker');
       const [city] = await Promise.all([
@@ -199,6 +213,7 @@ async function main() {
       ]);
       const fixture = fixtures.get(slug);
       await checkRegion(city, slug, fixture);
+      await checkArtwork(city);
       override = { ok: false };
       if (fixture.endpoint) {
         assert.equal(fixture.requests, 2, slug + ' should fetch on each page load');
@@ -214,6 +229,8 @@ async function main() {
       assert.equal(await taipei.inputValue('#q'), '復興南路');
       assert(await taipei.locator('#cityDialog').isHidden());
     }
+    assert.equal(trucks.size, slugs.length + 1, 'each city must have its own truck');
+    assert.equal(scenes.size, slugs.length + 1, 'each city must have its own landmark');
     await taipei.reload();
     assert.equal(await taipei.textContent('.fav-name'), address);
     await taipei.waitForSelector('.countdown');

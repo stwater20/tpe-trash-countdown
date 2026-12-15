@@ -4,6 +4,7 @@ import json
 import re
 
 from hwms import CITY, INDEX
+import trucks
 
 NAMES = {
     "": "台北市", "new-taipei": "新北市", "hsinchu-city": "新竹市",
@@ -46,8 +47,15 @@ def strip_menu(src):
     return src[:src.index(START)] + START + END + src[src.index(END) + len(END):]
 
 
+def menu_icon(path):
+    return f'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="{path}"/></svg>'
+
+
 def with_menu(src, root, current="", lang="zh"):
     heading, note, close = LABELS[lang]
+    chevron = menu_icon("m9 5 7 7-7 7")
+    check = menu_icon("m4 12 5 5L20 6")
+    cross = menu_icon("m6 6 12 12M18 6 6 18")
     groups = []
     for name, slugs in GROUPS.items():
         links = []
@@ -56,16 +64,16 @@ def with_menu(src, root, current="", lang="zh"):
                 continue
             text = brand(slug)
             if slug == current:
-                links.append(f'<span aria-current="page">{text}</span>')
+                links.append(f'<span aria-current="page">{text}{check}</span>')
             else:
                 path = slug + "/" if slug else "./"
-                links.append(f'<a href="{path}" target="_blank" rel="noopener noreferrer">{text}</a>')
+                links.append(f'<a href="{path}" target="_blank" rel="noopener noreferrer">{text}{chevron}</a>')
         if links:
             groups.append(f'<section lang="zh-Hant"><h3>{name}</h3><div>{"".join(links)}</div></section>')
-    dialog = f"""<dialog id="cityDialog" aria-labelledby="cityTitle">
+    dialog = f"""<dialog id="cityDialog" aria-labelledby="cityTitle" aria-describedby="cityNote">
     <div class="city-sheet">
-      <form method="dialog"><h2 id="cityTitle">{heading}</h2><button type="submit" aria-label="{close}">×</button></form>
-      <p>{note}</p>
+      <form method="dialog"><h2 id="cityTitle">{heading}</h2><button type="submit" aria-label="{close}">{cross}</button></form>
+      <p id="cityNote">{note}</p>
       {''.join(groups)}
     </div>
   </dialog>"""
@@ -122,7 +130,7 @@ def render(root, site, asset, src, slug):
     nav += "\n  " + with_menu(START + END, root, slug)
     saved = between(src, '<div id="offline"', "  <header>")
     saved = re.sub(r'<span data-i18n>目前離線.*?</span>', '<span>目前離線，無法重新確認班表。</span>', saved)
-    art = between(src, '<aside class="hero-art"', '  </header>')
+    art = trucks.hero(slug)
     lookup = between(src, '<div class="workspace">', '  <div id="detail"')
     lookup = lookup.replace('<div class="workspace">', '<div class="workspace" inert>')
     live_button = f'<button type="button" id="liveBtn" data-city="{slug}">車輛即時位置</button>' if live else ""
@@ -144,7 +152,7 @@ def render(root, site, asset, src, slug):
       <p class="exception">依官方班表計算，臨時調整以清潔隊公告為準。</p>
     </section>
   </div></div>"""
-    share = between(src, '<div class="share-site">', '  <footer>')
+    share = between(src, '<div class="share-site">', '  <div class="skyline"')
     tools = between(src, '    <a href="https://sectools.tw/tools"', '  </div>\n  <div class="share-site">')
     footer = between(src, '<div class="footer-links">', '<script src="assets/app.js')
     license_url = "https://www.moenv.gov.tw/announcement/publicdeclare/913.html" if weekly else "https://data.gov.tw/license"
@@ -173,7 +181,7 @@ def render(root, site, asset, src, slug):
   <div class="explore">
     <a href="./" target="_blank" rel="noopener noreferrer"><img src="assets/icon.svg" alt="" width="26" height="26"><span><b>台北倒垃圾</b><small>查台北市各區垃圾車班次</small></span></a>
 {tools}  </div>
-  {share}
+  {share}  {trucks.skyline(slug)}
   <footer>
     資料由{agency}提供 · <a href="{license_url}" rel="noopener noreferrer" target="_blank">資料開放授權</a> · <span id="updated"></span><br>
     本站{frequency}自動檢查班表。若檢查失敗或逾期，暫停倒數和提醒。已匯入的日曆行程須自行更新。
@@ -190,6 +198,8 @@ def render(root, site, asset, src, slug):
 def build(root, site, asset):
     home = root / "index.html"
     src = with_menu(home.read_text("utf-8"), root)
+    src = src.replace(between(src, '<aside class="hero-art"', '  </header>'), trucks.hero("") + "\n")
+    src = src.replace(between(src, '<div class="skyline"', '  <footer>'), trucks.skyline("") + "\n")
     home.write_text(src, "utf-8")
     urls = {}
     for slug in NAMES:

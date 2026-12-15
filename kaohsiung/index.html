@@ -14,7 +14,7 @@
 <meta property="og:locale" content="zh_TW">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
-<link rel="stylesheet" href="assets/app.css?v=1b113878073b">
+<link rel="stylesheet" href="assets/app.css?v=2573e0befcdd">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "url": "https://tpe-trash-countdown.sectools.tw/kaohsiung/", "name": "高雄倒垃圾", "description": "查詢高雄市垃圾車清運時間與收運日，按路名或行政區找清運點，查看下一班倒數、收藏地點與設定每週提醒。可另查看官方車輛動態。", "inLanguage": "zh-Hant-TW", "areaServed": "高雄市", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Web"}</script>
 <link rel="stylesheet" href="assets/live.css?v=4e0bb169b722">
 </head>
@@ -22,11 +22,11 @@
 <main class="wrap pending" data-region="kaohsiung" data-name="高雄市" data-agency="環境部環境管理署" data-weekly>
   <nav class="topbar" aria-label="網站導覽"><button type="button" class="brand" id="cityPicker" aria-haspopup="dialog" aria-controls="cityDialog"><img class="brand-mark" src="assets/icon.svg" alt="" width="34" height="34"> <span data-i18n>高雄倒垃圾</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><a class="top-meta" href="https://sectools.tw/" target="_blank" rel="noopener noreferrer" data-i18n>sectools.tw 生活小工具</a><button class="swap-city" type="button" onclick="document.getElementById('cityDialog').showModal()">切換縣市</button></nav>
   <!-- city-menu -->
-  <dialog id="cityDialog" aria-labelledby="cityTitle">
+  <dialog id="cityDialog" aria-labelledby="cityTitle" aria-describedby="cityNote">
     <div class="city-sheet">
-      <form method="dialog"><h2 id="cityTitle">切換縣市</h2><button type="submit" aria-label="關閉">×</button></form>
-      <p>在新分頁開啟，保留目前的查詢。</p>
-      <section lang="zh-Hant"><h3>北部</h3><div><a href="./" target="_blank" rel="noopener noreferrer">台北倒垃圾</a><a href="new-taipei/" target="_blank" rel="noopener noreferrer">新北倒垃圾</a><a href="keelung/" target="_blank" rel="noopener noreferrer">基隆倒垃圾</a><a href="taoyuan/" target="_blank" rel="noopener noreferrer">桃園倒垃圾</a><a href="hsinchu-city/" target="_blank" rel="noopener noreferrer">新竹市倒垃圾</a><a href="hsinchu-county/" target="_blank" rel="noopener noreferrer">新竹縣倒垃圾</a><a href="yilan/" target="_blank" rel="noopener noreferrer">宜蘭倒垃圾</a></div></section><section lang="zh-Hant"><h3>中部</h3><div><a href="miaoli/" target="_blank" rel="noopener noreferrer">苗栗倒垃圾</a><a href="taichung/" target="_blank" rel="noopener noreferrer">台中倒垃圾</a><a href="yunlin/" target="_blank" rel="noopener noreferrer">雲林倒垃圾</a></div></section><section lang="zh-Hant"><h3>南部</h3><div><a href="chiayi-city/" target="_blank" rel="noopener noreferrer">嘉義市倒垃圾</a><a href="chiayi-county/" target="_blank" rel="noopener noreferrer">嘉義縣倒垃圾</a><a href="tainan/" target="_blank" rel="noopener noreferrer">台南倒垃圾</a><span aria-current="page">高雄倒垃圾</span></div></section><section lang="zh-Hant"><h3>東部與離島</h3><div><a href="hualien/" target="_blank" rel="noopener noreferrer">花蓮倒垃圾</a><a href="taitung/" target="_blank" rel="noopener noreferrer">台東倒垃圾</a><a href="penghu/" target="_blank" rel="noopener noreferrer">澎湖倒垃圾</a><a href="kinmen/" target="_blank" rel="noopener noreferrer">金門倒垃圾</a><a href="lienchiang/" target="_blank" rel="noopener noreferrer">連江倒垃圾</a></div></section>
+      <form method="dialog"><h2 id="cityTitle">切換縣市</h2><button type="submit" aria-label="關閉"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg></button></form>
+      <p id="cityNote">在新分頁開啟，保留目前的查詢。</p>
+      <section lang="zh-Hant"><h3>北部</h3><div><a href="./" target="_blank" rel="noopener noreferrer">台北倒垃圾<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7"/></svg></a><a href="new-taipei/" target="_blank" rel="noopener noreferrer">新北倒垃圾<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7"/></svg></a><a href="keelung/" target="_blank" rel="noopener noreferrer">基隆倒垃圾<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7"/></svg></a><a href="taoyuan/" target="_blank" rel="noopener noreferrer">桃園倒垃圾<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7"/></svg></a><a href="hsinchu-city/" target="_blank" rel="noopener noreferrer">新竹市倒垃圾<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7"/></svg></a><a href="hsinchu-county/" target="_blank" rel="noopener noreferrer">新竹縣倒垃圾<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7"/></svg></a><a href="yilan/" target="_blank" rel="noopener noreferrer">宜蘭倒垃圾<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7"/></svg></a></div></section><section lang="zh-Hant"><h3>中部</h3><div><a href="miaoli/" target="_blank" rel="noopener noreferrer">苗栗倒垃圾<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7"/></svg></a><a href="taichung/" target="_blank" rel="noopener noreferrer">台中倒垃圾<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7"/></svg></a><a href="yunlin/" target="_blank" rel="noopener noreferrer">雲林倒垃圾<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7"/></svg></a></div></section><section lang="zh-Hant"><h3>南部</h3><div><a href="chiayi-city/" target="_blank" rel="noopener noreferrer">嘉義市倒垃圾<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7"/></svg></a><a href="chiayi-county/" target="_blank" rel="noopener noreferrer">嘉義縣倒垃圾<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7"/></svg></a><a href="tainan/" target="_blank" rel="noopener noreferrer">台南倒垃圾<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7"/></svg></a><span aria-current="page">高雄倒垃圾<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m4 12 5 5L20 6"/></svg></span></div></section><section lang="zh-Hant"><h3>東部與離島</h3><div><a href="hualien/" target="_blank" rel="noopener noreferrer">花蓮倒垃圾<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7"/></svg></a><a href="taitung/" target="_blank" rel="noopener noreferrer">台東倒垃圾<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7"/></svg></a><a href="penghu/" target="_blank" rel="noopener noreferrer">澎湖倒垃圾<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7"/></svg></a><a href="kinmen/" target="_blank" rel="noopener noreferrer">金門倒垃圾<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7"/></svg></a><a href="lienchiang/" target="_blank" rel="noopener noreferrer">連江倒垃圾<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7"/></svg></a></div></section>
     </div>
   </dialog>
   <!-- /city-menu -->
@@ -45,24 +45,28 @@
       <p>查附近清運點、下一班時間與每週收運日。</p>
     </div>
     <aside class="hero-art" aria-hidden="true">
-    <svg class="truck-art" viewBox="0 0 260 150" aria-hidden="true" focusable="false">
-      <circle cx="44" cy="84" r="24" fill="#d6e5cc"/><rect x="42" y="100" width="5" height="30" rx="2" fill="#b7c8ab"/>
-      <circle cx="227" cy="94" r="17" fill="#d6e5cc"/><rect x="225" y="106" width="4" height="24" rx="2" fill="#b7c8ab"/>
-      <line class="road" x1="12" y1="133" x2="248" y2="133" stroke="#cfd9cb" stroke-width="3" stroke-linecap="round" stroke-dasharray="14 10"/>
-      <text class="note" x="70" y="48" fill="#276747" font-size="20">♪</text><text class="note n2" x="96" y="36" fill="#356c76" font-size="16">♫</text>
-      <g class="truck">
-        <rect x="72" y="58" width="96" height="58" rx="10" fill="#276747"/><rect x="72" y="95" width="96" height="7" fill="#f0c75e"/>
-        <circle cx="105" cy="75" r="3.3" fill="#fff"/><circle cx="131" cy="75" r="3.3" fill="#fff"/>
-        <path d="M110 83 q8 7 16 0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>
-        <circle cx="98" cy="84" r="4" fill="#f3a7a7" opacity=".75"/><circle cx="138" cy="84" r="4" fill="#f3a7a7" opacity=".75"/>
-        <path d="M168 72 h24 q6 0 9 5 l13 18 v21 h-46 z" fill="#3f8a63"/><path d="M174 78 h17 q3 0 5 3 l9 13 h-31 z" fill="#e9f3ee"/>
-        <rect x="207" y="104" width="8" height="5" rx="2" fill="#f0c75e"/>
-        <g class="wheel"><circle cx="100" cy="119" r="13" fill="#233f35"/><circle cx="100" cy="119" r="5" fill="#dfe6dc"/><rect x="99" y="108" width="2" height="5" fill="#dfe6dc"/></g>
-        <g class="wheel"><circle cx="190" cy="119" r="13" fill="#233f35"/><circle cx="190" cy="119" r="5" fill="#dfe6dc"/><rect x="189" y="108" width="2" height="5" fill="#dfe6dc"/></g>
-      </g>
+    <svg class="truck-art" viewBox="0 0 260 144" focusable="false" style="--land:#5598a9;--shade:#386982;--light:#b9dce0;--accent:#ee8756;--paper:#fff9ec">
+      <circle cx="31" cy="64" r="17" fill="#ffdf90"/>
+      <path fill="var(--light)" opacity=".72" d="M184 55q0-8 9-8a13 13 0 0 1 25 0q12-2 13 8z"/>
+      <path d="M8 114q12-8 24 0t24 0t24 0t24 0h100q12-8 24 0t24 0v14H8Z" fill="#c6e5e4"/><path d="M12 122h17m206-1h13" stroke="white" stroke-width="3" stroke-linecap="round"/>
+      <g opacity=".87"><g class="landmark" transform="translate(-1 54) scale(0.84)"><path fill="var(--shade)" d="M11 88V46l8-6h18V19l8-5h7V8h8v6h12l6 5v21h16v48H73V55H35v33z"/><path fill="var(--land)" d="M10 88V46l9-4h19V20l6-5h19l6 5v22h19v46H73V55H35v33z"/><path fill="var(--light)" d="M18 45h10v43H18zm27-25h10v29H45zm29 26h8v30h-8z"/><path fill="none" stroke="var(--paper)" stroke-width="1.8" stroke-linecap="round" d="M47 25h15M47 31h15m-15 6h15m-15 6h15m-43 9h12m-12 8h12m-12 8h12m-12 8h12m43-24h7m-7 8h7m-7 8h7"/><path fill="none" stroke="var(--shade)" stroke-linecap="round" stroke-width="2.2" d="M55 15V4m45 75V60"/><path fill="var(--paper)" d="M101 60q7 6 13 17h-13z"/><path fill="var(--accent)" d="M98 64v14H87zM85 81h32l-5 7H91z"/></g></g>
+      <path class="road" d="M9 134H251" stroke="#b7cab9" fill="none" stroke-width="3" stroke-linecap="round" stroke-dasharray="14 10"/>
+      <path class="note" fill="#116587" d="M70 30v13a5 4 0 1 0 3 4V36l8 3v-5z"/>
+      <path class="note n2" fill="#268ca4" d="M184 23v13a4.5 3.5 0 1 0 3 4V28l9-2v8a4.5 3.5 0 1 0 3 4V20z"/>
+      <g transform="translate(8 0)"><g class="truck" stroke-linecap="round" stroke-linejoin="round">
+      <g transform="translate(122 58)"><rect x="-25" y="-18" width="28" height="18" rx="2" fill="#dc6744"/><rect x="5" y="-18" width="25" height="18" rx="2" fill="#e7aa37"/><rect x="-11" y="-37" width="29" height="17" rx="2" fill="#219690"/><path d="M-18-13v8m7-8v8m7-8v8m16-8v8m6-8v8m6-8v8M-4-33v8m7-8v8m7-8v8" stroke="#ffefd2" opacity=".65" stroke-width="2.5"/></g>
+      <rect x="72" y="57" width="96" height="59" rx="11" fill="#116587"/>
+      <path d="M72 95h96v7H72z" fill="#ffb656"/>
+      <g fill="#fff"><circle cx="105" cy="75" r="3.6"/><circle cx="131" cy="75" r="3.6"/></g>
+      <path d="M110 83q8 8 16 0" stroke="#fff" stroke-width="3.5" fill="none"/>
+      <g fill="#ffb5a8" opacity=".85"><circle cx="98" cy="84" r="4"/><circle cx="138" cy="84" r="4"/></g>
+      <path d="M168 72h24q6 0 9 5l13 18v21h-46z" fill="#268ca4"/>
+      <path d="M174 78h17q3 0 5 3l9 13h-31z" fill="#e9f5ee"/>
+      <rect x="207" y="104" width="8" height="5" rx="2" fill="#ffdc70"/>
+      <g class="wheel"><circle cx="100" cy="119" r="13" fill="#263f3d"/><circle cx="100" cy="119" r="5.5" fill="#fff6df"/><rect x="99" y="108" width="2" height="4" rx="1" fill="#91a9a2"/></g><g class="wheel"><circle cx="190" cy="119" r="13" fill="#263f3d"/><circle cx="190" cy="119" r="5.5" fill="#fff6df"/><rect x="189" y="108" width="2" height="4" rx="1" fill="#91a9a2"/></g>
+    </g></g>
     </svg>
     </aside>
-
   </header>
   <div class="sync-state" role="status">
     <span id="syncNote">正在核對最新班表…</span>
@@ -126,11 +130,29 @@
     </div>
   </div>
 
-  <div class="skyline" aria-hidden="true"><svg viewBox="0 0 1200 80" preserveAspectRatio="xMidYMax slice" focusable="false">
-    <g fill="#e2e9dd"><rect x="0" y="34" width="40" height="46" rx="3"/><rect x="44" y="50" width="26" height="30" rx="3"/><rect x="74" y="28" width="34" height="52" rx="3"/><rect x="112" y="42" width="22" height="38" rx="3"/><rect x="138" y="20" width="30" height="60" rx="3"/><rect x="172" y="46" width="40" height="34" rx="3"/><rect x="216" y="32" width="24" height="48" rx="3"/><rect x="244" y="52" width="36" height="28" rx="3"/><rect x="284" y="24" width="28" height="56" rx="3"/><rect x="316" y="40" width="34" height="40" rx="3"/><rect x="354" y="56" width="30" height="24" rx="3"/><rect x="388" y="30" width="40" height="50" rx="3"/><rect x="432" y="44" width="26" height="36" rx="3"/><rect x="462" y="22" width="32" height="58" rx="3"/><rect x="498" y="50" width="38" height="30" rx="3"/><rect x="540" y="36" width="26" height="44" rx="3"/><rect x="570" y="54" width="30" height="26" rx="3"/><rect x="604" y="26" width="36" height="54" rx="3"/><rect x="644" y="42" width="28" height="38" rx="3"/><rect x="676" y="32" width="34" height="48" rx="3"/><rect x="714" y="50" width="26" height="30" rx="3"/><rect x="744" y="38" width="36" height="42" rx="3"/><rect x="784" y="54" width="30" height="26" rx="3"/><rect x="818" y="30" width="32" height="50" rx="3"/><rect x="940" y="34" width="30" height="46" rx="3"/><rect x="974" y="46" width="40" height="34" rx="3"/><rect x="1018" y="24" width="26" height="56" rx="3"/><rect x="1048" y="50" width="32" height="30" rx="3"/><rect x="1084" y="32" width="36" height="48" rx="3"/><rect x="1124" y="44" width="30" height="36" rx="3"/><rect x="1158" y="28" width="42" height="52" rx="3"/><path d="M899 0h2v10h-2z M894 8h12v6h-12z M889,14h22l-3,7h-16zM889,21h22l-3,7h-16zM889,28h22l-3,7h-16zM889,35h22l-3,7h-16zM889,42h22l-3,7h-16zM889,49h22l-3,7h-16zM889,56h22l-3,7h-16zM889,63h22l-3,7h-16z M886 70h28v10h-28z M892 70l-2-0 0 0" /></g>
-    <g class="mini-truck"><rect x="0" y="64" width="26" height="12" rx="3" fill="#276747"/><path d="M26 67h7l5 5v4h-12z" fill="#3f8a63"/><circle cx="7" cy="77" r="3" fill="#233f35"/><circle cx="31" cy="77" r="3" fill="#233f35"/></g>
-  </svg></div>
-
+  <div class="skyline" aria-hidden="true">
+    <svg class="panorama" viewBox="0 0 1200 108" preserveAspectRatio="xMidYMax slice" focusable="false" style="--land:#5598a9;--shade:#386982;--light:#b9dce0;--accent:#ee8756;--paper:#fff9ec" stroke-linejoin="round" stroke-linecap="round">
+      <circle cx="662" cy="42" r="21" fill="#f8d587"/>
+      <path fill="#dfebe2" d="M0 95V80Q126 31 224 72T414 63T598 74Q714 33 788 68T957 66Q1069 28 1200 80V95Z"/>
+      <g fill="#dbe7e7"><path d="M456 39q0-10 13-10 9-23 31-7 14-1 14 17zM697 27q2-10 12-9 13-19 28 0 10-2 14 9z"/></g>
+      <g opacity=".72"><path fill="#cfe5e3" d="M0 81q60-10 120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0v15H0Z"/><g transform="translate(105 88) scale(0.8) translate(0 -88)"><path d="M0 81 22 46V81Z" fill="var(--land)"/><path d="M25 81V59L40 81Z" fill="var(--accent)"/><path d="M-3 84h46l-7 6H4z" fill="var(--shade)"/></g><g transform="translate(205 88) scale(0.5) translate(0 -88)"><path d="M0 81 22 46V81Z" fill="var(--land)"/><path d="M25 81V59L40 81Z" fill="var(--accent)"/><path d="M-3 84h46l-7 6H4z" fill="var(--shade)"/></g><g transform="translate(462 88) scale(0.92) translate(0 -88)"><path d="M0 81 22 46V81Z" fill="var(--land)"/><path d="M25 81V59L40 81Z" fill="var(--accent)"/><path d="M-3 84h46l-7 6H4z" fill="var(--shade)"/></g><g transform="translate(717 88) scale(0.6) translate(0 -88)"><path d="M0 81 22 46V81Z" fill="var(--land)"/><path d="M25 81V59L40 81Z" fill="var(--accent)"/><path d="M-3 84h46l-7 6H4z" fill="var(--shade)"/></g><g transform="translate(1002 88) scale(1.05) translate(0 -88)"><path d="M0 81 22 46V81Z" fill="var(--land)"/><path d="M25 81V59L40 81Z" fill="var(--accent)"/><path d="M-3 84h46l-7 6H4z" fill="var(--shade)"/></g><path d="M16 89h18m8-4h10" fill="none" stroke="white" stroke-width="2"/><path d="M102 89h18m8-4h10" fill="none" stroke="white" stroke-width="2"/><path d="M188 89h18m8-4h10" fill="none" stroke="white" stroke-width="2"/><path d="M274 89h18m8-4h10" fill="none" stroke="white" stroke-width="2"/><path d="M360 89h18m8-4h10" fill="none" stroke="white" stroke-width="2"/><path d="M446 89h18m8-4h10" fill="none" stroke="white" stroke-width="2"/><path d="M532 89h18m8-4h10" fill="none" stroke="white" stroke-width="2"/><path d="M618 89h18m8-4h10" fill="none" stroke="white" stroke-width="2"/><path d="M704 89h18m8-4h10" fill="none" stroke="white" stroke-width="2"/><path d="M790 89h18m8-4h10" fill="none" stroke="white" stroke-width="2"/><path d="M876 89h18m8-4h10" fill="none" stroke="white" stroke-width="2"/><path d="M962 89h18m8-4h10" fill="none" stroke="white" stroke-width="2"/><path d="M1048 89h18m8-4h10" fill="none" stroke="white" stroke-width="2"/><path d="M1134 89h18m8-4h10" fill="none" stroke="white" stroke-width="2"/><path fill="var(--land)" d="M260 79V43h20V19h12v24h21v23h18V41h30v38zm529 0V58h21V28h36v51h-12V41h-9v38h-6v-9h-16v9zM851 79V49h40V33h18v46Z"/><path fill="none" stroke="var(--paper)" stroke-width="4" stroke-dasharray="4 5" d="M264 56h45m-45 9h45m32-12h18m0 9h-18m518-7h43m-43 9h43"/><path fill="none" stroke="var(--shade)" stroke-width="2.3" stroke-linecap="round" d="M390 54q6-6 12 0 6-8 13-4m367-21q6-6 12 0 6-8 13-4"/></g>
+      <g class="landmark" transform="translate(540 6) scale(1)"><path fill="var(--shade)" d="M11 88V46l8-6h18V19l8-5h7V8h8v6h12l6 5v21h16v48H73V55H35v33z"/><path fill="var(--land)" d="M10 88V46l9-4h19V20l6-5h19l6 5v22h19v46H73V55H35v33z"/><path fill="var(--light)" d="M18 45h10v43H18zm27-25h10v29H45zm29 26h8v30h-8z"/><path fill="none" stroke="var(--paper)" stroke-width="1.8" stroke-linecap="round" d="M47 25h15M47 31h15m-15 6h15m-15 6h15m-43 9h12m-12 8h12m-12 8h12m-12 8h12m43-24h7m-7 8h7m-7 8h7"/><path fill="none" stroke="var(--shade)" stroke-linecap="round" stroke-width="2.2" d="M55 15V4m45 75V60"/><path fill="var(--paper)" d="M101 60q7 6 13 17h-13z"/><path fill="var(--accent)" d="M98 64v14H87zM85 81h32l-5 7H91z"/></g>
+      <path fill="#dce7db" d="M0 94H1200V108H0Z"/>
+      <path d="M0 101H1200" stroke="white" stroke-width="2.5" stroke-dasharray="13 14"/>
+    </svg>
+    <svg class="mini-truck" viewBox="68 6 151 129" focusable="false"><g class="truck" stroke-linecap="round" stroke-linejoin="round">
+      <g transform="translate(122 58)"><rect x="-25" y="-18" width="28" height="18" rx="2" fill="#dc6744"/><rect x="5" y="-18" width="25" height="18" rx="2" fill="#e7aa37"/><rect x="-11" y="-37" width="29" height="17" rx="2" fill="#219690"/><path d="M-18-13v8m7-8v8m7-8v8m16-8v8m6-8v8m6-8v8M-4-33v8m7-8v8m7-8v8" stroke="#ffefd2" opacity=".65" stroke-width="2.5"/></g>
+      <rect x="72" y="57" width="96" height="59" rx="11" fill="#116587"/>
+      <path d="M72 95h96v7H72z" fill="#ffb656"/>
+      <g fill="#fff"><circle cx="105" cy="75" r="3.6"/><circle cx="131" cy="75" r="3.6"/></g>
+      <path d="M110 83q8 8 16 0" stroke="#fff" stroke-width="3.5" fill="none"/>
+      <g fill="#ffb5a8" opacity=".85"><circle cx="98" cy="84" r="4"/><circle cx="138" cy="84" r="4"/></g>
+      <path d="M168 72h24q6 0 9 5l13 18v21h-46z" fill="#268ca4"/>
+      <path d="M174 78h17q3 0 5 3l9 13h-31z" fill="#e9f5ee"/>
+      <rect x="207" y="104" width="8" height="5" rx="2" fill="#ffdc70"/>
+      <g class="wheel"><circle cx="100" cy="119" r="13" fill="#263f3d"/><circle cx="100" cy="119" r="5.5" fill="#fff6df"/><rect x="99" y="108" width="2" height="4" rx="1" fill="#91a9a2"/></g><g class="wheel"><circle cx="190" cy="119" r="13" fill="#263f3d"/><circle cx="190" cy="119" r="5.5" fill="#fff6df"/><rect x="189" y="108" width="2" height="4" rx="1" fill="#91a9a2"/></g>
+    </g></svg>
+  </div>
   <footer>
     資料由環境部環境管理署提供 · <a href="https://www.moenv.gov.tw/announcement/publicdeclare/913.html" rel="noopener noreferrer" target="_blank">資料開放授權</a> · <span id="updated"></span><br>
     本站每週自動檢查班表。若檢查失敗或逾期，暫停倒數和提醒。已匯入的日曆行程須自行更新。
