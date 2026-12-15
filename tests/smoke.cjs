@@ -200,7 +200,7 @@ const assert = require('node:assert/strict');
     await page.locator('button.stop-item').first().click();
     await page.locator('.result').waitFor();
     assert.match(await page.locator('.btn.cal').innerText(), new RegExp(cal));
-    for (const sel of ['.next-label','.today-box b','.btns','.cal-opts','.legend','.sub'])
+    for (const sel of ['.next-label','.today-box b','.detail-nav','.quick-actions','.btns','.cal-opts','.legend','.sub'])
       assert(!/[\u4e00-\u9fff]/.test(await page.locator(sel).innerText()), `${lang} ${sel} has untranslated text`);
   }
   assert.deepEqual(errors,[]);

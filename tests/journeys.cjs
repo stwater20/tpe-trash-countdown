@@ -92,6 +92,43 @@ async function main() {
     assert.match(await page.locator(".today-box .chip").innerText(), /回收/);
     const link = new URL(await page.locator("a.gcal").first().getAttribute("href"));
     assert.equal(link.searchParams.get("recur"), "RRULE:FREQ=WEEKLY;BYDAY=TU,FR");
+
+    // The weekday note is visible, but its unidentified collection items must never use city defaults.
+    await page.fill("#q", "聖景路");
+    const uncertainResult = page.locator(".stop-item", { hasText: "貴族山莊101號" });
+    await uncertainResult.waitFor();
+    assert.match(await uncertainResult.innerText(), /星期二\.星期五[\s\S]*收運項目待確認[\s\S]*17:30–17:33/);
+    await page.click("#mapToggle");
+    const uncertainPin = page.getByRole("button", { name: /貴族山莊101號.*收運項目待確認.*17:30–17:33/ });
+    await uncertainPin.click();
+    const uncertainDetail = page.locator("#detail");
+    assert.match(await uncertainDetail.locator(".sname").innerText(), /星期二\.星期五/);
+    assert.match(await uncertainDetail.locator(".route").innerText(), /17:30–17:33/);
+    assert.match(await uncertainDetail.locator(".today-box").innerText(), /收運項目待確認/);
+    assert.equal(await uncertainDetail.locator(".countdown, .wtable, .cal-opts, .cal, .gcal, #alarmBtn").count(), 0);
+    const official = uncertainDetail.getByRole("link", { name: /查看官方清運路線/ });
+    assert.equal(await official.getAttribute("href"), "https://www.dep-trash-can.gov.taipei/tcr/");
+    await uncertainDetail.locator("#saveStop").click();
+    assert.match(await page.locator(".fav-item .fav-next").innerText(), /收運項目待確認/);
+    await page.clock.setFixedTime(new Date("2026-12-03T09:25:00Z")); // Taipei Thursday 17:25
+    assert.deepEqual(await page.evaluate(() => {
+      const key = stopKey(selStop);
+      localStorage.setItem("tpe-trash-alarm", JSON.stringify({ city: "北投區", stopKey: key }));
+      checkAlarm();
+      const alarm = JSON.parse(localStorage.getItem("tpe-trash-alarm"));
+      localStorage.removeItem("tpe-trash-alarm");
+      return [nextOccur(selStop, null), gcalLinks().length, alarm.firedFor ?? null];
+    }), [null, 0, null]);
+
+    await go("北投區/關渡里/");
+    await page.fill("#filter", "貴族山莊101號");
+    assert.match(await page.locator("#filterCount").innerText(), /收運項目待確認/);
+    const uncertainRow = page.locator(".stops tbody tr", { hasText: "貴族山莊101號" });
+    assert.equal(await uncertainRow.getAttribute("data-days"), "0000000 0000000 0000000");
+    assert.match(await uncertainRow.innerText(), /收運項目待確認/);
+    assert.equal(await uncertainRow.getByRole("link", { name: "查看表定", exact: true }).count(), 1);
+    await go("");
+    await page.waitForFunction(() => !document.getElementById("q").disabled);
     await page.selectOption("#city", "大安區");
     await page.fill("#q", "濟南路3段17~1號");
     await page.locator(".stop-item").first().click();

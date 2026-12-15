@@ -9,8 +9,10 @@
   background: var(--ntpc-bg);
   border: 1px solid var(--ntpc-line);
   border-radius: 20px;
-  inset: 0;
-  margin: auto;
+  position: fixed;
+  inset: 6vh 0 auto;
+  inset-block-start: 6dvh;
+  margin: 0 auto;
   padding: 0;
   width: min(35rem, calc(100vw - 24px));
   max-height: 88vh;
@@ -32,6 +34,20 @@
   padding: 0 10px;
 }
 .ntpc-close { font-size: 1.5rem; line-height: 1; min-width: 44px; }
+.ntpc-live {
+  align-self: flex-start;
+  display: flex;
+  align-items: center;
+  max-width: 100%;
+  min-height: 44px;
+  margin-bottom: 12px;
+  padding: 6px 10px;
+  border-radius: 9px;
+  color: var(--ntpc-accent);
+  background: var(--ntpc-surface);
+  font-size: .9rem;
+  font-weight: 700;
+}
 .ntpc-fields { display: grid; grid-template-columns: minmax(7rem, 1fr) minmax(0, 2fr); gap: 10px; }
 .ntpc-fields label { color: var(--ntpc-muted); font-size: .8rem; font-weight: 700; }
 #ntpcDialog .ntpc-fields :is(select, input) {

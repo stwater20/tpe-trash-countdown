@@ -34,13 +34,21 @@ async function main() {
     assert(cacheNames.includes('another-app'), 'activation preserves sibling web apps’ caches');
     assert(!cacheNames.includes('tpe-trash-v0'), 'activation removes only superseded site caches');
 
-    await page.goto(home + 'visited/');
+    await page.evaluate(() => fetch('cdn-cgi/rum/test').then(r => r.text()));
+    await page.goto(home + 'visited/?map=1');
     await page.waitForFunction(async () => {
       const cacheNames = (await caches.keys()).filter(name => /^tpe-trash-v\d+$/.test(name));
-      return !!await (await caches.open(cacheNames[0])).match(location.href);
+      return !!await (await caches.open(cacheNames[0])).match(location.pathname);
     });
+    const cached = await page.evaluate(async () => {
+      const cache = await caches.open((await caches.keys()).find(name => /^tpe-trash-v\d+$/.test(name)));
+      return (await cache.keys()).map(request => request.url);
+    });
+    assert(!cached.some(url => url.includes('cdn-cgi/') || url.includes('map=1')));
 
     await context.setOffline(true);
+    await page.goto(home + 'privacy/');
+    assert.equal(await page.locator('h1').innerText(), '/preview/privacy/');
     await page.goto(home + 'visited/?source=offline-test');
     assert.equal(await page.locator('h1').innerText(), '/preview/visited/');
     const uncached = await page.goto(home + 'uncached/');

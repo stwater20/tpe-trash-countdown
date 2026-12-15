@@ -21,6 +21,9 @@ jobs:
           export CHROME_PATH
           node tests/smoke.cjs
           node tests/journeys.cjs
+          node tests/navigation.cjs
+          node tests/privacy.cjs
+          node tests/timetable.cjs
           node tests/map.cjs
           node tests/ntpc.cjs
           node tests/offline.cjs

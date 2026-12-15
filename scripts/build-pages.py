@@ -24,6 +24,8 @@ DISTRICT_DIR = re.compile(r"^[一-鿿]+區$")
 DATASET = "https://data.taipei/dataset/detail?id=6bb3304b-4f46-4bb0-8cd1-60c66dcd1cae"
 TODAY_DIR = "今天有垃圾車嗎"
 BINS_DIR = "行人清潔箱"
+PRIVACY_URL = SITE + "privacy/"
+PRIVACY_UPDATED = "2026-12-15"
 BINS_DATASET = "https://data.gov.tw/dataset/121355"
 # 官方將瑞光路 112 巷的清運點從舊資料的「瑞元里」更正為湖元里。
 VILLAGE_REDIRECTS = {"內湖區": {"瑞元里": "湖元里"}}
@@ -41,6 +43,8 @@ _ICONS = {
     "leaf": '<path d="M5 19.5C5 11 10 5 20 4.5c0 10-6 15-14 15"/><path d="M5 19.5c3-4.5 6.5-7.5 10.5-9.5"/>',
     "bin": '<path d="M5 8h14l-1.3 12h-11.4zM3.5 8h17M9 8V5.5h6V8M10 11.5v5M14 11.5v5"/>',
     "locate": '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',
+    "search": '<circle cx="10" cy="10" r="6.5"/><path d="m15 15 5 5"/>',
+    "clear": '<path d="M6 6l12 12M18 6 6 18"/>',
     "nav": '<path d="M3.5 11L20.5 3.5 13 20.5l-2-7.5z"/>',
     "alert": '<path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.5h.01"/>',
 }
@@ -81,6 +85,7 @@ def refresh_shell_assets():
 def page(title, description, canonical, depth, body, ld, attrs=""):
     up = "../" * depth
     metadata = json.dumps(ld, ensure_ascii=False).replace("<", "\\u003c")
+    privacy = f'<a href="{up}privacy/">隱私權聲明</a>' if canonical != PRIVACY_URL else f'<a href="{up}">回到查詢</a>'
     return f"""<!DOCTYPE html>
 <html lang="zh-Hant-TW">
 <head>
@@ -109,7 +114,9 @@ def page(title, description, canonical, depth, body, ld, attrs=""):
 <main class="wrap"{attrs}>
 <nav class="top" aria-label="網站導覽"><a href="{up}"><img class="mark" src="{up}assets/icon.svg" alt="" width="30" height="30"> 台北倒垃圾</a></nav>
 {body}
-<footer>表定時間僅供參考，實際以現場為準。颱風、節慶停收請看<a href="https://www.dep.gov.taipei/" rel="noopener">環保局公告</a>。<br>由 <a href="https://sectools.tw/tools">sectools.tw</a> 製作的生活小工具・姊妹站 <a href="https://ntpc-trash-countdown.sectools.tw/">新北市垃圾車時間查詢</a></footer>
+<footer>表定時間僅供參考，實際以現場為準。颱風、節慶停收請看<a href="https://www.dep.gov.taipei/" rel="noopener">環保局公告</a>。
+<div class="footer-links">{privacy}<a href="https://github.com/stwater20/tpe-trash-countdown#授權與署名" target="_blank" rel="noopener noreferrer">資料與授權</a>
+<a href="https://ntpc-trash-countdown.sectools.tw/">新北倒垃圾</a><a href="https://sectools.tw/tools" target="_blank" rel="noopener noreferrer">更多 SecTools 生活工具 ↗</a></div></footer>
 </main>
 </body>
 </html>
@@ -142,10 +149,15 @@ def weekdays(flags):
     return "週" + "、".join(days) if days else "不收"
 
 
+def unconfirmed_schedule(stop):
+    return len(stop) > 10 and stop[10] is True
+
+
 def schedule_note(stop):
     """只對偏離一般時刻表的班次逐項說明，包含只收資源回收的清運點。"""
-    if len(stop) > 10 and stop[10]:
-        return '<small>星期備註未註明收運項目，請向清潔隊確認。</small>'
+    if unconfirmed_schedule(stop):
+        return ('<small>收運項目待確認。<a href="https://www.dep-trash-can.gov.taipei/tcr/" '
+                'target="_blank" rel="noopener noreferrer">查看官方清運路線 ↗</a></small>')
     flags = stop[5:8]
     if all(f == REGULAR for f in flags):
         return ""
@@ -155,8 +167,8 @@ def schedule_note(stop):
 
 
 def schedule_text(stops):
-    flags = {f for s in stops for f in s[5:8]}
-    if flags == {REGULAR}:
+    flags = {f for s in stops if not unconfirmed_schedule(s) for f in s[5:8]}
+    if flags == {REGULAR} and not any(unconfirmed_schedule(s) for s in stops):
         return "一般垃圾、資源回收與廚餘每週一、二、四、五、六收運，週三、週日停收。"
     if REGULAR not in flags:
         return "各班收運日與收運項目請看路線欄。"
@@ -166,32 +178,46 @@ def schedule_text(stops):
 def stop_table(city, stops, depth):
     up = "../" * depth
     rows = []
-    for s in sorted(stops, key=lambda s: (s[2], s[0])):
+    for i, s in enumerate(sorted(stops, key=lambda s: (s[2], s[0]))):
         key = app_hash(city, s)
         leave = f'<small>離站 <span>{esc(departure(s))}</span></small>' if departure(s) else ""
+        uncertain = unconfirmed_schedule(s)
+        days = "0000000 0000000 0000000" if uncertain else " ".join(s[5:8])
+        row_attrs = " data-unconfirmed" if uncertain else ""
+        action = "查看表定" if uncertain else "倒數＋日曆"
+        # 行政區已列在頁首。小螢幕保留路名、門牌和地標，搜尋仍可輸入完整地址。
+        prefix = re.match(rf"^[臺台]北市{re.escape(city)}(?=.)", s[0])
+        address = esc(s[0])
+        if prefix:
+            address = f'<span class="city">{esc(prefix[0])}</span>{esc(s[0][prefix.end():])}'
+        context = f'aria-describedby="stop{i} time{i}"'
         rows.append(
-            f'<tr data-days="{esc(" ".join(s[5:8]))}"><td class="t"><span>{esc(s[2])}</span>{leave}</td>'
-            f'<td>{esc(s[0])}</td><td class="r">{esc(s[1] or "其他")} · {esc(s[8])}{schedule_note(s)}</td>'
-            f'<td class="actions"><a href="{up}{key}">倒數＋日曆</a><a href="{up}?map=1{key}">地圖</a></td></tr>'
+            f'<tr data-days="{esc(days)}"{row_attrs}><td class="t" id="time{i}"><span>{esc(s[2])}</span>{leave}</td>'
+            f'<td id="stop{i}">{address}</td><td class="r"><span>{esc(s[1] or "其他")}</span> · <span>{esc(s[8])}</span>{schedule_note(s)}</td>'
+            f'<td class="actions"><a href="{up}{key}" {context}>{action}</a><a href="{up}?map=1{key}" {context}>地圖</a></td></tr>'
         )
     return f"""<section class="timetable" aria-labelledby="table-title">
 <h2 id="table-title">清運點與表定抵達時間</h2>
 <p class="lead">{schedule_text(stops)}</p>
 {overnight_note(stops)}
-<input type="search" id="filter" class="filter" placeholder="搜尋路名、門牌、里名或地標" aria-label="搜尋路名、門牌、里名或地標" hidden>
-<div class="result-bar"><span id="filterCount" role="status"></span><button type="button" id="jumpNext" hidden>跳至下一班 ↓</button></div>
+<div class="stop-search" role="search" hidden>
+{icon("search")}<input type="search" id="filter" class="filter" placeholder="搜尋路名、門牌、里名或地標" aria-label="搜尋路名、門牌、里名或地標" aria-controls="stopList" enterkeyhint="search" autocomplete="off" spellcheck="false">
+<button type="button" id="clearFilter" aria-label="清除搜尋" hidden>{icon("clear")}</button>
+</div>
+<div class="result-bar" hidden><span id="filterCount" role="status"></span><button type="button" id="jumpNext" hidden>跳至下一班 ↓</button></div>
 <p id="filterEmpty" class="lead" hidden>找不到符合的班次，試試只輸入路名或里名。</p>
-<div class="stop-list" role="region" aria-label="清運班次" tabindex="0">
-<table class="stops"><thead><tr><th>抵達</th><th>清運點</th><th class="r">里別與路線</th><th>查詢</th></tr></thead>
+<div class="stop-list" id="stopList" role="region" aria-label="清運班次" tabindex="0">
+<table class="stops" aria-labelledby="table-title"><thead><tr><th>抵達</th><th>清運點</th><th class="r">里別與路線</th><th aria-label="查詢"><button type="button" id="backToSearch" hidden>↑ 回到搜尋</button></th></tr></thead>
 <tbody>{"".join(rows)}</tbody></table></div></section>"""
 
 
 def week_summary(stops):
     """每個服務日分開統計一般垃圾、回收和廚餘。時段沿用收運日，保留 24:xx。"""
+    confirmed = [s for s in stops if not unconfirmed_schedule(s)]
     result = []
     for day in range(7):
-        active = [s for s in stops if any(flags[day] == "1" for flags in s[5:8])]
-        counts = [sum(s[i][day] == "1" for s in stops) for i in (5, 6, 7)]
+        active = [s for s in confirmed if any(flags[day] == "1" for flags in s[5:8])]
+        counts = [sum(s[i][day] == "1" for s in confirmed) for i in (5, 6, 7)]
         result.append({
             "counts": counts,
             "first": min((s[2] for s in active), default=""),
@@ -236,7 +262,7 @@ def iso_date(updated):
 def source_line(updated):
     return (
         f'<p class="source">資料來源：<a href="{DATASET}" rel="noopener">臺北市資料大平臺「臺北市垃圾車點位路線資訊」</a>'
-        f'（臺北市政府環境保護局提供）・資料更新：{esc(updated)}・本站每週自動同步</p>'
+        f'（臺北市政府環境保護局提供）・<a href="https://data.gov.tw/license">政府資料開放授權條款第 1 版</a>・資料更新：{esc(updated)}・本站每週自動同步</p>'
     )
 
 
@@ -312,6 +338,18 @@ def build_local(city, city_url, name, stops, updated, related, road=False):
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(page(title, desc, url, 2, body, ld, page_attrs(stops)), "utf-8")
     return url
+
+
+def build_privacy():
+    title = "隱私權聲明｜台北倒垃圾"
+    desc = "了解定位、收藏、提醒、離線資料、地圖與廣告的運作方式，管理或清除這個瀏覽器裡的查詢設定。"
+    body = (ROOT / "scripts/privacy.html").read_text("utf-8").replace("{{updated}}", PRIVACY_UPDATED)
+    ld = {"@context": "https://schema.org", "@type": "WebPage", "name": title,
+          "url": PRIVACY_URL, "dateModified": PRIVACY_UPDATED, "inLanguage": "zh-Hant-TW"}
+    out = ROOT / "privacy/index.html"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(page(title, desc, PRIVACY_URL, 1, body, ld, ' id="privacy"'), "utf-8")
+    return PRIVACY_URL
 
 
 def main():
@@ -398,12 +436,15 @@ def main():
     if bins_url:
         urls.append(bins_url)
     urls.extend(build_lang_pages())
+    urls.append(build_privacy())
 
     lastmod = iso_date(updated)
     sitemap = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for u in urls:
         # 清潔箱的上游資料與垃圾車不同步。
         stamp = iso_date(json.loads((ROOT / "data/bins.json").read_text("utf-8"))["updated"]) if u == bins_url else lastmod
+        if u == PRIVACY_URL:
+            stamp = PRIVACY_UPDATED
         sitemap.append(f"  <url><loc>{esc(u)}</loc><lastmod>{stamp}</lastmod></url>")
     sitemap.append("</urlset>")
     (ROOT / "sitemap.xml").write_text("\n".join(sitemap) + "\n", "utf-8")
@@ -529,7 +570,7 @@ def build_bins():
 <div><b>錯過垃圾車怎麼辦？</b>附近常有其他清運點較晚才到，可以回到<a href="../">台北倒垃圾</a>按定位，看看附近還有哪一班。</div>
 <div><b>資料多久更新？</b>本頁每月自動同步臺北市環保局的開放資料；官方資料最後更新為 {esc(updated)}。</div>
 </div>
-<p class="source">資料來源：<a href="{BINS_DATASET}" rel="noopener">政府資料開放平臺「臺北市行人專用清潔箱」</a>（臺北市政府環境保護局提供）・資料更新：{esc(updated)}・本站每月自動同步</p>
+<p class="source">資料來源：<a href="{BINS_DATASET}" rel="noopener">政府資料開放平臺「臺北市行人專用清潔箱」</a>（臺北市政府環境保護局提供）・<a href="https://data.gov.tw/license">政府資料開放授權條款第 1 版</a>・資料更新：{esc(updated)}・本站每月自動同步</p>
 <script src="../{asset('assets/bins.js')}" defer></script>"""
     faq = {
         "@context": "https://schema.org",

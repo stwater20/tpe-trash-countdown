@@ -1,7 +1,7 @@
 // 離線可用：頁面與資料走網路優先（拿得到就用最新），斷線時改用快取
-const CACHE = "tpe-trash-v1";
-const SHELL = ["./", "index.html", "data/index.json", "manifest.webmanifest", "assets/icon.svg", "assets/icon-192.png",
-  "assets/ntpc.js?v=b15254c43b3f", "assets/ntpc.css?v=c27332c05008"];
+const CACHE = "tpe-trash-v2";
+const SHELL = ["./", "index.html", "privacy/", "data/index.json", "manifest.webmanifest", "assets/icon.svg", "assets/icon-192.png",
+  "assets/ntpc.js?v=73a980720529", "assets/ntpc.css?v=83c2dd46798b"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -34,13 +34,18 @@ async function offlineResponse(request) {
 self.addEventListener("fetch", e => {
   const req = e.request;
   if (req.method !== "GET" || !req.url.startsWith(self.registration.scope)) return;
+  // 僅快取本站公開資源，略過 CDN 注入的驗證、分析等端點。
+  const path = req.url.slice(self.registration.scope.length).split("?")[0];
+  if (path.startsWith("cdn-cgi/")) return;
+  if (req.mode !== "navigate" && !/^(assets\/|data\/|manifest\.webmanifest$)/.test(path)) return;
+  const key = req.mode === "navigate" ? req.url.split("?")[0] : req;
 
   const network = fetch(req);
   // 等快取寫完才讓 service worker 結束，但仍可立即回應頁面。
   e.waitUntil(network.then(response => {
     if (!response.ok) return;
     const copy = response.clone();
-    return caches.open(CACHE).then(cache => cache.put(req, copy));
+    return caches.open(CACHE).then(cache => cache.put(key, copy));
   }).catch(() => {}));
   e.respondWith(network.catch(() => offlineResponse(req)));
 });

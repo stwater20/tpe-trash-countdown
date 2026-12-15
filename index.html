@@ -55,50 +55,82 @@
 body { background:var(--bg); color:var(--text); font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif; line-height:1.6; padding:0 28px 40px; }
 button,input,select { font:inherit; } button,a,select { -webkit-tap-highlight-color:transparent; } button { cursor:pointer; } button:disabled { cursor:wait; opacity:.55; } a { color:var(--green); } :focus-visible { outline:3px solid var(--blue); outline-offset:4px; }
 .wrap { max-width:1120px; margin:auto; }
-.topbar { display:flex; justify-content:space-between; align-items:center; padding:23px 0; border-bottom:1px solid var(--line); }
-.brand { display:flex; align-items:center; gap:10px; font-size:17px; font-weight:800; letter-spacing:.04em; }
+.topbar,.brand,.langs,.daily-heading { display:flex; align-items:center; }
+.topbar { justify-content:space-between; padding:15px 0; border-bottom:1px solid var(--line); }
+.brand { gap:10px; font-size:17px; font-weight:800; letter-spacing:.04em; }
 .brand-mark { display:block; width:34px; height:34px; border-radius:9px; }
-.langs { display:flex; gap:2px; margin-left:14px; font-size:12px; }.langs a { padding:4px 7px; border-radius:8px; color:var(--muted); text-decoration:none; }.langs a.on { background:var(--card2); color:var(--green); font-weight:700; }.langs a:hover { color:var(--green); }
+.langs { gap:2px; margin-left:14px; font-size:13px; }
+.langs a { white-space:nowrap; display:grid; place-items:center; min-height:38px; min-width:36px; padding:5px 7px; border-radius:10px; color:var(--muted); text-decoration:none; }
+.langs a.on { background:#e4eddd; color:var(--green); font-weight:700; }
+.langs a:hover,.top-meta:hover { color:var(--green); }
 .today-link { margin-top:14px!important; }.today-link a { font-weight:700; }
-.top-meta { font-size:12px; color:var(--muted); margin-left:auto; text-decoration:none; }.top-meta:hover { color:var(--green); }
-header { display:flex; justify-content:space-between; align-items:center; padding:50px 0 36px; gap:30px; }
-.eyebrow { color:var(--green); font-size:12px; font-weight:700; letter-spacing:.15em; margin-bottom:12px; }
-h1 { font-size:clamp(30px,4vw,46px); line-height:1.3; letter-spacing:-.04em; font-weight:800; }
-header p { color:var(--muted); font-size:15px; margin-top:15px; }
-.hero-art { flex:0 0 300px; text-align:center; }
-.bubble { position:relative; display:inline-block; max-width:270px; padding:10px 15px; border:1px solid var(--line); border-radius:16px; background:var(--card); color:var(--text); font-size:14px; line-height:1.6; box-shadow:0 6px 18px rgba(39,103,71,.08); }
-.bubble::after { content:""; position:absolute; left:56%; bottom:-7px; width:12px; height:12px; background:var(--card); border-right:1px solid var(--line); border-bottom:1px solid var(--line); transform:rotate(45deg); }
-.truck-art { display:block; width:100%; max-width:290px; height:auto; margin:2px auto 0; }
-.rest-tag { display:inline-block; margin-top:4px; padding:4px 12px; border-radius:20px; background:#e9eedc; color:#36513b; font-size:12px; }.rest-tag b { letter-spacing:1px; }
+.top-meta { font-size:13px; color:var(--muted); margin-left:auto; text-decoration:none; }
+header { display:flex; align-items:center; justify-content:space-between; padding:18px 2% 24px; gap:18px; }
+.day-lead { display:inline-flex; align-items:center; gap:8px; font-size:14px; font-weight:700; text-decoration:none; }
+.day-lead::before { content:""; border-radius:50%; width:8px; height:8px; background:#358456; box-shadow:0 0 0 4px #e1ecd9; margin-left:4px; }
+.day-lead.rest { color:#94501e; }
+.day-lead.rest::before { background:#bf7133; box-shadow:0 0 0 4px #f6e9cd; }
+h1 { font-size:clamp(30px,3.4vw,43px); line-height:1.3; letter-spacing:-.045em; font-weight:800; margin:7px 0; }
+header p { color:var(--muted); font-size:15px; }
+.hero-art { flex:0 0 24%; }
+.truck-art { display:block; width:100%; max-width:260px; height:auto; margin:auto; }
 .truck-art .truck { animation:bob 1.8s ease-in-out infinite; }.truck-art .wheel { transform-box:fill-box; transform-origin:center; animation:spin 1.4s linear infinite; }.truck-art .road { animation:road 1s linear infinite; }
 .truck-art .note { animation:float 3.2s ease-in-out infinite; opacity:0; }.truck-art .n2 { animation-delay:1.6s; }
 @keyframes bob { 50% { transform:translateY(-2px); } } @keyframes spin { to { transform:rotate(360deg); } } @keyframes road { to { stroke-dashoffset:24; } }
 @keyframes float { 0% { opacity:0; transform:translate(0,6px); } 30% { opacity:1; } 100% { opacity:0; transform:translate(-12px,-20px); } }
-.empty-art { width:150px; height:auto; margin-bottom:10px; }
-.cheer { margin-top:12px; padding-left:12px; border-left:3px solid #d6e5cc; color:var(--muted); font-size:13px; }
 .skyline { margin-top:38px; height:70px; overflow:hidden; }.skyline svg { display:block; width:100%; height:70px; }
 .skyline .mini-truck { animation:drive 45s linear infinite; }@keyframes drive { from { transform:translateX(-60px); } to { transform:translateX(1260px); } }
 .notice { display:flex; gap:10px; align-items:baseline; border-top:1px solid var(--line); border-bottom:1px solid var(--line); padding:13px 0; color:var(--muted); font-size:13px; margin-bottom:28px; }.notice b { color:var(--green); white-space:nowrap; }.notice a { white-space:nowrap; }
 .workspace { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:24px; align-items:start; }
 .panel { background:var(--card); border:1px solid var(--line); border-radius:22px; padding:24px; margin-bottom:20px; }
-.section-heading { display:flex; align-items:center; gap:10px; font-size:19px; margin-bottom:17px; }.step { color:var(--green); background:var(--card2); font-size:11px; border-radius:7px; padding:5px 7px; letter-spacing:.06em; }
-.field-label { display:block; font-size:12px; font-weight:700; color:var(--muted); margin:16px 0 7px; }
-select,input[type=search] { width:100%; border:1px solid var(--line); background:var(--card); color:var(--text); border-radius:11px; padding:12px; min-height:47px; font-size:15px; }
-.filters { display:grid; grid-template-columns:1fr 1fr; gap:12px; }.filters .field-label { margin-top:0; }
-.or { display:flex; align-items:center; gap:10px; color:var(--muted); font-size:12px; margin:16px 0 0; }.or::before,.or::after { content:""; flex:1; border-top:1px solid var(--line); }
+.section-heading,.daily-heading h2 { font-size:21px; font-weight:800; line-height:1.3; }
+.sr-only { position:absolute; width:1px; height:1px; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.field-label { display:block; font-size:13px; font-weight:700; color:var(--muted); margin-bottom:5px; }
+select,input[type=search] { min-width:0; width:100%; border:1px solid #cbd8cb; background:var(--card); color:var(--text); border-radius:12px; padding:11px; min-height:46px; font-size:16px; }
+.filters { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:12px; }
+.filters :disabled { background:#f5f7f2; opacity:.8; }
+.query-field { display:flex; align-items:center; position:relative; margin-bottom:10px; }
+.query-field .ic { position:absolute; left:15px; color:var(--green); pointer-events:none; }
+#q { padding:13px 40px 13px 44px; border-color:#a1bba8; }
+#q::-webkit-search-cancel-button { display:none; }
+#q::placeholder { color:#63766c; opacity:1; }
+#clearQuery { position:absolute; right:4px; width:42px; height:42px; font-size:24px; line-height:1; }
+#clearQuery,.text-link,.return-link { background:none; color:var(--green); border:0; border-radius:9px; }
+#clearQuery:hover,.text-link:hover,.return-link:hover { background:var(--card2); }
 .ic { width:1.2em; height:1.2em; flex:none; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; vertical-align:-.22em; }
 .ty-g { color:var(--green); }.ty-r { color:var(--blue); }.ty-f { color:var(--pink); }
 .btn { display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:44px; padding:11px 17px; border:1px solid transparent; border-radius:11px; font-size:13px; font-weight:700; background:var(--card2); color:var(--text); }
 .btn:hover { filter:brightness(.96); }.btn.geo { width:100%; background:var(--green); color:#fff; font-size:14px; }.btn.cal { background:var(--green); color:var(--btn-cal-text); }.btn.map,.btn.fav,.btn.gcal { border-color:var(--line); background:var(--card); }.btn.fav { color:var(--yellow); }.btn.gcal { color:var(--green); text-align:center; text-decoration:none; display:inline-flex; align-items:center; justify-content:center; }
-#status { font-size:12px; color:var(--muted); margin-top:12px; border-bottom:1px solid var(--line); padding-bottom:10px; }
-.result-sort { display:flex; align-items:center; gap:8px; min-height:44px; width:fit-content; color:var(--green); font-size:13px; font-weight:700; cursor:pointer; }
-.result-sort[hidden] { display:none; }
+.result-bar { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:12px; font-size:13px; color:#52685c; scroll-margin-top:16px; }
+#resultsTop:focus,#detail:focus { outline:0; }
+.text-link { flex:none; min-height:42px; padding:0 5px; font-weight:700; font-size:13px; }
+.result-sort { display:flex; align-items:center; gap:9px; width:fit-content; font-size:13px; color:var(--green); min-height:44px; cursor:pointer; }
 .result-sort input { width:18px; height:18px; accent-color:var(--green); }
+.result-sort[hidden],.stops:empty { display:none; }
 .stops { max-height:340px; overflow:auto; margin-top:6px; padding:3px; scrollbar-width:thin; scrollbar-color:var(--line) transparent; }
 .stop-item { width:100%; display:flex; justify-content:space-between; align-items:center; gap:14px; padding:14px 10px; border:0; border-bottom:1px solid var(--line); background:transparent; color:var(--text); text-align:left; font-size:14px; border-radius:9px; }.stop-item:hover,.stop-item.sel { background:var(--card2); }.stop-item.sel { box-shadow:inset 3px 0 var(--green); }.stop-item .v { display:inline-block; color:var(--muted); font-size:11px; margin-top:5px; }.stop-item .tcol { text-align:right; flex:none; }.stop-item .t { display:block; line-height:1.4; color:var(--green); font-size:17px; font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap; }.dist { display:block; font-size:11px; color:var(--muted); white-space:nowrap; }
 .stop-item .stop-day { display:block; color:var(--muted); font-size:11px; }
 .stop-item .stop-name { min-width:0; overflow-wrap:anywhere; }
-#detail { position:sticky; top:24px; }.empty-detail { min-height:460px; border:1px dashed var(--line); border-radius:22px; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; padding:35px; background:var(--card2); }.empty-icon { width:78px; height:78px; display:grid; place-items:center; border-radius:50%; border:1px solid var(--line); background:var(--card); color:var(--green); margin-bottom:24px; font-size:32px; }.empty-detail h2 { font-size:20px; margin-bottom:9px; }.empty-detail p { max-width:260px; color:var(--muted); font-size:13px; }
+#detail { position:sticky; top:16px; scroll-margin-top:12px; min-width:0; }
+.empty-detail,.panel,.result { box-shadow:0 6px 22px #1d422a05; }
+.empty-detail { border:1px solid var(--line); border-radius:22px; padding:24px; background:var(--card); }
+.daily-heading { justify-content:space-between; gap:12px; min-height:40px; }
+.daily-heading a,.daily-card a { font-size:14px; font-weight:700; text-underline-offset:4px; }
+.week-strip { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:5px; margin:15px 0; }
+.week-strip div { display:flex; flex-direction:column; justify-content:space-between; gap:3px; padding:10px 1px; font-size:13px; line-height:1.6; text-align:center; font-weight:700; background:var(--card2); border-radius:10px; color:var(--green); overflow-wrap:anywhere; }
+.week-strip span { font-weight:500; }
+.week-strip .off { background:#f7f3e8; color:#835427; }
+.week-strip [aria-current] { background:var(--green); color:#fff; }
+.week-strip .off[aria-current] { background:#875523; }
+.daily-card { background:#edf4e9; padding:16px 18px; border-radius:14px; }
+.daily-card h3 { font-size:16px; }
+.daily-card p { margin:4px 0 10px; font-size:15px; }
+.exception a { white-space:nowrap; }
+#lookup,.fav-open { scroll-margin-top:12px; }
+.stop-item .v { line-height:1.5; }
+.sub:empty { display:none; }
+.daily-card p { text-wrap:pretty; }
+.exception { font-size:13px; color:var(--muted); margin-top:16px; }
 .result { border:1px solid var(--line); border-radius:22px; background:var(--card); padding:28px; }.sname { font-size:20px; font-weight:800; line-height:1.5; }.sname .ic { color:var(--green); margin-right:4px; }.route { color:var(--muted); font-size:12px; margin-top:7px; }.slots { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:14px; font-size:12px; color:var(--muted); }.slot { border:1px solid var(--line); background:var(--card); color:var(--text); border-radius:10px; padding:5px 11px; min-height:44px; font-size:14px; font-weight:700; font-variant-numeric:tabular-nums; }.slot small { display:block; font-weight:400; font-size:11px; color:var(--muted); }.slot.sel { border-color:var(--green); background:var(--card2); color:var(--green); }
 .countdown { margin-top:22px; padding:12px 16px; border-radius:16px; background:var(--card2); border:1px solid transparent; }.countdown.soon { background:var(--soon-bg); border-color:var(--soon-line); }.countdown.soon .next-label,.countdown.soon .big { color:var(--yellow); }.big-note { font-size:12px; color:var(--yellow); font-weight:700; }.big-note:empty { display:none; }
 .today-box { margin-top:14px; padding:12px 16px; border:1px solid var(--line); border-radius:16px; font-size:13px; }.today-box b { display:block; margin-bottom:6px; }.chips { display:flex; flex-wrap:wrap; gap:6px; }.chip { background:var(--card2); border-radius:20px; padding:2px 10px; font-size:12px; }.chip.r { color:var(--blue); }.chip.f { color:var(--pink); }
@@ -123,32 +155,91 @@ select,input[type=search] { width:100%; border:1px solid var(--line); background
 .hint { color:var(--muted); text-align:center; padding:30px 8px; font-size:13px; }
 .share-site { display:flex; justify-content:space-between; align-items:center; gap:20px; border-top:1px solid var(--line); margin-top:38px; padding:22px 0; }.share-site p { font-size:12px; color:var(--muted); }.share-row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }.sbtn { display:inline-flex; justify-content:center; align-items:center; width:36px; height:36px; border:1px solid var(--line); border-radius:50%; background:transparent; color:var(--muted); text-decoration:none; font-size:13px; font-weight:700; }.sbtn .ic { width:17px; height:17px; }.sbtn:hover { color:var(--green); border-color:#c9d6c6; }.sbtn.gh { width:auto; gap:6px; padding:0 12px; border-radius:20px; font-size:11px; }.sbtn.gh .ic { width:15px; height:15px; }
 .districts { border-top:1px solid var(--line); margin-top:38px; padding-top:26px; }.districts h2 { font-size:19px; }.districts p { color:var(--muted); font-size:13px; margin:4px 0 14px; }.district-links { display:flex; flex-wrap:wrap; gap:8px; }.district-links a { padding:8px 14px; border:1px solid var(--line); border-radius:20px; background:var(--card); text-decoration:none; font-size:14px; }.district-links a:hover { background:var(--card2); }
-.share-site p a { white-space:nowrap; }.aside-link { margin-top:-10px; color:var(--muted); font-size:12px; }.aside-link a { color:var(--muted); }.aside-link a:hover { color:var(--green); }
-footer { border-top:1px solid var(--line); padding-top:22px; color:var(--muted); font-size:11px; line-height:1.9; }footer p { display:none; }
-@media(max-width:760px) { body { padding:0 18px 28px; }.topbar { padding:17px 0; }.top-meta { display:none; }.langs { margin-left:auto; }header { padding:32px 0 26px; }.has-favs header { display:none; }header { flex-direction:column; align-items:stretch; gap:14px; }.hero-art { flex:none; display:flex; align-items:center; gap:6px; text-align:left; }.hero-art .bubble { flex:1; font-size:13px; }.bubble::after { left:auto; right:-7px; top:50%; bottom:auto; margin-top:-6px; border-bottom:0; border-top:1px solid var(--line); }.hero-art .truck-art { flex:0 0 140px; width:140px; margin:0; }.rest-tag { display:none; }.empty-art { width:110px; }.btns .btn.map,.btns .btn.fav { flex:1 1 calc(50% - 4px); }.skyline { margin-top:28px; }header p { font-size:13px; }.workspace { grid-template-columns:1fr; gap:0; }#detail { position:static; }.empty-detail { min-height:220px; }.empty-icon { width:52px; height:52px; margin-bottom:15px; font-size:24px; }.panel,.result { padding:20px; border-radius:18px; }.notice { font-size:12px; }.share-site { flex-direction:column; align-items:flex-start; }.big { font-size:34px; }.fav-list { grid-template-columns:1fr; }.favs { margin:20px 0 20px; }.brand { font-size:15px; } }
+.explore { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr)); gap:12px; margin-top:20px; }
+.explore a { display:flex; align-items:center; gap:14px; border:1px solid var(--line); border-radius:16px; background:var(--card); padding:16px; text-decoration:none; color:var(--green); }
+.explore a:hover { background:var(--card2); border-color:var(--green); }
+.explore .ic { width:24px; height:24px; flex:none; }
+.explore b { display:block; font-size:15px; line-height:1.45; }
+.explore small { display:block; margin-top:3px; color:var(--muted); font-size:13px; line-height:1.5; }
+.explore a::after { content:"↗"; margin-left:auto; font-size:19px; }
+.footer-links { display:flex; flex-wrap:wrap; align-items:center; gap:0 16px; margin-top:8px; font-size:13px; }
+.footer-links a { padding:9px 0; text-underline-offset:4px; }
+footer { border-top:1px solid var(--line); padding-top:22px; color:var(--muted); font-size:12px; line-height:1.9; }
 @media(prefers-reduced-motion:reduce) { * { scroll-behavior:auto!important; transition:none!important; } .truck-art *,.skyline * { animation:none!important; } .truck-art .note { opacity:1; } }
 .search-head,.locate-actions { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px; }
-.search-head .section-heading { margin:0; }
-#ntpcBtn { background:none; color:var(--green); padding:7px 0 7px 5px; border:none; font-weight:700; font-size:13px; }
-.locate-actions { display:grid; grid-template-columns:1.15fr 1fr; align-items:stretch; margin-bottom:0; }
+#ntpcBtn { background:none; color:var(--green); padding:7px 0 7px 5px; min-height:40px; border:none; font-weight:700; font-size:13px; }
+.locate-actions { display:grid; grid-template-columns:1fr 1fr; align-items:stretch; margin-bottom:0; }
 .locate-actions .btn { padding:12px 6px; font-size:14px; }
 #mapToggle { color:var(--green); background:var(--card2); border-color:var(--line); }
 #mapToggle[aria-expanded=true] { border-color:var(--green); }
 #stopMap { margin-top:12px; scroll-margin-top:16px; font-size:13px; }
 .stop-item .tcol { max-width:48%; }
+.stop-item .stop-day,.stop-item .v,.dist { font-size:12px; }
+.stop-item { font-size:15px; padding:14px 8px; }
 .stop-item .t { font-size:15px; }
 .stop-item .tcol.active { color:var(--yellow); background:var(--soon-bg); padding:3px 6px; border-radius:9px; }
 .fav-item .fav-time { font-size:20px; white-space:nowrap; }
 .fav-when { flex-wrap:wrap; }
 .quick-links { display:flex; flex-wrap:wrap; gap:4px 18px; font-size:14px; margin-top:14px; font-weight:600; }
 .quick-links a { padding:6px 0; text-underline-offset:4px; }
-@media(max-width:380px) { .stop-item .t { font-size:13px; }.stop-item { gap:6px; }.search-head { flex-wrap:wrap; } }
+.return-link { display:inline-flex; align-items:center; gap:6px; font-weight:700; font-size:14px; min-height:44px; padding:4px 7px; margin-left:-7px; }
+.detail-nav { display:flex; justify-content:space-between; align-items:center; gap:6px; margin:-8px 0 10px; }
+.detail-nav .fav { padding:8px 12px; }
+.result .countdown { margin-top:14px; padding:14px 16px; }
+.result .big { padding:3px 0; }
+.result .today-box { margin-top:10px; }
+.btns { margin-top:14px; }
+.quick-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+.quick-actions .btn { flex:1 1 auto; }
+.cal-opts summary { min-height:32px; padding:4px 0; }
+.toast { bottom:max(20px,env(safe-area-inset-bottom)); z-index:1050; }
+@media(max-width:760px) {
+  body { padding:0 15px 28px; }
+  .topbar { padding:10px 0; }.top-meta { display:none; }.langs { margin-left:auto; }
+  .brand { font-size:15px; gap:7px; }.brand-mark { width:30px; height:30px; }
+  header { padding:17px 4px 19px; gap:4px; }
+  .has-favs header,header p { display:none; }
+  .day-lead { font-size:12px; }
+  h1 { font-size:clamp(21px,5.8vw,28px); line-height:1.3; margin:5px 0 0; }
+  .hero-art { flex-basis:29%; }
+  .workspace { grid-template-columns:minmax(0,1fr); gap:0; }
+  #detail { position:static; }
+  .panel,.result,.empty-detail { padding:16px; border-radius:19px; }
+  .panel { margin-bottom:14px; }
+  .search-head { margin-bottom:10px; }
+  .section-heading,.daily-heading h2 { font-size:18px; }
+  .daily-card { padding:13px; }
+  .notice { font-size:13px; margin-bottom:15px; }
+  .share-site { flex-direction:column; align-items:flex-start; }
+  .big { font-size:32px; }.fav-list { grid-template-columns:minmax(0,1fr); }.favs { margin:14px 0; }
+  .fav-item { min-width:0; }
+  .fav-act { width:40px; height:40px; }
+  .fav-name,.fav-addr { padding-right:78px; }
+  .fav-next { max-width:100%; }
+  .stops { max-height:clamp(210px,45svh,390px); }
+  .wt-label { white-space:normal; overflow-wrap:anywhere; }
+  .sname { font-size:18px; }
+  .skyline { margin-top:28px; }
+  .toast { top:max(12px,env(safe-area-inset-top)); bottom:auto; pointer-events:none; }
+  .toast button { pointer-events:auto; }
+}
+@media(max-width:380px) {
+  .stop-item .t { font-size:13px; }.stop-item { gap:6px; }
+  .search-head { flex-wrap:wrap; }
+  .hero-art { flex-basis:24%; }
+  .langs { margin-left:4px; font-size:12px; }
+  .langs a { min-width:30px; padding:4px 5px; }
+  .brand { font-size:14px; }.brand-mark { width:25px; height:25px; }
+  .panel,.result,.empty-detail { padding:13px; }
+  .week-strip { gap:3px; }.week-strip div { font-size:11px; }
+  #q::placeholder { font-size:14px; }
+}
 </style>
-<link rel="stylesheet" href="assets/ntpc.css?v=c27332c05008">
+<link rel="stylesheet" href="assets/ntpc.css?v=83c2dd46798b">
 </head>
 <body>
 <main class="wrap">
-  <nav class="topbar" aria-label="網站導覽"><div class="brand"><img class="brand-mark" src="assets/icon.svg" alt="" width="34" height="34"> <span data-i18n>台北倒垃圾</span></div><a class="top-meta" href="https://sectools.tw/tools" target="_blank" rel="noopener" data-i18n>sectools.tw 生活小工具</a><span class="langs"><a href="./" lang="zh-Hant-TW" hreflang="zh-Hant-TW" class="on" aria-current="page">中文</a><a href="en/" lang="en" hreflang="en">EN</a><a href="vi/" lang="vi" hreflang="vi">VI</a><a href="id/" lang="id" hreflang="id">ID</a></span></nav>
+  <nav class="topbar" aria-label="網站導覽"><div class="brand"><img class="brand-mark" src="assets/icon.svg" alt="" width="34" height="34"> <span data-i18n>台北倒垃圾</span></div><a class="top-meta" href="https://sectools.tw/" target="_blank" rel="noopener noreferrer" data-i18n>sectools.tw 生活小工具</a><span class="langs"><a href="./" lang="zh-Hant-TW" hreflang="zh-Hant-TW" class="on" aria-current="page">中文</a><a href="en/" lang="en" hreflang="en">EN</a><a href="vi/" lang="vi" hreflang="vi">VI</a><a href="id/" lang="id" hreflang="id">ID</a></span></nav>
   <div id="offline" class="offline" role="status" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 3l18 18M8.5 16.5a5 5 0 0 1 7 0M5 13a10 10 0 0 1 4.5-2.6M14.6 10.5A10 10 0 0 1 19 13M2 9.5a15 15 0 0 1 4.3-2.8M10.5 5.1A15 15 0 0 1 22 9.5"/><path d="M12 20h.01"/></svg><span data-i18n>目前離線：顯示上次載入的資料，倒數仍依表定時間計算。</span></div>
 
   <section class="favs" id="favPanel" aria-labelledby="favTitle" hidden>
@@ -156,7 +247,13 @@ footer { border-top:1px solid var(--line); padding-top:22px; color:var(--muted);
     <div class="fav-list" id="favList"></div>
   </section>
 
-  <header><div><div class="eyebrow" data-i18n>把時間留給生活</div><h1 data-i18n>倒垃圾，不必再追車。</h1><p data-i18n>找到附近的清運點，掌握下一班時間。<br>收藏常用地點，讓每一天從容一點。</p></div><aside class="hero-art"><div class="bubble" id="greeting" data-i18n>把時間留給生活，倒垃圾的時間交給我提醒。</div>
+  <header>
+    <div class="hero-copy">
+      <a class="day-lead" id="dayLead" href="今天有垃圾車嗎/" data-i18n>今天有垃圾車嗎？</a>
+      <h1 data-i18n>倒垃圾，不必再追車。</h1>
+      <p data-i18n>查表定到站與離站時間，還能設定每週提醒。</p>
+    </div>
+    <aside class="hero-art" aria-hidden="true">
     <svg class="truck-art" viewBox="0 0 260 150" aria-hidden="true" focusable="false">
       <circle cx="44" cy="84" r="24" fill="#d6e5cc"/><rect x="42" y="100" width="5" height="30" rx="2" fill="#b7c8ab"/>
       <circle cx="227" cy="94" r="17" fill="#d6e5cc"/><rect x="225" y="106" width="4" height="24" rx="2" fill="#b7c8ab"/>
@@ -173,47 +270,52 @@ footer { border-top:1px solid var(--line); padding-top:22px; color:var(--muted);
         <g class="wheel"><circle cx="190" cy="119" r="13" fill="#233f35"/><circle cx="190" cy="119" r="5" fill="#dfe6dc"/><rect x="189" y="108" width="2" height="5" fill="#dfe6dc"/></g>
       </g>
     </svg>
-    <div class="rest-tag" data-i18n>每週 <b>三・日</b> 垃圾車休息</div></aside></header>
-  <div class="notice"><b data-i18n>收運提醒</b><span data-i18n>週三、週日停收；特殊天候與節慶安排，請查看 <a href="https://www.dep.gov.taipei/" target="_blank" rel="noopener">環保局公告 ↗</a></span></div>
+    </aside>
+  </header>
   <div class="workspace"><div>
-  <section class="panel" aria-labelledby="searchTitle">
+  <section class="panel" id="lookup" aria-labelledby="searchTitle">
     <div class="search-head">
-      <h2 class="section-heading" id="searchTitle"><span class="step">01</span> <span data-i18n>找一個清運點</span></h2>
-      <button type="button" id="ntpcBtn" aria-haspopup="dialog" data-i18n>查新北市</button>
+      <h2 class="section-heading" id="searchTitle" data-i18n>找清運點</h2>
+      <button type="button" id="ntpcBtn" aria-haspopup="dialog"><span data-i18n>查新北市</span><span aria-hidden="true"> ›</span></button>
+    </div>
+    <div class="query-field">
+      <label class="sr-only" for="q" data-i18n>搜尋清運點（路名、地標、里名）</label>
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15.5 15.5 5 5"/></svg>
+      <input type="search" id="q" placeholder="輸入路名、門牌、里名或地標" autocomplete="off" enterkeyhint="search" aria-controls="stops" disabled>
+      <button type="button" id="clearQuery" aria-label="清除關鍵字" hidden>×</button>
     </div>
     <div class="locate-actions">
       <button type="button" class="btn geo" id="geoBtn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span data-i18n>定位找附近</span></button>
       <button type="button" class="btn" id="mapToggle" aria-controls="stopMap" aria-expanded="false" disabled><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6l7-3 6 3 7-3v15l-7 3-6-3-7 3zM9 3v15m6-12v15"/></svg><span data-i18n>清運點地圖</span></button>
     </div>
     <div id="geoMessage" class="geo-message" role="status" hidden></div>
-    <div class="or" data-i18n>或手動查詢</div>
     <div class="filters"><div><label class="field-label" for="city" data-i18n>行政區</label><select id="city"><option data-i18n>載入中⋯</option></select></div><div><label class="field-label" for="village" data-i18n>里別</label><select id="village" disabled><option data-i18n>先選行政區</option></select></div></div>
-    <label class="field-label" for="q" data-i18n>搜尋清運點（路名、地標、里名）</label>
-    <input type="search" id="q" placeholder="例如：中山北路二段、公園、市場⋯" disabled>
     <div id="stopMap" hidden></div>
-    <p id="status" role="status" data-i18n>按「定位」、輸入路名，或選擇行政區開始查詢。</p>
+    <div class="result-bar" id="resultsTop" tabindex="-1">
+      <p id="status" role="status" data-i18n>可直接搜尋全台北市，不必先選行政區。</p>
+      <button type="button" class="text-link" id="resetLookup" hidden data-i18n>清除條件</button>
+    </div>
     <label class="result-sort" id="sortLabel" hidden><input type="checkbox" id="sortNext"><span data-i18n>按下次收運排序</span></label>
-    <div class="stops" id="stops"></div>
+    <div class="stops" id="stops" aria-labelledby="status" role="region"></div>
   </section>
   </div>
 
   <noscript><p class="notice" data-i18n>此查詢需要 JavaScript，請啟用後重新整理。</p></noscript>
-  <div id="detail"><div class="empty-detail"><svg class="truck-art empty-art" viewBox="0 0 260 150" aria-hidden="true" focusable="false">
-      <circle cx="44" cy="84" r="24" fill="#d6e5cc"/><rect x="42" y="100" width="5" height="30" rx="2" fill="#b7c8ab"/>
-      <circle cx="227" cy="94" r="17" fill="#d6e5cc"/><rect x="225" y="106" width="4" height="24" rx="2" fill="#b7c8ab"/>
-      <line class="road" x1="12" y1="133" x2="248" y2="133" stroke="#cfd9cb" stroke-width="3" stroke-linecap="round" stroke-dasharray="14 10"/>
-      <text class="note" x="70" y="48" fill="#276747" font-size="20">♪</text><text class="note n2" x="96" y="36" fill="#356c76" font-size="16">♫</text>
-      <g class="truck">
-        <rect x="72" y="58" width="96" height="58" rx="10" fill="#276747"/><rect x="72" y="95" width="96" height="7" fill="#f0c75e"/>
-        <circle cx="105" cy="75" r="3.3" fill="#fff"/><circle cx="131" cy="75" r="3.3" fill="#fff"/>
-        <path d="M110 83 q8 7 16 0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>
-        <circle cx="98" cy="84" r="4" fill="#f3a7a7" opacity=".75"/><circle cx="138" cy="84" r="4" fill="#f3a7a7" opacity=".75"/>
-        <path d="M168 72 h24 q6 0 9 5 l13 18 v21 h-46 z" fill="#3f8a63"/><path d="M174 78 h17 q3 0 5 3 l9 13 h-31 z" fill="#e9f3ee"/>
-        <rect x="207" y="104" width="8" height="5" rx="2" fill="#f0c75e"/>
-        <g class="wheel"><circle cx="100" cy="119" r="13" fill="#233f35"/><circle cx="100" cy="119" r="5" fill="#dfe6dc"/><rect x="99" y="108" width="2" height="5" fill="#dfe6dc"/></g>
-        <g class="wheel"><circle cx="190" cy="119" r="13" fill="#233f35"/><circle cx="190" cy="119" r="5" fill="#dfe6dc"/><rect x="189" y="108" width="2" height="5" fill="#dfe6dc"/></g>
-      </g>
-    </svg><h2 data-i18n>下一班，幾點到？</h2><p data-i18n>按「定位」、輸入路名或選擇行政區，再點選清運點。<br>這裡會顯示倒數與每週收運時間。</p></div></div>
+  <div id="detail" tabindex="-1">
+    <section class="empty-detail" aria-labelledby="dailyTitle">
+      <div class="daily-heading">
+        <h2 id="dailyTitle" data-i18n>本週收運</h2>
+        <a href="停收日曆/" data-i18n>停收日曆</a>
+      </div>
+      <div class="week-strip" id="weekStrip"></div>
+      <div class="daily-card">
+        <h3 id="daySummary"></h3>
+        <p id="dayItems"></p>
+        <a href="資源回收/" data-i18n>查回收物分類</a>
+      </div>
+      <p class="exception" data-i18n>各站可能有不同班次。節慶與天候調整請查 <a href="https://www.dep.gov.taipei/" target="_blank" rel="noopener">環保局公告 ↗</a></p>
+    </section>
+  </div>
   </div>
 
   <section class="districts" aria-labelledby="districtTitle">
@@ -226,8 +328,18 @@ footer { border-top:1px solid var(--line); padding-top:22px; color:var(--muted);
     <p class="today-link"><a href="行人清潔箱/" data-i18n>路邊的行人清潔箱在哪？（只收隨手小垃圾）→</a></p>
   </section>
 
+  <div class="explore">
+    <a href="https://ntpc-trash-countdown.sectools.tw/" target="_blank" rel="noopener noreferrer">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+      <span><b data-i18n>新北倒垃圾</b><small data-i18n>查新北市的清運點和班次</small></span>
+    </a>
+    <a href="https://sectools.tw/tools" target="_blank" rel="noopener noreferrer">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><path d="M14 17.5h7M17.5 14v7"/></svg>
+      <span><b data-i18n>更多 SecTools 生活工具</b><small data-i18n>看連假倒數、查油價預測，也有小遊戲</small></span>
+    </a>
+  </div>
   <div class="share-site">
-    <p data-i18n>覺得好用？分享給鄰居和家人，或到 GitHub 給顆星 ⭐<br>更多實用小工具：<a href="https://sectools.tw/tools" target="_blank" rel="noopener">sectools.tw</a>・姊妹站 <a href="https://ntpc-trash-countdown.sectools.tw/" target="_blank" rel="noopener">新北市垃圾車時間查詢</a></p>
+    <p data-i18n>把垃圾車時間表分享給鄰居和家人</p>
     <div class="share-row">
       <button class="sbtn fb" title="分享到 Facebook" aria-label="分享到 Facebook" onclick="shareSite('fb')"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" stroke="none" d="M14 8h3V4.5h-3c-2.5 0-4 1.6-4 4.1V11H7.5v3.5H10V21h3.5v-6.5h3l.5-3.5h-3.5V9c0-.6.4-1 1-1z"/></svg></button>
       <button class="sbtn line" title="分享到 LINE" aria-label="分享到 LINE" onclick="shareSite('line')"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.5c5 0 9 3.2 9 7.2 0 3.6-3.4 6.6-7.9 7.1l-3.6 2.7v-2.8C5.6 17 3 14.1 3 10.7c0-4 4-7.2 9-7.2z"/><path d="M8 9v3.5h2M12.5 9v3.5M15 12.5V9l2.5 3.5V9"/></svg></button>
@@ -238,19 +350,19 @@ footer { border-top:1px solid var(--line); padding-top:22px; color:var(--muted);
     </div>
   </div>
 
-  <p class="aside-link" data-i18n>倒完垃圾休息一下？<a href="https://gacha-sho.sectools.tw/?utm_source=tpe-trash&amp;utm_medium=referral&amp;utm_campaign=crosslink" target="_blank" rel="noopener">轉一顆資安扭蛋 ✈</a></p>
   <div class="skyline" aria-hidden="true"><svg viewBox="0 0 1200 80" preserveAspectRatio="xMidYMax slice" focusable="false">
     <g fill="#e2e9dd"><rect x="0" y="34" width="40" height="46" rx="3"/><rect x="44" y="50" width="26" height="30" rx="3"/><rect x="74" y="28" width="34" height="52" rx="3"/><rect x="112" y="42" width="22" height="38" rx="3"/><rect x="138" y="20" width="30" height="60" rx="3"/><rect x="172" y="46" width="40" height="34" rx="3"/><rect x="216" y="32" width="24" height="48" rx="3"/><rect x="244" y="52" width="36" height="28" rx="3"/><rect x="284" y="24" width="28" height="56" rx="3"/><rect x="316" y="40" width="34" height="40" rx="3"/><rect x="354" y="56" width="30" height="24" rx="3"/><rect x="388" y="30" width="40" height="50" rx="3"/><rect x="432" y="44" width="26" height="36" rx="3"/><rect x="462" y="22" width="32" height="58" rx="3"/><rect x="498" y="50" width="38" height="30" rx="3"/><rect x="540" y="36" width="26" height="44" rx="3"/><rect x="570" y="54" width="30" height="26" rx="3"/><rect x="604" y="26" width="36" height="54" rx="3"/><rect x="644" y="42" width="28" height="38" rx="3"/><rect x="676" y="32" width="34" height="48" rx="3"/><rect x="714" y="50" width="26" height="30" rx="3"/><rect x="744" y="38" width="36" height="42" rx="3"/><rect x="784" y="54" width="30" height="26" rx="3"/><rect x="818" y="30" width="32" height="50" rx="3"/><rect x="940" y="34" width="30" height="46" rx="3"/><rect x="974" y="46" width="40" height="34" rx="3"/><rect x="1018" y="24" width="26" height="56" rx="3"/><rect x="1048" y="50" width="32" height="30" rx="3"/><rect x="1084" y="32" width="36" height="48" rx="3"/><rect x="1124" y="44" width="30" height="36" rx="3"/><rect x="1158" y="28" width="42" height="52" rx="3"/><path d="M899 0h2v10h-2z M894 8h12v6h-12z M889,14h22l-3,7h-16zM889,21h22l-3,7h-16zM889,28h22l-3,7h-16zM889,35h22l-3,7h-16zM889,42h22l-3,7h-16zM889,49h22l-3,7h-16zM889,56h22l-3,7h-16zM889,63h22l-3,7h-16z M886 70h28v10h-28z M892 70l-2-0 0 0" /></g>
     <g class="mini-truck"><rect x="0" y="64" width="26" height="12" rx="3" fill="#276747"/><path d="M26 67h7l5 5v4h-12z" fill="#3f8a63"/><circle cx="7" cy="77" r="3" fill="#233f35"/><circle cx="31" cy="77" r="3" fill="#233f35"/></g>
   </svg></div>
   <footer>
-    <p style="max-width:560px;margin:0 auto 14px;" data-i18n>
-      本站提供<strong>台北市垃圾車時間查詢</strong>：涵蓋士林、大安、信義、內湖、中山、萬華、北投、松山、大同、中正、南港、文山全市 12 區的垃圾車路線與表定抵達時間。
-      查詢<strong>垃圾車幾點到</strong>，並可下載每週重複的日曆提醒（支援 iPhone、Android、Google 日曆），再也不會錯過垃圾車。
-      台北市每週三、週日停收；資源回收週一、五收平面類，週二、四、六收立體類。
-    </p>
     <span data-i18n>資料來源：</span><a href="https://data.taipei/dataset/detail?id=6bb3304b-4f46-4bb0-8cd1-60c66dcd1cae" target="_blank" rel="noopener">臺北市資料大平臺「臺北市垃圾車點位路線資訊」</a><span data-i18n>（每週檢查更新）</span><br>
-    <span data-i18n>製作：</span><a href="https://sectools.tw/tools" target="_blank" rel="noopener">sectools.tw</a>・<span id="updated"></span><span data-i18n>表定時間僅供參考，實際以現場為準。節慶與特殊停收安排請以環保局公告為準。定位僅用於本機計算距離；收藏儲存在此瀏覽器。</span>
+    <span data-i18n>臺北市政府環境保護局</span> · <a href="https://data.gov.tw/license" target="_blank" rel="noopener noreferrer" data-i18n>政府資料開放授權條款第 1 版</a><br>
+    <span id="updated"></span><span data-i18n>表定時間僅供參考，實際以現場為準。節慶或臨時調整請查環保局公告。</span>
+    <div class="footer-links">
+      <a href="privacy/" data-i18n>隱私權聲明</a>
+      <a href="https://github.com/stwater20/tpe-trash-countdown#授權與署名" target="_blank" rel="noopener noreferrer" data-i18n>資料與授權</a>
+      <a href="https://sectools.tw/" target="_blank" rel="noopener noreferrer">Sheng-Shan Chen · SecTools.tw</a>
+    </div>
   </footer>
 </main>
 <div id="toast" class="toast" role="status" hidden><span></span><button type="button" aria-label="關閉通知"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -291,9 +403,9 @@ const TYPES = [
 // 僅舊快取或缺少離站時間的班次使用寬限。
 const GRACE_MS = 15 * 60000;
 const SOON_MS = 10 * 60000;
-let cityNames = [], cityData = null, selStop = null;
+let cityNames = [], cityData = null, selStop = null, selectedData = null;
 const BASE_TITLE = document.title;
-const DEFAULT_STATUS = t("按「定位」、輸入路名，或選擇行政區開始查詢。");
+const DEFAULT_STATUS = t("可直接搜尋全台北市，不必先選行政區。");
 
 const $ = id => document.getElementById(id);
 const emptyDetail = $("detail").innerHTML;
@@ -318,7 +430,7 @@ function shareSite(to) {
     threads: `https://www.threads.net/intent/post?text=${text}%0A${url}`,
     x: `https://twitter.com/intent/tweet?text=${text}&url=${url}`
   };
-  window.open(links[to], "_blank", "width=600,height=550");
+  window.open(links[to], "_blank", "width=600,height=550,noopener,noreferrer");
 }
 
 // ===== 安裝成 App（PWA）＋離線快取 =====
@@ -359,21 +471,41 @@ function findSavedStop(data, key) {
   // 表定時間更新時，只在相同地點與車次有唯一對應的情況下沿用舊連結。
   const old = /^(.*)\|\d{2}:\d{2}\|(.*)$/.exec(key);
   if (!old) return;
-  const matches = (data.byAddr.get(old[1]) || []).filter(stop => stop[8] === old[2]);
+  const matches = data.stops.filter(stop => stop[0] === old[1] && stop[8] === old[2]);
   if (matches.length === 1) return matches[0];
+}
+function stopDistance(s, lat, lon) {
+  const dx = (s[3] - lon) * 111320 * Math.cos(lat * Math.PI / 180);
+  const dy = (s[4] - lat) * 110600;
+  return Math.hypot(dx, dy);
+}
+// 同名地點可能分屬不同里，甚至相距一公里。只容許同里、同址各班之間 10 公尺內的定位誤差。
+function groupLocations(stops) {
+  const candidates = new Map(), groupOf = new Map(), groups = [];
+  for (const s of stops) {
+    if (!candidates.has(s[0])) candidates.set(s[0], []);
+    const sites = candidates.get(s[0]);
+    let group = sites.find(list => list[0][1] === s[1] && list.every(other =>
+      stopDistance(s, other[4], other[3]) <= 10));
+    if (!group) {
+      group = [];
+      sites.push(group);
+      groups.push(group);
+    }
+    group.push(s);
+    groupOf.set(s, group);
+  }
+  for (const group of groups) group.sort((a, b) => a[2].localeCompare(b[2]));
+  return { groups, groupOf };
 }
 function getCity(city) {
   if (!cityCache.has(city)) {
     const promise = fetchJSON(`data/${encodeURIComponent(city)}.json`).then(data => {
       if (!Array.isArray(data.stops)) throw new Error("資料格式錯誤");
-      const byAddr = new Map();
       for (const s of data.stops) {
         s.k = normalize(`${city}|${s[0]}|${s[1]}|${s[8]}`);
-        if (!byAddr.has(s[0])) byAddr.set(s[0], []);
-        byAddr.get(s[0]).push(s);
       }
-      for (const list of byAddr.values()) list.sort((a, b) => a[2].localeCompare(b[2]));
-      const prepared = { city, stops: data.stops, byAddr };
+      const prepared = { city, stops: data.stops, ...groupLocations(data.stops) };
       loadedCities.set(city, prepared);
       return prepared;
     });
@@ -382,15 +514,9 @@ function getCity(city) {
   }
   return cityCache.get(city);
 }
-// 同一地址的多個時段合併成一筆（保留原排序）
+// 保留搜尋順序以及同一清運點的其他時段。
 function groupStops(list, data) {
-  const seen = new Set(), groups = [];
-  for (const s of list) {
-    if (seen.has(s[0])) continue;
-    seen.add(s[0]);
-    groups.push(data.byAddr.get(s[0]) || [s]);
-  }
-  return groups;
+  return [...new Set(list.map(s => data.groupOf.get(s)))];
 }
 
 function parseHash() {
@@ -414,19 +540,122 @@ async function init() {
   renderFavs();
   $("mapToggle").disabled = false;
   if (geoPolicyBlocked()) showPolicyMessage();
-  // 網址 hash（可分享連結）優先，其次上次選擇
-  const saved = parseHash() || (new URLSearchParams(location.search).get("map") === "1" ? {} : readJSON("tpe-trash", {}));
-  citySel.onchange = () => loadCity(citySel.value, {});
-  addEventListener("hashchange", () => {
-    const h = parseHash();
-    if (h && cityNames.includes(h.city)) { citySel.value = h.city; loadCity(h.city, h); }
-  });
+  const shared = parseHash();
+  const map = new URL(location.href).searchParams.get("map") === "1";
+  const saved = shared || (!map && readJSON("tpe-trash", {}));
+  citySel.onchange = () => {
+    const query = selStop ? "" : $("q").value;
+    resetSelection();
+    loadCity(citySel.value, { query });
+  };
   if (saved && cityNames.includes(saved.city)) {
     citySel.value = saved.city;
     await loadCity(saved.city, saved);
   }
-  if (new URLSearchParams(location.search).get("map") === "1") setMapOpen(true);
+  // Only navigate on an explicit link. Loading the last stop should never move the page.
+  if (map) setMapOpen(true, false);
+  else if (shared && selStop) showDetail();
+  else if (shared && cityData) reveal($("lookup"));
+  addEventListener("popstate", restoreView);
 }
+
+const narrow = () => matchMedia("(max-width: 760px)").matches;
+function reveal(target, focus = null) {
+  focus?.focus({ preventScroll: true });
+  target.scrollIntoView({ block: "start", behavior: "instant" });
+}
+function showDetail() {
+  const panel = $("detail"), bounds = panel.getBoundingClientRect();
+  if (narrow() || bounds.top < 0 || bounds.top + 320 > innerHeight) reveal(panel, panel);
+  else panel.focus({ preventScroll: true });
+}
+function resetSelection() {
+  if (selStop) {
+    selStop = selectedData = null;
+    $("detail").innerHTML = emptyDetail;
+    renderedDay = "";
+    updateGreeting();
+    document.title = BASE_TITLE;
+    markSelected();
+    window.TrashMap?.select(null);
+  }
+  originView = null;
+  if (!location.hash && history.state?.view !== "detail") return;
+  const url = new URL(location.href);
+  url.hash = "";
+  if (!$("stopMap").hidden) url.searchParams.set("map", "1");
+  history.replaceState({ view: "browse", mapEntry: history.state?.mapEntry }, "", url);
+}
+
+// Keep the filter and scroll position in memory, without storing coordinates or a search term in the URL.
+let originView = null;
+function rememberOrigin(from) {
+  originView = {
+    from, city: cityData, village: $("village").value, top: $("stops").scrollTop,
+    trigger: document.activeElement
+  };
+  if (history.state?.view !== "detail") history.replaceState({ ...history.state, view: "browse" }, "", location.href);
+}
+function returnToOrigin() {
+  const from = originView?.from;
+  if (originView) applyDistrict(originView.city, originView.village);
+  if (from === "map" && !$("stopMap").hidden) {
+    const pin = $("stopMap").querySelector(".map-picked") || $("stopMap").querySelector(".stop-map-stage");
+    reveal($("stopMap"), pin);
+    return;
+  }
+  if (from === "fav" && !$("favPanel").hidden) {
+    const card = originView.trigger;
+    const target = card?.isConnected && card.matches(".fav-open") ? card : $("favList").querySelector(".fav-open");
+    if (target) { reveal(target, target); return; }
+  }
+  const list = $("stops"), row = list.querySelector(".stop-item.sel");
+  if (!row && !list.children.length) { reveal($("lookup"), $("geoBtn")); return; }
+  if (originView) list.scrollTop = originView.top;
+  if (row) {
+    const r = row.getBoundingClientRect(), b = list.getBoundingClientRect();
+    if (r.top < b.top || r.bottom > b.bottom) list.scrollTop += r.top - b.top - 8;
+  }
+  reveal($("resultsTop"), row || $("resultsTop"));
+}
+function backToResults() {
+  if (history.state?.view === "detail" && originView) history.back();
+  else returnToOrigin();
+}
+function restoreView(event) {
+  if (event.state?.beforeMap) {
+    if (!$("stopMap").hidden) setMapOpen(false, false);
+    requestAnimationFrame(() => {
+      if (resultRows.length) reveal($("resultsTop"), $("resultsTop"));
+      else reveal($("lookup"), $("mapToggle"));
+    });
+    return;
+  }
+  if (event.state?.mapEntry && $("stopMap").hidden) {
+    setMapOpen(true, false);
+    return;
+  }
+  const h = parseHash();
+  if (event.state?.view === "browse" && originView) {
+    requestAnimationFrame(returnToOrigin);
+    return;
+  }
+  if (h && cityNames.includes(h.city)) {
+    const data = loadedCities.get(h.city);
+    const s = data && h.stopKey && findSavedStop(data, h.stopKey);
+    if (event.state?.view === "detail" && s) {
+      selectStop(s, data);
+      requestAnimationFrame(showDetail);
+    } else {
+      $("city").value = h.city;
+      loadCity(h.city, h).then(() => {
+        if (selStop) showDetail();
+        else reveal($("lookup"));
+      });
+    }
+  }
+}
+
 $("geoBtn").onclick = geoLocate;
 
 // ===== 定位找最近清運點（跨行政區）=====
@@ -504,20 +733,9 @@ async function findNearby([la, lo], request, version, fromMap) {
   if (request !== geoVersion || version !== loadVersion) return;
   const cities = results.filter(r => r.status === "fulfilled").map(r => r.value);
   if (!cities.length) { resetGeoBtn(); showGeoMessage(t("資料載入失敗，請檢查網路後再試。")); return; }
-  const dist = s => {
-    const dx = (s[3] - lo) * 111320 * Math.cos(la * Math.PI / 180);
-    const dy = (s[4] - la) * 110600;
-    return Math.sqrt(dx * dx + dy * dy);
-  };
-  const ranked = cities.flatMap(c => c.stops.filter(s => s[3] > 0 && s[4] > 0).map(s => ({ d: dist(s), s, c })))
-    .sort((a, b) => a.d - b.d);
-  const seen = new Set(), nearest = [];
-  for (const r of ranked) {
-    if (seen.has(r.s[0])) continue;
-    seen.add(r.s[0]);
-    nearest.push({ d: r.d, data: r.c, group: r.c.byAddr.get(r.s[0]) });
-    if (nearest.length === 20) break;
-  }
+  const nearest = cities.flatMap(data => data.groups.map(group => ({
+    data, group, d: Math.min(...group.map(s => s[3] > 0 && s[4] > 0 ? stopDistance(s, la, lo) : Infinity))
+  }))).filter(row => Number.isFinite(row.d)).sort((a, b) => a.d - b.d).slice(0, 20);
   // 離台北清運點有點遠時，順便看看新北的清運點是不是更近（姊妹站資料允許跨網域讀取）
   let ntpc = null;
   if (nearest[0] && nearest[0].d > 400) {
@@ -529,6 +747,7 @@ async function findNearby([la, lo], request, version, fromMap) {
   const inNtpc = !!ntpc && ntpc.d < nearest[0].d;
   // 自動帶入最近清運點的行政區與里別（清單仍顯示最近 20 個地點）
   $("q").value = "";
+  resetSelection();
   const first = nearest[0];
   if (first) {
     $("city").value = first.data.city;
@@ -544,10 +763,9 @@ async function findNearby([la, lo], request, version, fromMap) {
   }
   $("sortNext").checked = false;
   setResultRows(nearest, "", [la, lo]);
-  // 手機上自動往下捲到結果清單
-  $("stops").scrollTop = 0;
-  if (inNtpc) $("geoMessage").scrollIntoView({ behavior: "smooth", block: "center" });
-  else if (!fromMap && matchMedia("(max-width: 760px)").matches) ($("stopMap").hidden ? document.querySelector(".filters") : $("stopMap")).scrollIntoView({ behavior: "smooth", block: "start" });
+  if (!$("geoMessage").hidden) reveal($("geoMessage"));
+  else if (!$("stopMap").hidden) reveal($("stopMap"));
+  else if (narrow() || $("resultsTop").getBoundingClientRect().bottom + 150 > innerHeight) reveal($("resultsTop"));
 }
 
 // 地圖只在使用者開啟時載入。街道圖磚由瀏覽器依可見範圍請求，定位座標不寫入網址或儲存空間。
@@ -564,8 +782,8 @@ function mapFile(path) {
 }
 function loadMapAssets() {
   if (!mapAssets) mapAssets = Promise.all([
-    mapFile("assets/vendor/leaflet/leaflet.css"), mapFile("assets/map.css?v=5f96e3f1c91d"),
-    mapFile("assets/vendor/leaflet/leaflet.js").then(() => mapFile("assets/map.js?v=c5384b042086"))
+    mapFile("assets/vendor/leaflet/leaflet.css"), mapFile("assets/map.css?v=b73f7d54cafd"),
+    mapFile("assets/vendor/leaflet/leaflet.js").then(() => mapFile("assets/map.js?v=2fcfd4271830"))
   ]).catch(error => { mapAssets = null; throw error; });
   return mapAssets;
 }
@@ -577,20 +795,21 @@ async function updateStopMap() {
     const [_, results] = await Promise.all([loadMapAssets(), all ? Promise.allSettled(cityNames.map(getCity)) : []]);
     if (version !== mapVersion) return;
     const rows = all ? results.filter(r => r.status === "fulfilled")
-      .flatMap(({ value: data }) => [...data.byAddr.values()].map(group => ({ data, group }))) : resultRows;
+      .flatMap(({ value: data }) => data.groups.map(group => ({ data, group }))) : resultRows;
     if (all && !rows.length) throw new Error("offline");
     window.TrashMap.show({
       container, rows, center: mapCenter, lang: LANG, selectedStop: selStop,
       getNext: ({ group }) => {
         const now = tpeNow(), { stop, at } = nextGroupRun(group, now);
+        if (hasUnconfirmedSchedule(stop)) return t("收運項目待確認") + " · " + scheduleRange(stop);
         return at ? dayLabel(at, now) + " " + scheduleRange(stop) : t("目前無收運資訊");
       },
-      onSelect: ({ data, group }) => openResult(data, nextGroupRun(group, tpeNow()).stop),
+      onSelect: ({ data, group }) => openResult(data, group.includes(selStop) ? selStop : nextGroupRun(group, tpeNow()).stop, "map"),
       onNearby: point => findNearby(point, ++geoVersion, loadVersion, true),
       onClose: () => {
         setMapOpen(false);
-        $("mapToggle").focus({ preventScroll: true });
-        $("mapToggle").scrollIntoView({ block: "start" });
+        if (resultRows.length) reveal($("resultsTop"), $("resultsTop"));
+        else reveal($("lookup"), $("mapToggle"));
       }
     });
   } catch {
@@ -601,18 +820,32 @@ async function updateStopMap() {
     container.replaceChildren(t("地圖暫時無法載入，可先用下方清單。"), retry);
   }
 }
-function setMapOpen(open) {
+function setMapOpen(open, navigate = true) {
+  // Opening the map adds one entry. An external map link must close in place.
+  if (navigate && open === $("stopMap").hidden) {
+    const url = new URL(location.href);
+    if (open) {
+      url.searchParams.set("map", "1");
+      history.replaceState({ ...history.state, beforeMap: true }, "", location.href);
+      history.pushState({ view: "browse", mapEntry: true }, "", url);
+    } else if (history.state?.mapEntry) {
+      history.back();
+    } else {
+      url.searchParams.delete("map");
+      history.replaceState({ view: "browse" }, "", url);
+    }
+  }
   $("mapToggle").setAttribute("aria-expanded", String(open));
   $("mapToggle").querySelector("span").textContent = open ? t("收起地圖") : t("清運點地圖");
   $("stopMap").hidden = !open;
-  const url = new URL(location.href);
-  if (open) url.searchParams.set("map", "1"); else url.searchParams.delete("map");
-  history.replaceState(null, "", url);
+  if ($("returnLabel")) $("returnLabel").textContent = returnLabel();
   if (!open) { mapVersion++; window.TrashMap?.hide(); return; }
-  updateStopMap().then(() => {
-    if ($("stopMap").hidden) return;
-    const mobile = matchMedia("(max-width: 760px)").matches;
-    $("stopMap").scrollIntoView({ block: mobile ? "start" : "nearest" });
+  const ready = updateStopMap();
+  const request = mapVersion;
+  const before = scrollY;
+  ready.then(() => {
+    if ($("stopMap").hidden || request !== mapVersion || Math.abs(scrollY - before) > 50) return;
+    reveal($("stopMap"), $("stopMap").querySelector(".stop-map-stage"));
   });
 }
 $("mapToggle").onclick = () => setMapOpen($("stopMap").hidden);
@@ -643,18 +876,15 @@ function showNtpcSuggestion(n) {
   jump.textContent = t("改用新北倒垃圾查看 →");
   const stay = document.createElement("button");
   stay.type = "button"; stay.textContent = t("繼續看台北的清運點");
-  stay.onclick = () => { box.hidden = true; document.querySelector(".filters").scrollIntoView({ behavior: "smooth", block: "start" }); };
+  stay.onclick = () => { box.hidden = true; reveal($("resultsTop"), $("resultsTop")); };
   box.append(text, jump, stay);
 }
 
-// 點選一個地點：若跨行政區，先切換行政區（保留目前清單），再挑最快到的那班
-async function openResult(data, stop) {
-  if (!cityData || cityData.city !== data.city) {
-    $("city").value = data.city;
-    await loadCity(data.city, {}, true);
-    if (!cityData || cityData.city !== data.city) return;
-  }
-  selectStop(stop);
+function openResult(data, stop, from = "list") {
+  rememberOrigin(from);
+  if (cityData !== data) applyDistrict(data, "");
+  selectStop(stop, data, history.state?.view !== "detail");
+  showDetail();
 }
 function nextGroupRun(group, now) {
   let stop = group[0], at = null;
@@ -673,7 +903,7 @@ const getFavs = () => {
     && (f.label === undefined || typeof f.label === "string")) : [];
 };
 const saveFavs = list => storage.setItem("tpe-trash-favs", JSON.stringify(list));
-const isFav = s => favs.some(f => f.city === cityData?.city && findSavedStop(cityData, f.stopKey) === s);
+const isFav = s => favs.some(f => f.city === selectedData?.city && findSavedStop(selectedData, f.stopKey) === s);
 function renderFavs() {
   favs = getFavs();
   $("favPanel").hidden = !favs.length;
@@ -693,8 +923,13 @@ function renderFavs() {
   $("favList").querySelectorAll(".fav-open").forEach(el => {
     el.onclick = async () => {
       const f = favs[+el.dataset.i];
-      $("city").value = f.city;
-      await loadCity(f.city, { city: f.city, village: f.village, stopKey: f.stopKey });
+      const version = loadVersion;
+      const data = await getCity(f.city).catch(() => null);
+      if (!data) { toast(t("資料載入失敗，請檢查網路後重試。")); return; }
+      if (version !== loadVersion) return;
+      const stop = findSavedStop(data, f.stopKey);
+      if (!stop) { toast(t("已不在最新資料中")); return; }
+      openResult(data, stop, "fav");
     };
   });
   $("favList").querySelectorAll("[data-rename]").forEach(el => {
@@ -711,7 +946,7 @@ function renderFavs() {
     el.onclick = () => {
       const list = getFavs(); list.splice(+el.dataset.x, 1);
       saveFavs(list); renderFavs();
-      if (selStop) renderDetail();
+      syncActions();
     };
   });
   for (const city of new Set(favs.map(f => f.city))) {
@@ -730,7 +965,8 @@ function updateFavTimes() {
       else {
         const n = describeNext(s);
         time = scheduleRange(s);
-        if (!n) next = t("目前無收運資訊");
+        if (hasUnconfirmedSchedule(s)) next = t("收運項目待確認");
+        else if (!n) next = t("目前無收運資訊");
         else {
           day = dayLabel(n.t);
           next = n.active ? t("表定停靠中") : n.passed ? t("已過 {m} 分・可能還在路上", { m: n.passedMin }) : shortCountdown(n.diff);
@@ -747,18 +983,18 @@ function updateFavTimes() {
 function toggleFav() {
   const list = getFavs();
   const key = stopKey(selStop);
-  const i = list.findIndex(f => f.city === cityData.city && findSavedStop(cityData, f.stopKey) === selStop);
+  const i = list.findIndex(f => f.city === selectedData.city && findSavedStop(selectedData, f.stopKey) === selStop);
   if (i >= 0) { list.splice(i, 1); toast(t("已從常用移除")); }
-  else { list.push({ city: cityData.city, village: selStop[1], name: selStop[0], stopKey: key }); toast(t("收好了！之後打開網站，第一眼就會看到它 ⭐")); }
+  else { list.push({ city: selectedData.city, village: selStop[1], name: selStop[0], stopKey: key }); toast(t("收好了！之後打開網站，第一眼就會看到它 ⭐")); }
   saveFavs(list);
-  renderFavs();
-  renderDetail();
+  keepPosition($("saveStop"), () => { renderFavs(); syncActions(); });
 }
 
 async function loadCity(city, saved = {}, keepList = false) {
   const version = ++loadVersion;
-  cityData = null; selStop = null;
-  $("detail").innerHTML = emptyDetail;
+  searchVersion++;
+  cityData = null;
+  if (selStop) resetSelection();
   if (!keepList) {
     setResultRows([]);
     $("geoMessage").hidden = true;
@@ -767,10 +1003,10 @@ async function loadCity(city, saved = {}, keepList = false) {
   resetGeoBtn();
   document.title = BASE_TITLE;
   $("village").disabled = true; $("q").disabled = !!city;
-  if (!keepList) $("q").value = "";
+  if (!keepList) { $("q").value = saved.query || ""; syncControls(); }
   $("village").innerHTML = `<option value="">${esc(t("先選行政區"))}</option>`;
   if (!keepList) $("status").textContent = city ? t("正在載入清運點…") : DEFAULT_STATUS;
-  if (!city) return;
+  if (!city) { if (searchTerms().length) await searchAll(searchTerms()); return; }
   let data;
   try {
     data = await getCity(city);
@@ -784,30 +1020,39 @@ async function loadCity(city, saved = {}, keepList = false) {
     return;
   }
   if (version !== loadVersion) return;
-  cityData = data;
-  const villages = [...new Set(cityData.stops.map(s => s[1]))].sort((a, b) => a.localeCompare(b, "zh-Hant-TW"));
-  const vSel = $("village");
-  vSel.disabled = false;
-  vSel.innerHTML = `<option value="">${esc(t("全部里"))}</option>` + villages.map(v => `<option>${esc(v)}</option>`).join("");
-  if (saved.village && villages.includes(saved.village)) vSel.value = saved.village;
-  $("q").disabled = false;
+  applyDistrict(data, saved.village);
   if (!keepList) renderStops();
   if (saved.stopKey) {
-    const s = findSavedStop(cityData, saved.stopKey);
-    if (s) selectStop(s, !new URLSearchParams(location.search).has("map"));
+    const s = findSavedStop(data, saved.stopKey);
+    if (s) selectStop(s, data);
+    else toast(t("已不在最新資料中"));
   }
+}
+
+function applyDistrict(data, village) {
+  cityData = data;
+  $("city").value = data?.city || "";
+  const vSel = $("village");
+  vSel.disabled = !data;
+  const villages = data ? [...new Set(data.stops.map(s => s[1]))].sort((a, b) => a.localeCompare(b, "zh-Hant-TW")) : [];
+  vSel.replaceChildren(new Option(data ? t("全部里") : t("先選行政區"), ""), ...villages.map(v => new Option(v, v)));
+  if (villages.includes(village)) vSel.value = village;
+  $("q").disabled = false;
+  syncControls();
 }
 
 function stopItemHTML({ group, data, d }, i) {
   const s = group[0];
+  const street = s[0].replace(/^臺北市/, "");
+  const address = street.startsWith(data.city) ? street.slice(data.city.length) : street;
   return `<button type="button" class="stop-item" data-i="${i}" data-addr="${esc(s[0])}" data-city="${esc(data.city)}">
-      <span class="stop-name">${esc(s[0])}<br><span class="v">${esc(s[1])}・${group.length > 1 ? esc(t("這裡有 {n} 班", { n: group.length })) : esc(s[8])}</span></span>
+      <span class="stop-name">${esc(address)}<br><span class="v">${esc(data.city + s[1])}・${group.length > 1 ? esc(t("這裡有 {n} 班", { n: group.length })) : esc(s[8])}</span></span>
       <span class="tcol"><span class="stop-day"></span><span class="t"></span>${d === undefined ? "" : `<span class="dist">${fmtDist(d)}</span>`}</span>
     </button>`;
 }
 function markSelected() {
   document.querySelectorAll(".stop-item").forEach(e => {
-    const selected = !!selStop && e.dataset.addr === selStop[0] && e.dataset.city === cityData?.city;
+    const selected = !!selStop && shownRows[+e.dataset.i]?.group.includes(selStop);
     e.classList.toggle("sel", selected);
     e.setAttribute("aria-pressed", selected);
   });
@@ -816,6 +1061,7 @@ function markSelected() {
 let resultRows = [], shownRows = [], resultHint = "", resultMinute = -1;
 function setResultRows(rows, hint = "", center = null) {
   mapCenter = center;
+  syncControls();
   resultRows = rows;
   resultHint = hint;
   $("sortLabel").hidden = rows.length < 2;
@@ -843,9 +1089,10 @@ function refreshResultTimes(rebuild = false) {
   $("stops").querySelectorAll(".stop-item").forEach((el, i) => {
     const { stop, at } = nextGroupRun(shownRows[i].group, now);
     const active = !!at && at <= now && !!dwellMs(stop);
+    const uncertain = hasUnconfirmedSchedule(stop);
     el.querySelector(".tcol").classList.toggle("active", active);
-    el.querySelector(".stop-day").textContent = active ? t("表定停靠中") : at ? dayLabel(at, now) : t("目前無收運資訊");
-    el.querySelector(".t").textContent = at ? scheduleRange(stop) : "";
+    el.querySelector(".stop-day").textContent = uncertain ? t("收運項目待確認") : active ? t("表定停靠中") : at ? dayLabel(at, now) : t("目前無收運資訊");
+    el.querySelector(".t").textContent = at || uncertain ? scheduleRange(stop) : "";
   });
 }
 $("sortNext").onchange = () => refreshResultTimes(true);
@@ -859,15 +1106,48 @@ $("stops").onclick = async e => {
     $("city").value = "";
     await loadCity("");
     $("q").value = q;
-    renderStops();
+    syncControls();
+    await renderStops();
+    reveal($("resultsTop"), $("resultsTop"));
   }
 };
 function editSearch() {
   geoVersion++;
+  resetSelection();
+  syncControls();
   resetGeoBtn();
   $("geoMessage").hidden = true;
-  renderStops();
+  return renderStops();
 }
+function syncControls() {
+  $("clearQuery").hidden = !$("q").value;
+  $("resetLookup").hidden = !$("q").value && !$("city").value && !mapCenter;
+}
+$("clearQuery").onclick = () => {
+  $("q").value = "";
+  editSearch();
+  $("q").focus({ preventScroll: true });
+};
+$("resetLookup").onclick = () => {
+  geoVersion++;
+  searchVersion++;
+  resetSelection();
+  storage.removeItem("tpe-trash");
+  $("sortNext").checked = false;
+  $("q").value = $("city").value = "";
+  loadCity("");
+  reveal($("lookup"), $("q"));
+};
+$("q").onkeydown = async event => {
+  if (event.isComposing || event.key !== "Enter") return;
+  event.preventDefault();
+  const current = $("q").value;
+  await renderStops();
+  if (current !== $("q").value || document.activeElement !== $("q")) return;
+  const row = $("stops").querySelector(".stop-item");
+  if (row && shownRows.length === 1) row.click();
+  else reveal($("resultsTop"), row || $("resultsTop"));
+};
 $("village").onchange = editSearch;
 $("q").oninput = editSearch;
 const searchTerms = () => $("q").value.split(/\s+/).map(normalize).filter(Boolean);
@@ -891,7 +1171,7 @@ async function searchAll(terms) {
 
 function renderStops() {
   const terms = searchTerms();
-  if (!cityData) { if (!$("city").value) searchAll(terms); return; }
+  if (!cityData) { if (!$("city").value) return searchAll(terms); return; }
   searchVersion++;
   const v = $("village").value;
   let list = cityData.stops;
@@ -905,8 +1185,10 @@ function renderStops() {
 }
 
 // ===== 時間計算（固定台北時間）=====
+const hasUnconfirmedSchedule = stop => stop?.[10] === true;
 // 找下一次收運：grace > 0 時，剛過表定的這班仍算「下一班」
 function nextOccur(s, flagIdx, grace = 0, now = tpeNow()) {
+  if (hasUnconfirmedSchedule(s)) return null;
   // null 代表任一項目，含僅資源回收的班次。
   const [hh, mm] = s[2].split(":").map(Number);
   for (let d = -1; d < 14; d++) {
@@ -971,7 +1253,7 @@ function todayBoxHTML(s, n) {
 }
 
 // ===== 一點溫柔的話 =====
-// 依台北時間的時段問候；依當下狀態挑一句打氣（同一天同一地點固定，不會每秒跳）
+// 依台北時間顯示常用站問候及例行收運日。
 function greeting() {
   const h = tpeNow().getUTCHours(), w = tpeNow().getUTCDay();
   if (w === 3 || w === 0) return h >= 5 && h < 12 ? t("早安！今天垃圾車休息，你也慢慢來就好 ☕") : t("今天垃圾車休息，你也給自己放個小假吧 ☕");
@@ -980,26 +1262,30 @@ function greeting() {
   if (h >= 17 && h < 23) return t("晚上好，辛苦一天了。倒完垃圾，就好好休息吧 🌙");
   return t("夜深了，早點休息。明天的事，明天再說就好 ✨");
 }
-const CHEERS = {
-  soon: [t("快到了！穿上拖鞋慢慢走，來得及的 🩴"), t("車快到囉，記得帶鑰匙再出門 🔑"), t("準備出發！今天也把家照顧得很好 👍")],
-  passed: [t("別急，車常常晚幾分鐘，深呼吸慢慢來 🌿"), t("就算這班錯過了也沒關係，下一班還在，不用自責。")],
-  today: [t("今天也辛苦了，倒完垃圾就好好放鬆吧 🛋"), t("一件小事做好，也是很棒的一天。"), t("照顧好家，也別忘了照顧自己 💚"), t("時間到了會提醒你，現在先去做喜歡的事吧。")],
-  rest: [t("今天垃圾車休息，你也好好休息吧 ☕"), t("停收日，把時間留給自己和家人。")],
-  later: [t("今天的份已經結束了，明天再一起加油 🌙"), t("不用一直惦記著，交給日曆提醒就好。"), t("生活的小事慢慢來，你已經做得很好了。")]
-};
-function cheerFor(s, n) {
-  const now = tpeNow();
-  if (n?.active) return t("依表定時間估算，請留意現場車況。");
-  const pool = !n ? CHEERS.later : n.passed ? CHEERS.passed : n.soon ? CHEERS.soon
-    : dayNum(n.t) === dayNum(now) ? CHEERS.today : !TYPES.some(type => s[type.idx][now.getUTCDay()] === "1") ? CHEERS.rest : CHEERS.later;
-  let seed = dayNum(now);
-  for (const ch of s[0]) seed = (seed * 31 + ch.charCodeAt(0)) % 9973;
-  return pool[seed % pool.length];
-}
+let renderedDay = "";
 function updateGreeting() {
-  const g = greeting();
-  if ($("greeting").textContent !== g) $("greeting").textContent = g;
-  if ($("favGreeting").textContent !== g) $("favGreeting").textContent = g;
+  const now = tpeNow(), day = now.getUTCDay(), key = dayNum(now) + ":" + now.getUTCHours();
+  if (key === renderedDay) return;
+  renderedDay = key;
+  $("favGreeting").textContent = greeting();
+  const date = t("{m}/{d}（週{wd}）", { m: now.getUTCMonth()+1, d: now.getUTCDate(), wd: WD[day] });
+  const kind = RECYCLE_KIND(day);
+  const state = kind ? t("今日例行收運") : t("今日例行停收");
+  $("dayLead").textContent = date + " · " + state;
+  $("dayLead").classList.toggle("rest", !kind);
+  if (!$("weekStrip")) return;
+  $("weekStrip").replaceChildren(...[1,2,3,4,5,6,0].map(i => {
+    const cell = document.createElement("div");
+    if (!RECYCLE_KIND(i)) cell.className = "off";
+    if (i === day) cell.setAttribute("aria-current", "date");
+    const dow = document.createElement("span");
+    dow.textContent = WD[i];
+    cell.append(dow, i === day ? t("今天") : i === 0 || i === 3 ? t("休") : "✓");
+    return cell;
+  }));
+  $("daySummary").textContent = date + " · " + state;
+  $("dayItems").textContent = kind ? t("一般垃圾、廚餘與{kind}回收物", { kind }) :
+    t("明天恢復例行收運，可準備一般垃圾、廚餘與{kind}回收物。", { kind: RECYCLE_KIND(day+1) });
 }
 updateGreeting();
 
@@ -1015,58 +1301,82 @@ function calSummary(p) {
   return t("提前 {m} 分鐘・{names}", { m: p.lead, names: names.length ? names.join(t("、")) : t("未選項目") });
 }
 
-function selectStop(s, scroll = true) {
+function selectStop(s, data, push = false) {
+  selectedData = data;
   selStop = s;
   window.TrashMap?.select(s);
-  storage.setItem("tpe-trash", JSON.stringify({ city: cityData.city, village: $("village").value, stopKey: stopKey(s) }));
-  // 可分享網址
-  history.replaceState(null, "", location.pathname + location.search + "#" + encodeURIComponent(`${cityData.city}~${s[1]}~${stopKey(s)}`));
+  storage.setItem("tpe-trash", JSON.stringify({ city: data.city, village: s[1], stopKey: stopKey(s) }));
+  const url = new URL(location.href);
+  url.hash = encodeURIComponent([data.city, s[1], stopKey(s)].join("~"));
+  if (push || history.state?.view === "detail") url.searchParams.delete("map");
+  if (push) history.pushState({ view: "detail" }, "", url);
+  else history.replaceState(history.state, "", url);
   markSelected();
   renderDetail();
-  if (scroll && matchMedia("(max-width: 760px)").matches) $("detail").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
+function returnLabel() {
+  if (originView?.from === "map" && !$("stopMap").hidden) return t("回到地圖");
+  if (originView?.from === "fav" && favs.length) return t("回到常用");
+  return resultRows.length ? t("回到清單") : t("回到搜尋");
+}
+
+// Updates to a saved stop or reminder must not move the control under the user's finger.
+function keepPosition(element, change) {
+  const top = element.getBoundingClientRect().top;
+  change();
+  if (element.isConnected) scrollBy({ top: element.getBoundingClientRect().top - top, behavior: "instant" });
+}
+function syncActions() {
+  if (!selStop) return;
+  const saved = isFav(selStop), alarm = hasAlarm(selStop);
+  const favBtn = $("saveStop"), alarmBtn = $("alarmBtn");
+  favBtn.innerHTML = saved ? icon("star-fill") + esc(t("移除常用")) : icon("star") + esc(t("加入常用"));
+  favBtn.setAttribute("aria-pressed", String(saved));
+  if (alarmBtn) {
+    alarmBtn.innerHTML = alarm ? icon("bell-off") + esc(t("取消本頁提醒")) : icon("bell") + esc(t("開著本頁時提醒"));
+    alarmBtn.classList.toggle("alarm-on", alarm);
+    alarmBtn.setAttribute("aria-pressed", String(alarm));
+  }
+  $("returnLabel").textContent = returnLabel();
+}
+
+$("detail").onkeydown = event => {
+  if (event.key === "Escape" && selStop && event.target.tagName !== "SELECT") backToResults();
+};
 function renderDetail() {
   const s = selStop;
-  if (!s || !cityData) return;
-  const siblings = cityData.byAddr.get(s[0]) || [s];
+  if (!s || !selectedData) return;
+  const uncertain = hasUnconfirmedSchedule(s);
+  const siblings = selectedData.groupOf.get(s) || [s];
   const prefs = getCalPrefs();
   const inAppNote = IN_APP === "line"
     ? icon("alert") + t("LINE 內建瀏覽器可能無法下載日曆檔。<a href=\"{url}\">改用手機瀏覽器開啟 ↗</a>，或使用 Google 日曆按鈕。", { url: esc(externalUrl()) })
     : IN_APP === "app" ? icon("alert") + esc(t("App 內建瀏覽器可能無法下載日曆檔。請點右上角「⋯」選「在瀏覽器中開啟」，或使用 Google 日曆按鈕。")) : "";
   $("detail").innerHTML = `
     <div class="result">
+      <div class="detail-nav">
+        <button type="button" class="return-link" id="backToResults"><span aria-hidden="true">←</span> <span id="returnLabel"></span></button>
+        <button type="button" id="saveStop" class="btn fav" onclick="toggleFav()"></button>
+      </div>
       <div class="sname">${icon("pin")}${esc(s[0])}</div>
-      ${s[10] ? `<p class="notice">${esc(t("此站的星期備註未註明收運項目。倒數與日曆暫依例行週表，請先向清潔隊確認。"))}</p>` : ""}
-      <div class="route">${esc(cityLabel(cityData.city))}${esc(s[1])}・${esc(s[8])}・${esc(t("表定 {time}", { time: scheduleRange(s) }))}</div>
+      <div class="route">${esc(cityLabel(selectedData.city))}${esc(s[1])}・${esc(s[8])}・${esc(t("表定 {time}", { time: scheduleRange(s) }))}</div>
       ${siblings.length > 1 ? `<div class="slots" role="group" aria-label="${esc(t("此地點的收運時段"))}"><span>${esc(t("這裡共有 {n} 班：", { n: siblings.length }))}</span>${siblings.map((x, i) =>
         `<button type="button" class="slot${x === s ? " sel" : ""}" data-slot="${i}" aria-pressed="${x === s}">${esc(scheduleRange(x))}<small>${esc(x[8])}</small></button>`).join("")}</div>` : ""}
+      ${uncertain ? `<p class="today-box"><b>${esc(t("收運項目待確認"))}</b><br>${esc(t("官方備註有列星期及表定時間，請向清潔隊確認收運項目。本站暫停這一班的倒數、日曆與提醒。"))}</p>` : `
       <div class="countdown">
         <div class="next-label">${esc(t("距下次表定收運"))}</div>
         <div class="big"></div>
         <div class="big-note"></div>
       </div>
-      <p class="cheer"></p>
       <div class="today-box"></div>
-      <div class="sub"></div>
-      <div class="wtable">
-        <div class="wt-cell wt-label"></div>
-        ${WD.map(w => `<div class="wt-cell wt-head">${w}</div>`).join("")}
-        ${TYPES.map(type =>
-          `<div class="wt-cell wt-label">${icon(type.icon, "ty-" + type.cls)}${type.id === "r" ? t("回收") : type.label}</div>` +
-          WD.map((w, i) => `<div class="wt-cell ${s[type.idx][i] === "1" ? "wt-on " + type.cls : "wt-off"}">${s[type.idx][i] === "1" ? "✓" : "·"}</div>`).join("")
-        ).join("")}
-      </div>
-      <div class="legend">${esc(t("時間依市府表定到站與離站時間計算，實際以現場為準。回收原則上週一、五收平面類，週二、四、六收立體類。"))}</div>
-      ${crossesMidnight(s) ? `<div class="legend">${esc(t("這班在隔天凌晨 {time} 抵達，週表與回收分類依前一晚的收運日。", { time: scheduleClock(s) }))}</div>` : ""}
-      <div class="btns">
-        <button type="button" class="btn cal" onclick="downloadICS()">${icon("calendar")}${esc(t("加入日曆（每週提醒）"))}</button>
-        <span class="gcal-wrap" id="gcal"></span>
-        <button type="button" class="btn fav" onclick="toggleFav()">${isFav(s) ? icon("star-fill") + esc(t("移除常用")) : icon("star") + esc(t("加入常用"))}</button>
+      <div class="sub"></div>`}
+      <div class="quick-actions">
         <button type="button" class="btn map" onclick="openMap()">${icon("nav")}${esc(t("導航"))}</button>
         <button type="button" class="btn map" onclick="shareLink()">${icon("share")}${esc(t("分享"))}</button>
-        <button type="button" class="btn map${hasAlarm(s) ? " alarm-on" : ""}" onclick="toggleAlarm()" aria-pressed="${hasAlarm(s)}">${hasAlarm(s) ? icon("bell-off") + esc(t("取消本頁提醒")) : icon("bell") + esc(t("開著本頁時提醒"))}</button>
+        ${uncertain ? `<a class="btn map" id="officialSchedule" href="https://www.dep-trash-can.gov.taipei/tcr/" target="_blank" rel="noopener noreferrer">${esc(t("查看官方清運路線"))} ↗</a>` : `<button type="button" class="btn map" id="alarmBtn" onclick="toggleAlarm()"></button>`}
       </div>
+      ${uncertain ? "" : `
       <details class="cal-opts">
         <summary>${icon("sliders")}${esc(t("提醒設定："))}<span id="calSummary">${esc(calSummary(prefs))}</span></summary>
         <div class="opt-row">
@@ -1077,9 +1387,40 @@ function renderDetail() {
         </div>
         <p>${esc(t("設定會套用到「加入日曆」下載的檔案。Google 日曆按鈕會使用你帳號的預設通知時間。"))}</p>
       </details>
-      ${inAppNote ? `<p class="inapp">${inAppNote}</p>` : ""}
+      <div class="btns">
+        <button type="button" class="btn cal" onclick="downloadICS()">${icon("calendar")}${esc(t("加入日曆（每週提醒）"))}</button>
+        <span class="gcal-wrap" id="gcal"></span>
+      </div>
+      <div class="wtable">
+        <div class="wt-cell wt-label"></div>
+        ${WD.map(w => `<div class="wt-cell wt-head">${w}</div>`).join("")}
+        ${TYPES.map(type =>
+          `<div class="wt-cell wt-label">${icon(type.icon, "ty-" + type.cls)}${type.id === "r" ? t("回收") : type.label}</div>` +
+          WD.map((w, i) => `<div class="wt-cell ${s[type.idx][i] === "1" ? "wt-on " + type.cls : "wt-off"}">${s[type.idx][i] === "1" ? "✓" : "·"}</div>`).join("")
+        ).join("")}
+      </div>
+      <div class="legend">${esc(t("時間依市府表定到站與離站時間計算，實際以現場為準。回收原則上週一、五收平面類，週二、四、六收立體類。"))}</div>
+      ${crossesMidnight(s) ? `<div class="legend">${esc(t("這班在隔天凌晨 {time} 抵達，週表與回收分類依前一晚的收運日。", { time: scheduleClock(s) }))}</div>` : ""}
+      ${inAppNote ? `<p class="inapp">${inAppNote}</p>` : ""}`}
     </div>`;
-  $("detail").querySelectorAll("[data-slot]").forEach(el => { el.onclick = () => selectStop(siblings[+el.dataset.slot]); });
+  syncActions();
+  $("backToResults").onclick = backToResults;
+  $("detail").querySelectorAll("[data-slot]").forEach(el => {
+    el.onclick = () => {
+      if (el.getAttribute("aria-pressed") === "true") return;
+      const expanded = $("detail").querySelector(".cal-opts")?.open ?? false;
+      keepPosition($("detail"), () => {
+        selectStop(siblings[+el.dataset.slot], selectedData);
+        const options = $("detail").querySelector(".cal-opts");
+        if (options) options.open = expanded;
+        $("detail").querySelector(".slot.sel").focus({ preventScroll: true });
+      });
+    };
+  });
+  if (uncertain) {
+    document.title = BASE_TITLE;
+    return;
+  }
   const onPrefs = () => {
     const p = { lead: +$("calLead").value, types: [...$("detail").querySelectorAll("[data-type]")].filter(c => c.checked).map(c => c.dataset.type) };
     storage.setItem("tpe-trash-cal", JSON.stringify(p));
@@ -1093,19 +1434,19 @@ function renderDetail() {
 }
 function updateDetail() {
   const s = selStop, box = $("detail").querySelector(".result");
-  if (!s || !box) return;
+  if (!s || !box || hasUnconfirmedSchedule(s)) return;
   const n = describeNext(s);
   const fmtD = date => !date ? "－" : `${date.getUTCMonth()+1}/${date.getUTCDate()}(${WD[date.getUTCDay()]}) ${clockLabel(date)}`;
   const set = (sel, text) => { const el = box.querySelector(sel); if (el.textContent !== text) el.textContent = text; };
   set(".next-label", n?.active ? t("距表定離站") : t("距下次表定收運"));
   set(".big", !n ? t("此清運點目前無收運資訊") : n.active ? longCountdown(n.remaining) : n.passed ? t("表定已過 {m} 分鐘", { m: n.passedMin }) : longCountdown(n.diff));
   set(".big-note", !n ? "" : n.active ? t("表定停靠中") : n.passed ? t("車可能還在路上，留意垃圾車音樂。") : n.soon ? t("快到了！現在可以準備出門。") : "");
-  set(".cheer", cheerFor(s, n));
   box.querySelector(".countdown").classList.toggle("soon", !!n && n.soon);
   const title = !n ? BASE_TITLE : `${n.active ? t("表定停靠中") : n.passed ? t("可能還在路上") : shortCountdown(n.diff)}・${clockLabel(n.t)}｜${t("台北倒垃圾")}`;
   if (document.title !== title) document.title = title;
   const [nG, nR, nF] = TYPES.map(t => nextOccur(s, t.idx, pickupWindow(s)));
-  set(".sub", t("垃圾 {g}｜回收 {r}｜廚餘 {f}", { g: fmtD(nG), r: fmtD(nR), f: fmtD(nF) }));
+  const same = nG && +nG === +nR && +nG === +nF;
+  set(".sub", same ? "" : t("垃圾 {g}｜回收 {r}｜廚餘 {f}", { g: fmtD(nG), r: fmtD(nR), f: fmtD(nF) }));
   const today = todayBoxHTML(s, n), tb = box.querySelector(".today-box");
   if (tb.dataset.html !== today) { tb.innerHTML = today; tb.dataset.html = today; }
   const wd = n?.active && crossesMidnight(s) ? (n.t.getUTCDay() + 6) % 7 : tpeNow().getUTCDay();
@@ -1139,9 +1480,10 @@ const getAlarm = () => {
   const a = readJSON("tpe-trash-alarm", null);
   return a && typeof a.city === "string" && typeof a.stopKey === "string" ? a : null;
 };
-const hasAlarm = s => { const a = getAlarm(); return !!a && !!cityData && a.city === cityData.city && findSavedStop(cityData, a.stopKey) === s; };
+const hasAlarm = s => { const a = getAlarm(); return !!a && !!selectedData && a.city === selectedData.city && findSavedStop(selectedData, a.stopKey) === s; };
 async function toggleAlarm() {
   const s = selStop;
+  if (!s || hasUnconfirmedSchedule(s)) return;
   if (hasAlarm(s)) {
     storage.removeItem("tpe-trash-alarm");
     toast(t("已取消本頁提醒"));
@@ -1150,10 +1492,10 @@ async function toggleAlarm() {
     if ("Notification" in window && Notification.permission === "default") {
       try { await Notification.requestPermission(); } catch {}
     }
-    storage.setItem("tpe-trash-alarm", JSON.stringify({ city: cityData.city, stopKey: stopKey(s) }));
+    storage.setItem("tpe-trash-alarm", JSON.stringify({ city: selectedData.city, stopKey: stopKey(s) }));
     toast(t("好的！垃圾車表定到達前 {m} 分鐘會提醒你。請保持本頁開啟；手機鎖定時可能延遲，建議同時加入日曆。", { m: getCalPrefs().lead }), 8000);
   }
-  renderDetail();
+  syncActions();
 }
 function checkAlarm() {
   const a = getAlarm();
@@ -1190,7 +1532,7 @@ function fireAlarm(s, n) {
 }
 
 function openMap() {
-  window.open(`https://www.google.com/maps/dir/?api=1&destination=${selStop[4]},${selStop[3]}&travelmode=walking`, "_blank");
+  window.open(`https://www.google.com/maps/dir/?api=1&destination=${selStop[4]},${selStop[3]}&travelmode=walking`, "_blank", "noopener,noreferrer");
 }
 
 async function shareLink() {
@@ -1226,13 +1568,13 @@ function makeEvent(s, type, lead) {
   const end = new Date(start.getTime() + eventDuration(s));
   return [
     "BEGIN:VEVENT",
-    `UID:${encodeURIComponent(cityData.city + "|" + stopKey(s))}-${type.idx}@tpe-trash`,
+    `UID:${encodeURIComponent(selectedData.city + "|" + stopKey(s))}-${type.idx}@tpe-trash`,
     `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "")}`,
     `DTSTART;TZID=Asia/Taipei:${icsDate(start)}`,
     `DTEND;TZID=Asia/Taipei:${icsDate(end)}`,
     `RRULE:FREQ=WEEKLY;BYDAY=${byDay(s, s[type.idx])}`,
     `SUMMARY:${icsText(t("{emoji} {label}車來了－{addr}", { emoji: type.emoji, label: type.label, addr: s[0] }))}`,
-    `LOCATION:${cityData.city}${icsText(s[1])} ${icsText(s[0])}`,
+    `LOCATION:${selectedData.city}${icsText(s[1])} ${icsText(s[0])}`,
     `DESCRIPTION:${icsText(t("表定時間 {time}（{route}）", { time: scheduleRange(s), route: s[8] }))}\\n${icsText(t("資料來源：臺北市資料大平臺"))}`,
     "BEGIN:VALARM",
     `TRIGGER:-PT${lead}M`,
@@ -1243,7 +1585,9 @@ function makeEvent(s, type, lead) {
   ].join("\r\n");
 }
 function downloadICS() {
-  const s = selStop, prefs = getCalPrefs();
+  const s = selStop;
+  if (!s || hasUnconfirmedSchedule(s)) return;
+  const prefs = getCalPrefs();
   const events = TYPES.filter(t => prefs.types.includes(t.id)).map(t => makeEvent(s, t, prefs.lead)).filter(Boolean);
   if (!events.length) { alert(t("請先在「提醒設定」勾選至少一個項目。")); return; }
   const ics = [
@@ -1268,6 +1612,7 @@ function downloadICS() {
 // ===== Google 日曆連結（Android 不必匯入 .ics）=====
 // 同一組收運日的項目合併成一個事件；收運日不同時各給一個按鈕
 function gcalLinks(s = selStop, prefs = getCalPrefs()) {
+  if (!s || hasUnconfirmedSchedule(s)) return [];
   const groups = new Map();
   for (const t of TYPES.filter(t => prefs.types.includes(t.id))) {
     if (!s[t.idx].includes("1")) continue;
@@ -1282,7 +1627,7 @@ function gcalLinks(s = selStop, prefs = getCalPrefs()) {
       action: "TEMPLATE", text: title,
       dates: `${icsDate(start)}/${icsDate(end)}`, ctz: "Asia/Taipei",
       recur: `RRULE:FREQ=WEEKLY;BYDAY=${byDay(s, flags)}`,
-      location: `${cityData.city}${s[1]} ${s[0]}`,
+      location: `${selectedData.city}${s[1]} ${s[0]}`,
       details: `${t("表定時間 {time}（{route}）", { time: scheduleRange(s), route: s[8] })}\n${t("資料來源：臺北市資料大平臺")}\nhttps://tpe-trash-countdown.sectools.tw/`
     });
     return { label: types.length === 1 && groups.size > 1 ? types[0].label : "", url: `https://calendar.google.com/calendar/render?${params}` };
@@ -1299,6 +1644,6 @@ init().catch(() => {
   $("stops").innerHTML = `<div class="hint">${esc(t("資料載入失敗，請檢查網路。"))}<br><button class="btn map" onclick="location.reload()">${esc(t("重新載入"))}</button></div>`;
 });
 </script>
-<script src="assets/ntpc.js?v=b15254c43b3f" defer></script>
+<script src="assets/ntpc.js?v=73a980720529" defer></script>
 </body>
 </html>

@@ -25,6 +25,8 @@ for url in urls:
     canonical = re.search('<link rel="canonical" href="(.*?)"', src)[1]
     assert url == canonical, (path, canonical, url)
     body = src.split("<body>")[1].split("<script>")[0]
+    if path != Path("privacy/index.html"):
+        assert re.search(r'<a href="(?:\.\./)*privacy/"', body), ("missing privacy link", path)
     for href in re.findall('href="([^"]+)"', body):
         loc = urlsplit(urljoin(site if "<base" in src else url, html.unescape(href)))
         if loc.netloc != urlsplit(site).netloc:

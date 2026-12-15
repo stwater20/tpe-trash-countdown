@@ -10,6 +10,7 @@
       count: "找到 {total} 筆班次，顯示前 {shown} 筆。", all: "找到 {total} 筆班次。",
       offline: "目前離線，無法載入新北清運資料。", error: "暫時無法載入新北清運資料。",
       retry: "重新載入", source: "開啟新北倒垃圾", schedule: "表定時間",
+      live: "新北垃圾車即時位置",
     },
     en: {
       title: "Find New Taipei pickup stops", close: "Close", district: "District", choose: "Choose a district",
@@ -18,6 +19,7 @@
       count: "Showing {shown} of {total} scheduled pickups.", all: "Scheduled pickups found: {total}.",
       offline: "You’re offline. New Taipei pickup data isn’t available.", error: "New Taipei pickup data couldn’t be loaded.",
       retry: "Try again", source: "Open the New Taipei site", schedule: "Scheduled time",
+      live: "Live New Taipei garbage truck map",
     },
     vi: {
       title: "Tìm điểm thu gom ở Tân Bắc", close: "Đóng", district: "Quận", choose: "Chọn quận",
@@ -26,6 +28,7 @@
       count: "Hiển thị {shown} trong số {total} chuyến.", all: "Tìm thấy {total} chuyến.",
       offline: "Không có kết nối mạng để tải dữ liệu thu gom của Tân Bắc.", error: "Tạm thời không tải được dữ liệu thu gom của Tân Bắc.",
       retry: "Thử lại", source: "Mở trang thu gom Tân Bắc", schedule: "Giờ theo lịch",
+      live: "Vị trí xe thu gom Tân Bắc theo thời gian thực",
     },
     id: {
       title: "Cari titik pengangkutan di New Taipei", close: "Tutup", district: "Distrik", choose: "Pilih distrik",
@@ -34,11 +37,13 @@
       count: "Menampilkan {shown} dari {total} jadwal.", all: "Ditemukan {total} jadwal pengangkutan.",
       offline: "Anda sedang offline. Data pengangkutan New Taipei tidak dapat dimuat.", error: "Data pengangkutan New Taipei tidak dapat dimuat saat ini.",
       retry: "Coba lagi", source: "Buka situs New Taipei", schedule: "Waktu terjadwal",
+      live: "Lokasi terkini truk sampah New Taipei",
     },
   };
   const copy = translations[LANG] || translations.zh;
 
   const site = `${NTPC_SITE}/?utm_source=tpe-trash&utm_medium=referral&utm_campaign=search`;
+  const liveMap = "https://crd-rubbish.epd.ntpc.gov.tw/dispPageBox/Ntpcepd/NtpMP.aspx?ddsPageID=MAP";
   const dialog = document.createElement("dialog");
   if (typeof dialog.showModal !== "function") {
     opener.addEventListener("click", () => location.assign(site));
@@ -60,6 +65,7 @@
   dialog.innerHTML = `
     <div class="ntpc-panel">
       <div class="ntpc-title"><h2 id="ntpcTitle">${copy.title}</h2><button type="button" id="ntpcClose" class="ntpc-close" aria-label="${copy.close}">×</button></div>
+      <a id="ntpcLive" class="ntpc-live" href="${liveMap}" target="_blank" rel="noopener noreferrer">${copy.live} ↗</a>
       <div class="ntpc-fields">
         <label>${copy.district}<select id="ntpcDistrict" disabled></select></label>
         <label>${copy.keyword}<input type="search" id="ntpcQuery" placeholder="${copy.placeholder}" disabled></label>
@@ -192,6 +198,7 @@
     request++;
     activeStops = null;
     results.replaceChildren();
+    opener.focus({ preventScroll: true });
   });
   district.addEventListener("change", chooseDistrict);
   query.addEventListener("input", () => {

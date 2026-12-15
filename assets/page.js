@@ -61,10 +61,13 @@
   const rows = [...document.querySelectorAll("table.stops tbody tr")].map(tr => {
     const times = tr.cells[0].querySelectorAll("span");
     const start = toMin(times[0].textContent);
+    const address = tr.cells[1].textContent;
+    const prefix = tr.cells[1].querySelector(".city")?.textContent || "";
+    const [village, route] = [...tr.cells[2].querySelectorAll("span")].map(el => el.textContent);
     return {
       tr, start, end: times[1] ? toMin(times[1].textContent) : null,
       days: tr.dataset.days.split(" "),
-      key: norm(tr.cells[1].textContent + tr.cells[2].firstChild.textContent)
+      key: norm([address, prefix + village + address.slice(prefix.length), route].join("|"))
     };
   });
 
@@ -76,11 +79,15 @@
       tr.classList.remove("next");
       tr.querySelector(".badge").remove();
     });
-    let next = Infinity, shown = 0;
+    let next = Infinity, shown = 0, unconfirmed = 0;
     const active = [];
     for (const row of rows) {
       if (row.tr.hidden) continue;
       shown++;
+      if (row.tr.hasAttribute("data-unconfirmed")) {
+        unconfirmed++;
+        continue;
+      }
       const end = Math.max(row.start + 1, row.end);
       const yesterday = (day + 6) % 7;
       const previous = end > 1440 + nowMin && row.days.some(flags => flags[yesterday] === "1");
@@ -102,13 +109,15 @@
       if (items.length !== types.length) badge.textContent += "\n僅" + items.join("、");
       row.tr.classList.add("next");
       row.tr.cells[0].append(badge);
-      if (!target || atStop) target = row.tr;
+      if (!target || (atStop && !target.active)) {
+        target = { tr: row.tr, active: atStop, label: badge.textContent.split("\n")[0] + " " + row.tr.cells[0].firstChild.textContent };
+      }
     }
     jump.hidden = !target;
-    if (target) jump.textContent = "查看" + target.querySelector(".badge").textContent.split("\n")[0] + " ↓";
+    if (target) jump.textContent = target.label + " ↓";
     const count = document.getElementById("filterCount");
-    const label = filter.value.trim() ? "符合 " + shown + " 班，共 " + rows.length + " 班" : "共 " + rows.length + " 班";
-    const text = shown && !target ? label + " · 今天已無表定班次" : label;
+    const label = filter.value.trim() ? "符合 " + shown + " 班" : "共 " + rows.length + " 班";
+    const text = !shown || target ? label : label + (unconfirmed ? " · 部分收運項目待確認" : " · 今天已無表定班次");
     if (count.textContent !== text) count.textContent = text;
   }
 
@@ -127,27 +136,73 @@
     markNext(day, nowMin);
   }
   if (filter) {
-    filter.hidden = false;
+    const search = filter.closest(".stop-search");
+    const clear = document.getElementById("clearFilter");
+    const back = document.getElementById("backToSearch");
     const empty = document.getElementById("filterEmpty");
+    search.hidden = jump.parentElement.hidden = back.hidden = false;
+    let query;
     function applyFilter() {
-      const terms = filter.value.split(/\s+/).map(norm).filter(Boolean);
+      if (query === filter.value) return;
+      query = filter.value;
+      const terms = query.split(/\s+/).map(norm).filter(Boolean);
       let shown = 0;
       for (const { tr, key } of rows) {
-        tr.hidden = !terms.every(term => key.includes(term));
+        const hide = !terms.every(term => key.includes(term));
+        if (tr.hidden !== hide) tr.hidden = hide;
         if (!tr.hidden) shown++;
       }
+      clear.hidden = !query;
       empty.hidden = shown > 0;
       list.hidden = !shown;
       list.scrollTop = 0;
       refresh();
     }
+
+    function reveal(element) {
+      const behavior = matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
+      element.scrollIntoView({ block: "start", behavior });
+    }
+    function clearSearch() {
+      filter.value = "";
+      applyFilter();
+      filter.focus({ preventScroll: true });
+    }
+    // 先定位表格內的班次，再移動整頁，避免巢狀捲動把目標藏到固定表頭下方。
     jump.addEventListener("click", () => {
       if (!target) return;
-      target.scrollIntoView({ block: "center" });
-      target.querySelector("a").focus({ preventScroll: true });
+      target.tr.querySelector("a").focus({ preventScroll: true });
+      const header = list.querySelector("thead").getBoundingClientRect();
+      list.scrollTop += target.tr.getBoundingClientRect().top - header.bottom;
+      const fullHeight = list.getBoundingClientRect().bottom - search.getBoundingClientRect().top;
+      reveal(fullHeight + 24 <= window.innerHeight ? search : list);
+    });
+    back.addEventListener("click", () => {
+      filter.focus({ preventScroll: true });
+      reveal(search);
+    });
+    clear.addEventListener("click", clearSearch);
+    // 手機鍵盤展開前就把搜尋欄和第一筆結果一起帶到視窗內。
+    filter.addEventListener("click", () => {
+      if (matchMedia("(pointer: coarse)").matches && search.getBoundingClientRect().top > innerHeight / 3) {
+        reveal(search);
+      }
+    });
+    filter.addEventListener("keydown", event => {
+      if (event.isComposing) return;
+      if (event.key === "Escape" && filter.value) {
+        event.preventDefault();
+        clearSearch();
+      } else if (event.key === "Enter" && !list.hidden) {
+        event.preventDefault();
+        list.focus({ preventScroll: true });
+        reveal(search);
+      }
     });
     filter.addEventListener("input", applyFilter);
     applyFilter();
+    window.addEventListener("pageshow", applyFilter);
+    if (location.hash === "#filter") search.scrollIntoView({ block: "start" });
   } else refresh();
 
   // 開著頁面等垃圾車時跨分鐘及跨午夜也要更新。
