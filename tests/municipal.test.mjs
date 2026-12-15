@@ -93,6 +93,7 @@ test("Taichung rejects CSV damage outside the confirmed empty departure exceptio
   const sunday = csvRecord(Object.values({ ...row, r_d7_time_s: "23:15" }));
   assert.throws(() => parse("taichung", `${header}\r\n${sunday.slice(0, -1)}`), /Unclosed quoted CSV field/);
   assert.throws(() => parse("taichung", `${header.replace("r_d7_time_e", "unknown")}\r\n${record}`), /CSV headers/);
+  assert.throws(() => parse("taichung", JSON.stringify([{ ...row, g_d1_time_e: "17:62" }])), /Too many.*invalid times/);
 });
 
 test("district and category losses fail closed even if the citywide schedule is large enough", () => {

@@ -8,6 +8,7 @@ globalThis.MunicipalFeed = (() => {
   const WEEKDAYS = "日一二三四五六";
   const CAUTION = /暫停|停收|停駛|不收|隔週/;
   const TOTAL_MINIMUM = { tainan: 13500, taichung: 35000 };
+  const STOP_ORDER = [1, 0, 2, 8, 9, 10, 3, 4, 5, 6, 7];
 
   // Dec. 2026 verified snapshot counts: total, garbage, recycling per district.
   // A substantial district or service loss invalidates the whole feed, even when the
@@ -217,7 +218,7 @@ globalThis.MunicipalFeed = (() => {
   }
 
   function compareStops(a, b) {
-    for (const key of [1, 0, 2, 8, 9, 10, 3, 4, 5, 6, 7]) {
+    for (const key of STOP_ORDER) {
       const difference = key === 3 || key === 4 ? (a[key] ?? 0) - (b[key] ?? 0) :
         compareText(a[key] ?? "", b[key] ?? "");
       if (difference) return difference;
@@ -247,7 +248,7 @@ globalThis.MunicipalFeed = (() => {
     if (unique.size < TOTAL_MINIMUM[slug]) throw new Error(`Incomplete ${slug} schedule (${unique.size} stops)`);
     for (const [district, expected] of Object.entries(baseline)) {
       const actual = counts.get(district);
-      if (!actual || expected.some((amount, i) => actual[i] < Math.ceil(amount * 0.70))) {
+      if (!actual || expected.some((amount, i) => actual[i] < Math.ceil(amount * 7 / 10))) {
         throw new Error(`Incomplete ${slug} service coverage in ${district}`);
       }
     }
