@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""由 data/*.json 產生各行政區、各里的靜態查詢頁與 sitemap.xml（只用標準函式庫）。
+"""由 data/*.json 產生各行政區、各里、跨里道路的靜態查詢頁與 sitemap.xml。
 
 讓搜尋引擎直接索引「大安區民輝里垃圾車時間」這類長尾關鍵字；
 每個清運點連回首頁的可分享網址（#行政區~里~stopKey），開啟即顯示倒數與日曆。
@@ -7,9 +7,14 @@
 import json
 import re
 import shutil
+import sys
 from html import escape
 from pathlib import Path
 from urllib.parse import quote
+
+# 自動更新工作會提交產生的檔案，避免把 Python 模組快取也納入。
+sys.dont_write_bytecode = True
+from guides import build_guides
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = "https://tpe-trash-countdown.sectools.tw/"
@@ -23,6 +28,10 @@ VILLAGE_REDIRECTS = {"內湖區": {"瑞元里": "湖元里"}}
 ROMAN = {"中正區": "Zhongzheng", "大同區": "Datong", "中山區": "Zhongshan", "松山區": "Songshan", "大安區": "Da'an", "萬華區": "Wanhua",
          "信義區": "Xinyi", "士林區": "Shilin", "北投區": "Beitou", "內湖區": "Neihu", "南港區": "Nangang", "文山區": "Wenshan"}
 WD = "日一二三四五六"
+WEEK = (1, 2, 3, 4, 5, 6, 0)
+REGULAR = "0110111"
+SERVICES = ("一般垃圾", "資源回收", "廚餘")
+GUIDES = (("停收日曆", "查停收日曆"), ("資源回收", "看資源回收分類"), ("垃圾車提醒", "設定垃圾車提醒"))
 _ICONS = {
     "truck": '<path d="M2.5 6.5h11v10h-11zM13.5 9.5h4.2l3.3 3.8v3.2h-7.5"/><circle cx="7" cy="17.5" r="2"/><circle cx="17" cy="17.5" r="2"/>',
     "calendar": '<rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>',
@@ -52,6 +61,7 @@ def app_hash(city, stop):
 
 def page(title, description, canonical, depth, body, ld, attrs=""):
     up = "../" * depth
+    metadata = json.dumps(ld, ensure_ascii=False).replace("<", "\\u003c")
     return f"""<!DOCTYPE html>
 <html lang="zh-Hant-TW">
 <head>
@@ -73,25 +83,24 @@ def page(title, description, canonical, depth, body, ld, attrs=""):
 <link rel="apple-touch-icon" href="{up}assets/icon-180.png">
 <link rel="manifest" href="{up}manifest.webmanifest">
 <link rel="stylesheet" href="{up}assets/page.css">
-<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
+<script type="application/ld+json">{metadata}</script>
 <script src="{up}assets/page.js" defer></script>
 </head>
 <body>
 <main class="wrap"{attrs}>
 <nav class="top" aria-label="網站導覽"><a href="{up}"><img class="mark" src="{up}assets/icon.svg" alt="" width="30" height="30"> 台北倒垃圾</a></nav>
 {body}
-<footer>資料來源：<a href="https://data.taipei/dataset/detail?id=6bb3304b-4f46-4bb0-8cd1-60c66dcd1cae" rel="noopener">臺北市資料大平臺「臺北市垃圾車點位路線資訊」</a>，每月自動更新。表定時間僅供參考，實際以現場為準；颱風、節慶停收請看<a href="https://www.dep.gov.taipei/" rel="noopener">環保局公告</a>。<br>由 <a href="https://sectools.tw/tools">sectools.tw</a> 製作的生活小工具・姊妹站：<a href="https://ntpc-trash-countdown.sectools.tw/">新北市垃圾車時間查詢</a></footer>
+<footer>表定時間僅供參考，實際以現場為準。颱風、節慶停收請看<a href="https://www.dep.gov.taipei/" rel="noopener">環保局公告</a>。<br>由 <a href="https://sectools.tw/tools">sectools.tw</a> 製作的生活小工具・姊妹站 <a href="https://ntpc-trash-countdown.sectools.tw/">新北市垃圾車時間查詢</a></footer>
 </main>
 </body>
 </html>
 """
 
 
-RULES = f"""<div class="rules">
-<div><b>{icon("calendar")}週三、週日停收</b>一般垃圾、資源回收、廚餘皆停收。</div>
-<div><b>{icon("recycle")}資源回收分類</b>週一、五收平面類（紙類、衣物）；週二、四、六收立體類（瓶罐、容器）。</div>
-<div><b>{icon("leaf")}廚餘</b>與垃圾車同時段收運，生廚餘、熟廚餘分開投入。</div>
-</div>"""
+def guide_links(depth):
+    up = "../" * depth
+    links = "".join(f'<a href="{up}{quote(path)}/">{label}</a>' for path, label in GUIDES)
+    return f'<nav class="guide-links" aria-label="收運指南">{links}</nav>'
 
 
 def breadcrumbs(items):
@@ -105,38 +114,100 @@ def breadcrumbs(items):
     }
 
 
-def stop_rows(city, stops, depth):
+def departure(stop):
+    return stop[9] if len(stop) > 9 else None
+
+
+def weekdays(flags):
+    days = [WD[d] for d in WEEK if flags[d] == "1"]
+    return "週" + "、".join(days) if days else "不收"
+
+
+def schedule_note(stop):
+    """只對偏離一般時刻表的班次逐項說明，包含只收資源回收的清運點。"""
+    if len(stop) > 10 and stop[10]:
+        return '<small>星期備註未註明收運項目，請向清潔隊確認。</small>'
+    flags = stop[5:8]
+    if all(f == REGULAR for f in flags):
+        return ""
+    if len(set(flags)) == 1:
+        return f'<small>收運日 {weekdays(flags[0])}</small>'
+    return "".join(f"<small>{name} {weekdays(flag)}</small>" for name, flag in zip(SERVICES, flags))
+
+
+def schedule_text(stops):
+    flags = {f for s in stops for f in s[5:8]}
+    if flags == {REGULAR}:
+        return "一般垃圾、資源回收與廚餘每週一、二、四、五、六收運，週三、週日停收。"
+    if REGULAR not in flags:
+        return "各班收運日與收運項目請看路線欄。"
+    return "一般班次每週一、二、四、五、六收運，週三、週日停收。不同的收運日與項目另列於各班路線下方。"
+
+
+def stop_table(city, stops, depth):
     up = "../" * depth
     rows = []
     for s in sorted(stops, key=lambda s: (s[2], s[0])):
+        key = app_hash(city, s)
+        leave = f'<small>離站 <span>{esc(departure(s))}</span></small>' if departure(s) else ""
         rows.append(
-            f'<tr><td class="t">{esc(s[2])}</td><td>{esc(s[0])}</td>'
-            f'<td class="r">{esc(s[8])}</td>'
-            f'<td><a href="{up}{app_hash(city, s)}">倒數＋日曆 →</a></td></tr>'
+            f'<tr data-days="{esc(" ".join(s[5:8]))}"><td class="t"><span>{esc(s[2])}</span>{leave}</td>'
+            f'<td>{esc(s[0])}</td><td class="r">{esc(s[1] or "其他")} · {esc(s[8])}{schedule_note(s)}</td>'
+            f'<td class="actions"><a href="{up}{key}">倒數＋日曆</a><a href="{up}?map=1{key}">地圖</a></td></tr>'
         )
-    return (
-        '<table class="stops"><thead><tr><th>抵達</th><th>清運點</th><th class="r">路線車次</th><th>提醒</th></tr></thead><tbody>'
-        + "".join(rows)
-        + "</tbody></table>"
-    )
+    return f"""<section class="timetable" aria-labelledby="table-title">
+<h2 id="table-title">清運點與表定抵達時間</h2>
+<p class="lead">{schedule_text(stops)}</p>
+{overnight_note(stops)}
+<input type="search" id="filter" class="filter" placeholder="搜尋路名、門牌、里名或地標" aria-label="搜尋路名、門牌、里名或地標" hidden>
+<div class="result-bar"><span id="filterCount" role="status"></span><button type="button" id="jumpNext" hidden>跳至下一班 ↓</button></div>
+<p id="filterEmpty" class="lead" hidden>找不到符合的班次，試試只輸入路名或里名。</p>
+<div class="stop-list" role="region" aria-label="清運班次" tabindex="0">
+<table class="stops"><thead><tr><th>抵達</th><th>清運點</th><th class="r">里別與路線</th><th>查詢</th></tr></thead>
+<tbody>{"".join(rows)}</tbody></table></div></section>"""
+
+
+def week_summary(stops):
+    """每個服務日分開統計一般垃圾、回收和廚餘。時段沿用收運日，保留 24:xx。"""
+    result = []
+    for day in range(7):
+        active = [s for s in stops if any(flags[day] == "1" for flags in s[5:8])]
+        counts = [sum(s[i][day] == "1" for s in stops) for i in (5, 6, 7)]
+        result.append({
+            "counts": counts,
+            "first": min((s[2] for s in active), default=""),
+            "last": max((s[2] for s in active), default=""),
+            "end": max((departure(s) or s[2] for s in active), default=""),
+        })
+    return result
 
 
 def page_attrs(stops):
-    # 全部清運點的收運日相同時，才讓 page.js 顯示「今天有沒有收」
-    first, last = time_range(stops)
-    flag_sets = {f for s in stops for f in (s[5], s[6], s[7])}
-    flags = flag_sets.pop() if len(flag_sets) == 1 else ""
-    return f' data-flags="{esc(flags)}" data-first="{esc(first)}" data-last="{esc(last)}"'
+    week = json.dumps(week_summary(stops), separators=(",", ":"))
+    return f' data-week="{esc(week)}" data-count="{len(stops)}"'
 
 
 TODAY = '<p id="today" class="today" role="status" hidden></p>'
 
 
-def filter_box(placeholder):
-    return (
-        f'<input type="search" id="filter" class="filter" placeholder="{esc(placeholder)}" aria-label="{esc(placeholder)}" hidden>'
-        '<p id="filterEmpty" class="lead" hidden>沒有符合的項目，試試只輸入路名。</p>'
-    )
+def road_groups(city, stops):
+    """只採用地址開頭的主要道路，路口另一側和地標不推測歸屬。"""
+    pattern = re.compile(rf"^(?:[臺台]北市)?(?:{re.escape(city)})?([一-鿿]{{1,6}}?(?:大道|路|街))")
+    roads = {}
+    for stop in stops:
+        match = pattern.match(stop[0])
+        if match:
+            roads.setdefault(match[1], []).append(stop)
+    # 跨里且有足夠多的不同地址，避免一條路只有一兩班或重複同一里的資料。
+    return {road: rows for road, rows in sorted(roads.items())
+            if len({s[0] for s in rows}) >= 12 and len({s[1] for s in rows if s[1]}) >= 3}
+
+
+def road_links(roads, prefix=""):
+    if not roads:
+        return ""
+    links = "".join(f'<a href="{prefix}{quote(road)}/">{esc(road)}</a>' for road in roads)
+    return f'<h2>跨里道路時間表</h2><div class="roads">{links}</div>'
 
 
 def iso_date(updated):
@@ -146,7 +217,7 @@ def iso_date(updated):
 def source_line(updated):
     return (
         f'<p class="source">資料來源：<a href="{DATASET}" rel="noopener">臺北市資料大平臺「臺北市垃圾車點位路線資訊」</a>'
-        f'（臺北市政府環境保護局提供）・資料更新：{esc(updated)}・本站每月自動同步</p>'
+        f'（臺北市政府環境保護局提供）・資料更新：{esc(updated)}・本站每週自動同步</p>'
     )
 
 
@@ -167,8 +238,8 @@ def time_range(stops):
     return times[0], times[-1]
 
 
-def overnight_note(last):
-    if last.startswith("24:"):
+def overnight_note(stops):
+    if any((departure(s) or s[2]).startswith("24:") for s in stops):
         return '<p class="source">表定時間 24:xx 指同一收運班次的隔天凌晨，例如 24:11 是隔天 00:11。</p>'
     return ""
 
@@ -191,6 +262,39 @@ def write_village_redirect(city, old, new):
 """, "utf-8")
 
 
+def build_local(city, city_url, name, stops, updated, related, road=False):
+    """里與道路共用同一份時刻表，確保到離站、收運日和首頁深層連結一致。"""
+    url = f"{city_url}{quote(name)}/"
+    first, last = time_range(stops)
+    places = len({s[0] for s in stops})
+    count = f"{places} 個地址、{len(stops)} 班"
+    if road:
+        count = f"沿線跨 {len({s[1] for s in stops if s[1]})} 個里，共 {count}"
+        cta = f'<a class="cta" href="../#filter">{icon("locate")}搜尋{esc(city)}其他清運點</a>'
+    else:
+        cta = f'<a class="cta" href="../../#{quote(f"{city}~{name}", safe="")}">{icon("truck")}開啟垃圾車倒數</a>'
+    title = f"台北市{city}{name}垃圾車時間表｜{places} 個地址的清運時間與地圖"
+    desc = (f"台北市{city}{name}垃圾車幾點到？{count}，表定 {first}～{last} 抵達。"
+            "可搜尋門牌、里別與路線，看清運點地圖、下一班倒數或加入日曆。")
+    body = f"""<p class="crumb"><a href="../../">台北市</a> › <a href="../">{esc(city)}</a> › {esc(name)}</p>
+<h1>{esc(city)}{esc(name)}垃圾車時間表</h1>
+<p class="lead">{count}，表定 {esc(first)}～{esc(last)} 抵達。資料更新 {esc(updated)}</p>
+{TODAY}
+{stop_table(city, stops, 2)}
+{cta}
+{guide_links(2)}
+{related}
+{source_line(updated)}"""
+    ld = [
+        breadcrumbs([("台北市垃圾車時間查詢", SITE), (city, city_url), (name, url)]),
+        webpage_ld(title, url, updated),
+    ]
+    out = ROOT / city / name / "index.html"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(page(title, desc, url, 2, body, ld, page_attrs(stops)), "utf-8")
+    return url
+
+
 def main():
     index = json.loads((ROOT / "data/index.json").read_text("utf-8"))
     updated = index["updated"]
@@ -209,56 +313,37 @@ def main():
             villages.setdefault(s[1] or "其他", []).append(s)
         city_url = f"{SITE}{quote(city)}/"
         urls.append(city_url)
+        roads = road_groups(city, stops)
+        names = sorted(villages)
 
-        # ---- 各里頁 ----
-        names = sorted(villages, key=lambda v: v)
         for v in names:
-            vstops = villages[v]
-            first, last = time_range(vstops)
-            v_url = f"{city_url}{quote(v)}/"
-            urls.append(v_url)
-            title = f"{city}{v}垃圾車時間表｜{len(vstops)} 個清運點幾點到？"
-            desc = (
-                f"台北市{city}{v}垃圾車時間：共 {len(vstops)} 個清運點，表定 {first}～{last} 抵達。"
-                f"點選清運點即可看即時倒數、一鍵加入手機日曆提醒。週三、週日停收。"
-            )
-            others = [o for o in names if o != v]
-            body = f"""<p class="crumb"><a href="../../">台北市</a> › <a href="../">{esc(city)}</a> › {esc(v)}</p>
-<h1>{esc(city)}{esc(v)}垃圾車時間</h1>
-<p class="lead">共 {len(vstops)} 個清運點，表定 {esc(first)}～{esc(last)} 抵達。點「倒數＋日曆」可看下一班倒數、加入每週提醒。資料更新：{esc(updated)}</p>
-{TODAY}{overnight_note(last)}
-<a class="cta" href="../../#{quote(f'{city}~{v}', safe='')}">{icon("truck")}開啟即時倒數</a>
-{RULES}
-<h2>{esc(v)}清運點與抵達時間</h2>
-{filter_box("篩選路名、地標，例如：公園、二段")}
-{stop_rows(city, vstops, 2)}
-{source_line(updated)}
-<h2>{esc(city)}其他里</h2>
-<div class="links">{"".join(f'<a href="../{quote(o)}/">{esc(o)}</a>' for o in others)}</div>"""
-            ld = [
-                breadcrumbs([("台北市垃圾車時間查詢", SITE), (city, city_url), (v, v_url)]),
-                webpage_ld(title, v_url, updated),
-            ]
-            out = ROOT / city / v / "index.html"
-            out.parent.mkdir(parents=True, exist_ok=True)
-            out.write_text(page(title, desc, v_url, 2, body, ld, page_attrs(vstops)), "utf-8")
+            nearby = [r for r, rows in roads.items() if any(s[1] == v for s in rows)]
+            others = "".join(f'<a href="../{quote(o)}/">{esc(o)}</a>' for o in names if o != v)
+            related = road_links(nearby, "../") + f'<h2>{esc(city)}其他里</h2><div class="links">{others}</div>'
+            urls.append(build_local(city, city_url, v, villages[v], updated, related))
+
+        for road, rows in roads.items():
+            along = sorted({s[1] or "其他" for s in rows})
+            links = "".join(f'<a href="../{quote(v)}/">{esc(v)}</a>' for v in along)
+            related = f'<h2>{esc(road)}沿線各里時間表</h2><div class="links">{links}</div>'
+            urls.append(build_local(city, city_url, road, rows, updated, related, road=True))
 
         # ---- 行政區頁 ----
         first, last = time_range(stops)
-        title = f"{city}垃圾車時間查詢｜{len(names)} 個里、{len(stops)} 個清運點"
-        desc = (
-            f"台北市{city}垃圾車幾點到？{len(names)} 個里、{len(stops)} 個清運點的表定抵達時間（{first}～{last}），"
-            f"即時倒數、GPS 找最近清運點、加入手機日曆提醒。週三、週日停收。"
-        )
+        title = f"台北市{city}垃圾車時間查詢｜{len(names)} 個里、{len(stops)} 班清運路線與地圖"
+        desc = (f"台北市{city}垃圾車幾點到？搜尋路名、門牌或里名，查詢 {len(names)} 個里、{len(stops)} 班垃圾車"
+                f"的表定抵達時間（{first}～{last}）、清運點地圖、下一班倒數和日曆提醒。")
+        village_links = "".join(f'<a href="{quote(v)}/">{esc(v)}<span>{len(villages[v])} 班</span></a>' for v in names)
         body = f"""<p class="crumb"><a href="../">台北市</a> › {esc(city)}</p>
 <h1>{esc(city)}垃圾車時間查詢</h1>
-<p class="lead">{len(names)} 個里、{len(stops)} 個清運點，表定 {esc(first)}～{esc(last)} 收運。選你家的里，看每個清運點幾點到。資料更新：{esc(updated)}</p>
-{TODAY}{overnight_note(last)}
-<a class="cta" href="../#{quote(city, safe='')}">{icon("truck")}開啟即時倒數與定位</a>
-{RULES}
-<h2>選擇里別</h2>
-{filter_box("篩選里名")}
-<div class="links" id="villages">{"".join(f'<a href="{quote(v)}/">{esc(v)}<span>{len(villages[v])} 點</span></a>' for v in names)}</div>
+<p class="lead">{len(names)} 個里、{len(stops)} 班垃圾車，表定 {esc(first)}～{esc(last)} 抵達。資料更新 {esc(updated)}</p>
+{TODAY}
+<nav class="shortcuts" aria-label="依地點瀏覽"><a href="#villages">選擇里別 ↓</a><a href="../#{quote(city, safe='')}">{icon("locate")}定位找附近清運點</a></nav>
+{stop_table(city, stops, 1)}
+{guide_links(1)}
+{road_links(roads)}
+<h2 id="villages-title">選擇里別</h2>
+<div class="links" id="villages">{village_links}</div>
 {source_line(updated)}
 <h2>其他行政區</h2>
 <div class="links">{"".join(f'<a href="../{quote(o["name"])}/">{esc(o["name"])}</a>' for o in index["cities"] if o["name"] != city)}</div>"""
@@ -271,16 +356,13 @@ def main():
                     "name": f"{city}垃圾車幾點來？",
                     "acceptedAnswer": {
                         "@type": "Answer",
-                        "text": f"{city}共 {len(stops)} 個清運點，表定抵達時間介於 {first} 到 {last}，各清運點時間不同，可在本頁選里查詢。",
+                        "text": f"{city}共 {len(stops)} 班垃圾車，表定抵達時間介於 {first} 到 {last}，可依路名、門牌或里名查詢。",
                     },
                 },
                 {
                     "@type": "Question",
                     "name": f"{city}垃圾車哪幾天停收？",
-                    "acceptedAnswer": {
-                        "@type": "Answer",
-                        "text": "台北市每週三、週日停收垃圾、資源回收與廚餘；週一、五回收平面類，週二、四、六回收立體類。",
-                    },
+                    "acceptedAnswer": {"@type": "Answer", "text": schedule_text(stops)},
                 },
             ],
         }
@@ -291,6 +373,7 @@ def main():
                 write_village_redirect(city, old, new)
 
     urls.append(build_today(index, updated))
+    urls.extend(build_guides(ROOT, SITE, page, updated))
     bins_url = build_bins()
     if bins_url:
         urls.append(bins_url)
@@ -299,49 +382,55 @@ def main():
     lastmod = iso_date(updated)
     sitemap = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for u in urls:
-        sitemap.append(f"  <url><loc>{esc(u)}</loc><lastmod>{lastmod}</lastmod></url>")
+        # 清潔箱的上游資料與垃圾車不同步。
+        stamp = iso_date(json.loads((ROOT / "data/bins.json").read_text("utf-8"))["updated"]) if u == bins_url else lastmod
+        sitemap.append(f"  <url><loc>{esc(u)}</loc><lastmod>{stamp}</lastmod></url>")
     sitemap.append("</urlset>")
     (ROOT / "sitemap.xml").write_text("\n".join(sitemap) + "\n", "utf-8")
     print(f"built {len(urls) - 1} pages")
 
 
 def build_today(index, updated):
-    """「今天有垃圾車嗎」：完全由每週固定規則與現有資料產生，今天／明天的狀態由 page.js 依台北時間計算。"""
+    """週表反映各班次實際收運項目，今天／明天的狀態由 page.js 依台北時間計算。"""
     all_stops, per_city = [], []
     for c in index["cities"]:
         stops = json.loads((ROOT / f"data/{c['name']}.json").read_text("utf-8"))["stops"]
         all_stops.extend(stops)
         per_city.append((c["name"], stops))
     first, last = time_range(all_stops)
-    flag_sets = {s[5] for s in all_stops}
-    garbage = flag_sets.pop() if len(flag_sets) == 1 else ""
-    recycle_sets = {s[6] for s in all_stops}
-    recycle = recycle_sets.pop() if len(recycle_sets) == 1 else ""
-    kind = lambda d: "平面類（紙類、衣物）" if d in (1, 5) else "立體類（瓶罐、容器）"
+    week = week_summary(all_stops)
     rows = []
-    for d in [1, 2, 3, 4, 5, 6, 0]:
-        g = "有收" if garbage and garbage[d] == "1" else ("停收" if garbage else "依清運點而定")
-        rc = (kind(d) if recycle[d] == "1" else "停收") if recycle else "依清運點而定"
-        cls = "" if g == "有收" else ' class="off"'
-        rows.append(f'<tr data-wd="{d}"{cls}><th>週{WD[d]}</th><td>{g}</td><td>{g}</td><td>{rc}</td></tr>')
+    for d in WEEK:
+        counts = week[d]["counts"]
+        # 直接列出服務班次數，少數例外不會掩蓋大多數班次的例行停收。
+        g, rc, food = (f"{n:,} 班" if n else "停收" for n in counts)
+        if counts[1] and d in (1, 2, 4, 5, 6):
+            rc += " · 平面類" if d in (1, 5) else " · 立體類"
+        cls = "" if any(counts) else ' class="off"'
+        rows.append(f'<tr data-wd="{d}"{cls}><th>週{WD[d]}</th><td>{g}</td><td>{food}</td><td>{rc}</td></tr>')
     city_rows = "".join(
         f'<tr><td><a href="../{quote(name)}/">{esc(name)}</a></td><td>{len(stops)}</td><td class="t">{esc(time_range(stops)[0])}～{esc(time_range(stops)[1])}</td></tr>'
         for name, stops in per_city
     )
     url = f"{SITE}{quote(TODAY_DIR)}/"
     title = "台北市今天有垃圾車嗎？今天、明天收運狀態與時間｜台北倒垃圾"
-    desc = (f"台北市今天有垃圾車嗎？依台北時間自動顯示今天、明天有沒有收垃圾、廚餘與資源回收（平面類／立體類），"
-            f"全市 12 區 {len(all_stops):,} 個清運點表定 {first}～{last}。週三、週日停收。")
+    desc = (f"台北市今天有垃圾車嗎？依台北時間顯示今天、明天一般垃圾、廚餘與資源回收的表定班次，"
+            f"可查全市 12 區 {len(all_stops):,} 班垃圾車與各清運點時間。")
+    regular = "一般班次每週一、二、四、五、六收運，週三、週日停收。部分班次的收運日與項目不同，請查各清運點。"
+    recycling = "例行資源回收每週一、五收平面類，週二、四、六收立體類。"
     body = f"""<p class="crumb"><a href="../">台北市</a> › 今天有垃圾車嗎</p>
 <h1>台北市今天有垃圾車嗎？</h1>
-<p class="lead">台北市垃圾車每週一、二、四、五、六收運，週三、週日停收。下方依台北時間自動顯示今天和明天的狀態；全市 12 區 {len(all_stops):,} 個清運點，表定 {esc(first)}～{esc(last)}。</p>
-{TODAY}{overnight_note(last)}
+<p class="lead">{regular}全市表定 {esc(first)}～{esc(last)} 抵達。</p>
+{TODAY}
 <p id="tomorrow" class="today" role="status" hidden></p>
+{overnight_note(all_stops)}
 <a class="cta" href="../">{icon("truck")}查我家清運點的下一班倒數</a>
+{guide_links(1)}
 <h2>一週收運表</h2>
+<p class="lead">{recycling}數字為各類別的表定清運班次，同一班車可收多種項目。</p>
 <table class="week"><thead><tr><th>星期</th><th>一般垃圾</th><th>廚餘</th><th>資源回收</th></tr></thead><tbody>{"".join(rows)}</tbody></table>
 <h2>各區表定收運時間</h2>
-<table><thead><tr><th>行政區</th><th>清運點</th><th>表定時間</th></tr></thead><tbody>{city_rows}</tbody></table>
+<table><thead><tr><th>行政區</th><th>班次</th><th>表定抵達</th></tr></thead><tbody>{city_rows}</tbody></table>
 <h2>颱風、連假也會收嗎？</h2>
 <p class="lead">颱風、春節、國定假日等特殊情況可能調整收運，請以<a href="https://www.dep.gov.taipei/" rel="noopener">臺北市政府環境保護局公告</a>為準。本站顯示的是表定時間，不是車輛即時位置。</p>
 {source_line(updated)}"""
@@ -350,9 +439,9 @@ def build_today(index, updated):
         "@type": "FAQPage",
         "mainEntity": [
             {"@type": "Question", "name": "台北市今天有垃圾車嗎？",
-             "acceptedAnswer": {"@type": "Answer", "text": f"台北市垃圾車每週一、二、四、五、六收運，週三、週日停收；各清運點表定 {first}～{last} 抵達。"}},
+             "acceptedAnswer": {"@type": "Answer", "text": f"{regular}全市表定 {first}～{last} 抵達。"}},
             {"@type": "Question", "name": "台北市資源回收哪天收什麼？",
-             "acceptedAnswer": {"@type": "Answer", "text": "週一、五收平面類（紙類、衣物），週二、四、六收立體類（瓶罐、容器），週三、週日停收。"}},
+             "acceptedAnswer": {"@type": "Answer", "text": recycling}},
             {"@type": "Question", "name": "颱風天或連假台北市有垃圾車嗎？",
              "acceptedAnswer": {"@type": "Answer", "text": "颱風、春節、國定假日等特殊情況可能調整收運，請以臺北市政府環境保護局公告為準。"}},
         ],

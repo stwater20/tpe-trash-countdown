@@ -33,6 +33,11 @@
   const status = text => { $("binStatus").textContent = text; };
   const btn = $("binGeo"), label = btn.innerHTML;
   btn.addEventListener("click", () => {
+    const policy = document.permissionsPolicy || document.featurePolicy;
+    if (policy?.allowsFeature && !policy.allowsFeature("geolocation")) {
+      status("此頁的安全設定暫未開放定位。請改用下方的行政區或路名查詢。");
+      return;
+    }
     if (!navigator.geolocation) { status("此瀏覽器不支援定位，請改用下方的行政區清單。"); return; }
     btn.disabled = true; btn.textContent = "正在取得位置…";
     navigator.geolocation.getCurrentPosition(pos => {

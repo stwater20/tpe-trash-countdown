@@ -12,10 +12,15 @@ jobs:
           node-version: 22
       - run: npm install --no-save playwright@1.58.2
       - run: node --check scripts/fetch-data.mjs
+      - run: node --test tests/fetch-data.test.mjs
       - run: python3 scripts/build-pages.py && test -z "$(git status --porcelain)"
+      - run: python3 tests/links.py
       - name: Run browser tests with the runner's Chrome
         run: |
           CHROME_PATH=$(command -v google-chrome)
           export CHROME_PATH
           node tests/smoke.cjs
+          node tests/journeys.cjs
+          node tests/map.cjs
+          node tests/ntpc.cjs
           node tests/offline.cjs

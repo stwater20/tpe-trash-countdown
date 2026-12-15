@@ -1,0 +1,21 @@
+.guide-card { margin:20px 0; padding:clamp(12px,3vw,26px); background:var(--card); border:1px solid var(--line); border-radius:18px; }
+.guide-card h2 { margin:12px 0 6px; font-size:18px; }
+.guide-card h2:first-child { margin-top:0; }
+.guide-card button,.guide-card input,.guide-card select { font:inherit; cursor:pointer; accent-color:var(--green); }
+.guide-card button { border:1px solid var(--line); border-radius:10px; min-height:44px; background:var(--card2); color:var(--green); font-weight:700; }
+.month-bar { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-bottom:14px; }
+.month-bar button { padding:0 12px; }
+.month-bar strong { flex:1; text-align:center; font-variant-numeric:tabular-nums; }
+.calendar { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:clamp(3px,1vw,9px); text-align:center; }
+.calendar span,.calendar small { display:block; font-size:12px; font-weight:500; }
+.calendar button { padding:6px 0; font-variant-numeric:tabular-nums; }
+.calendar .rest { background:var(--card); color:#8b5258; }
+.calendar [aria-current] { box-shadow:0 0 0 2px var(--green); }
+.calendar [aria-pressed=true],.guide-card .cta { background:var(--green); color:white; }
+#selection,#answer,#feedback { margin-top:14px; color:var(--green); font-weight:700; }
+#item,#lead { border:1px solid #9baea0; border-radius:10px; background:var(--card); padding:10px 12px; color:var(--text); }
+#item { display:block; width:100%; margin-top:8px; cursor:text; }
+.guide-card fieldset { border:none; margin-top:16px; }
+.guide-card label { display:inline-block; padding:8px 8px 8px 0; }
+.guide-card button:hover { border-color:var(--green); }
+.warn { display:block; }

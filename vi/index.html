@@ -5,7 +5,7 @@
 <base href="../">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Giờ xe rác Đài Bắc | Khi nào xe rác đến? Đếm ngược &amp; nhắc lịch 🚛</title>
-<meta name="description" content="Xe rác ở Đài Bắc mấy giờ đến? Tìm điểm thu gom gần nhất trong hơn 4.000 điểm ở 12 quận, xem đếm ngược theo giờ lịch và thêm lời nhắc hằng tuần vào lịch điện thoại. Miễn phí, không cần cài ứng dụng.">
+<meta name="description" content="Tra giờ xe rác tại 12 quận Đài Bắc. Tìm trên bản đồ hoặc theo tên đường, xem giờ đến và rời đi, ngày thu gom đồ tái chế và đặt lời nhắc hằng tuần.">
 <link rel="canonical" href="https://tpe-trash-countdown.sectools.tw/vi/">
 <link rel="alternate" hreflang="zh-Hant-TW" href="https://tpe-trash-countdown.sectools.tw/">
 <link rel="alternate" hreflang="en" href="https://tpe-trash-countdown.sectools.tw/en/">
@@ -38,7 +38,7 @@
   "name": "台北市垃圾車時間查詢",
   "alternateName": "台北市垃圾車倒數",
   "url": "https://tpe-trash-countdown.sectools.tw/vi/",
-  "description": "查詢台北市 12 區垃圾車時間：即時倒數下一班、GPS 找最近清運點、每週時刻表加入手機日曆提醒。",
+  "description": "查台北市 12 區垃圾車到站與離站時間，用地圖或定位找最近清運點，查看下一班倒數及設定每週日曆提醒。",
   "applicationCategory": "UtilityApplication",
   "operatingSystem": "Any",
   "inLanguage": "vi",
@@ -127,7 +127,24 @@ select,input[type=search] { width:100%; border:1px solid var(--line); background
 footer { border-top:1px solid var(--line); padding-top:22px; color:var(--muted); font-size:11px; line-height:1.9; }footer p { display:none; }
 @media(max-width:760px) { body { padding:0 18px 28px; }.topbar { padding:17px 0; }.top-meta { display:none; }.langs { margin-left:auto; }header { padding:32px 0 26px; }.has-favs header { display:none; }header { flex-direction:column; align-items:stretch; gap:14px; }.hero-art { flex:none; display:flex; align-items:center; gap:6px; text-align:left; }.hero-art .bubble { flex:1; font-size:13px; }.bubble::after { left:auto; right:-7px; top:50%; bottom:auto; margin-top:-6px; border-bottom:0; border-top:1px solid var(--line); }.hero-art .truck-art { flex:0 0 140px; width:140px; margin:0; }.rest-tag { display:none; }.empty-art { width:110px; }.btns .btn.map,.btns .btn.fav { flex:1 1 calc(50% - 4px); }.skyline { margin-top:28px; }header p { font-size:13px; }.workspace { grid-template-columns:1fr; gap:0; }#detail { position:static; }.empty-detail { min-height:220px; }.empty-icon { width:52px; height:52px; margin-bottom:15px; font-size:24px; }.panel,.result { padding:20px; border-radius:18px; }.notice { font-size:12px; }.share-site { flex-direction:column; align-items:flex-start; }.big { font-size:34px; }.fav-list { grid-template-columns:1fr; }.favs { margin:20px 0 20px; }.brand { font-size:15px; } }
 @media(prefers-reduced-motion:reduce) { * { scroll-behavior:auto!important; transition:none!important; } .truck-art *,.skyline * { animation:none!important; } .truck-art .note { opacity:1; } }
+.search-head,.locate-actions { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px; }
+.search-head .section-heading { margin:0; }
+#ntpcBtn { background:none; color:var(--green); padding:7px 0 7px 5px; border:none; font-weight:700; font-size:13px; }
+.locate-actions { display:grid; grid-template-columns:1.15fr 1fr; align-items:stretch; margin-bottom:0; }
+.locate-actions .btn { padding:12px 6px; font-size:14px; }
+#mapToggle { color:var(--green); background:var(--card2); border-color:var(--line); }
+#mapToggle[aria-expanded=true] { border-color:var(--green); }
+#stopMap { margin-top:12px; scroll-margin-top:16px; font-size:13px; }
+.stop-item .tcol { max-width:48%; }
+.stop-item .t { font-size:15px; }
+.stop-item .tcol.active { color:var(--yellow); background:var(--soon-bg); padding:3px 6px; border-radius:9px; }
+.fav-item .fav-time { font-size:20px; white-space:nowrap; }
+.fav-when { flex-wrap:wrap; }
+.quick-links { display:flex; flex-wrap:wrap; gap:4px 18px; font-size:14px; margin-top:14px; font-weight:600; }
+.quick-links a { padding:6px 0; text-underline-offset:4px; }
+@media(max-width:380px) { .stop-item .t { font-size:13px; }.stop-item { gap:6px; }.search-head { flex-wrap:wrap; } }
 </style>
+<link rel="stylesheet" href="assets/ntpc.css">
 </head>
 <body>
 <main class="wrap">
@@ -160,13 +177,20 @@ footer { border-top:1px solid var(--line); padding-top:22px; color:var(--muted);
   <div class="notice"><b data-i18n>Lưu ý</b><span data-i18n>Không thu gom vào Thứ 4 và Chủ nhật. Khi có bão hoặc ngày lễ, hãy xem <a href="https://www.dep.gov.taipei/" target="_blank" rel="noopener">thông báo của Sở Môi trường ↗</a></span></div>
   <div class="workspace"><div>
   <section class="panel" aria-labelledby="searchTitle">
-    <h2 class="section-heading" id="searchTitle"><span class="step">01</span> <span data-i18n>Tìm điểm thu gom</span></h2>
-    <button type="button" class="btn geo" id="geoBtn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span data-i18n>Tìm điểm gần tôi</span></button>
+    <div class="search-head">
+      <h2 class="section-heading" id="searchTitle"><span class="step">01</span> <span data-i18n>Tìm điểm thu gom</span></h2>
+      <button type="button" id="ntpcBtn" aria-haspopup="dialog" data-i18n>Tân Bắc</button>
+    </div>
+    <div class="locate-actions">
+      <button type="button" class="btn geo" id="geoBtn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span data-i18n>Vị trí của tôi</span></button>
+      <button type="button" class="btn" id="mapToggle" aria-controls="stopMap" aria-expanded="false" disabled><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6l7-3 6 3 7-3v15l-7 3-6-3-7 3zM9 3v15m6-12v15"/></svg><span data-i18n>Bản đồ điểm thu</span></button>
+    </div>
     <div id="geoMessage" class="geo-message" role="status" hidden></div>
     <div class="or" data-i18n>hoặc tìm thủ công</div>
     <div class="filters"><div><label class="field-label" for="city" data-i18n>Quận</label><select id="city"><option data-i18n>Đang tải…</option></select></div><div><label class="field-label" for="village" data-i18n>Phường (里)</label><select id="village" disabled><option data-i18n>Chọn quận trước</option></select></div></div>
     <label class="field-label" for="q" data-i18n>Tìm điểm (tên đường, địa danh bằng tiếng Trung)</label>
     <input type="search" id="q" placeholder="ví dụ: 中山北路, 公園 (công viên), 市場 (chợ)" disabled>
+    <div id="stopMap" hidden></div>
     <p id="status" role="status" data-i18n>Bấm “Tìm điểm gần tôi”, nhập tên đường hoặc chọn quận.</p>
     <label class="result-sort" id="sortLabel" hidden><input type="checkbox" id="sortNext"><span data-i18n>Sắp xếp theo lần thu gom tiếp theo</span></label>
     <div class="stops" id="stops"></div>
@@ -198,7 +222,7 @@ footer { border-top:1px solid var(--line); padding-top:22px; color:var(--muted);
     <div class="district-links">
       <a href="士林區/">Shilin 士林區</a><a href="大同區/">Datong 大同區</a><a href="大安區/">Da'an 大安區</a><a href="中山區/">Zhongshan 中山區</a><a href="中正區/">Zhongzheng 中正區</a><a href="內湖區/">Neihu 內湖區</a><a href="文山區/">Wenshan 文山區</a><a href="北投區/">Beitou 北投區</a><a href="松山區/">Songshan 松山區</a><a href="信義區/">Xinyi 信義區</a><a href="南港區/">Nangang 南港區</a><a href="萬華區/">Wanhua 萬華區</a>
     </div>
-    <p class="today-link"><a href="今天有垃圾車嗎/" data-i18n>Hôm nay có xe rác không? Xem tình trạng toàn thành phố (tiếng Trung) →</a></p>
+    <div class="quick-links"><a href="今天有垃圾車嗎/" data-i18n>Hôm nay có thu gom không?</a><a href="停收日曆/" data-i18n>Lịch nghỉ</a><a href="資源回收/" data-i18n>Phân loại tái chế</a><a href="垃圾車提醒/" data-i18n>nhac-xe-rac</a></div>
     <p class="today-link"><a href="行人清潔箱/" data-i18n>Thùng rác công cộng ở đâu? (chỉ rác nhỏ, tiếng Trung) →</a></p>
   </section>
 
@@ -221,13 +245,13 @@ footer { border-top:1px solid var(--line); padding-top:22px; color:var(--muted);
   </svg></div>
   <footer>
     <p style="max-width:560px;margin:0 auto 14px;" data-i18n>Trang này cung cấp <strong>giờ xe rác Đài Bắc</strong> cho cả 12 quận: giờ đến theo lịch của từng điểm thu gom. Xem <strong>khi nào xe rác đến</strong> và tải lời nhắc lịch hằng tuần (iPhone, Android, Google Calendar). Đài Bắc không thu gom vào Thứ 4 và Chủ nhật; tái chế loại phẳng vào Thứ 2/6, loại khối vào Thứ 3/5/7.</p>
-    <span data-i18n>Nguồn dữ liệu: </span><a href="https://data.taipei/dataset/detail?id=6bb3304b-4f46-4bb0-8cd1-60c66dcd1cae" target="_blank" rel="noopener">臺北市資料大平臺「臺北市垃圾車點位路線資訊」</a><span data-i18n> (cập nhật hằng tháng)</span><br>
+    <span data-i18n>Nguồn dữ liệu: </span><a href="https://data.taipei/dataset/detail?id=6bb3304b-4f46-4bb0-8cd1-60c66dcd1cae" target="_blank" rel="noopener">臺北市資料大平臺「臺北市垃圾車點位路線資訊」</a><span data-i18n> (kiểm tra hằng tuần)</span><br>
     <span data-i18n>Thực hiện: </span><a href="https://sectools.tw/tools" target="_blank" rel="noopener">sectools.tw</a>・<span id="updated"></span><span data-i18n>Giờ theo lịch chỉ để tham khảo, thực tế có thể khác. Ngày lễ và trường hợp đặc biệt theo thông báo chính thức. Vị trí chỉ dùng trên thiết bị này; điểm đã lưu nằm trong trình duyệt này.</span>
   </footer>
 </main>
 <div id="toast" class="toast" role="status" hidden><span></span><button type="button" aria-label="Đóng"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 
-<script>window.I18N_DICT={"vi": {"台北倒垃圾": "Xe rác Đài Bắc", "sectools.tw 生活小工具": "Công cụ tiện ích sectools.tw", "我的清運點": "ĐIỂM CỦA TÔI", "點卡片看詳細時刻與日曆": "Chạm vào thẻ để xem lịch chi tiết", "把時間留給生活": "DÀNH THỜI GIAN CHO CUỘC SỐNG", "倒垃圾，不必再追車。": "Đổ rác, không cần đuổi theo xe nữa.", "找到附近的清運點，掌握下一班時間。<br>收藏常用地點，讓每一天從容一點。": "Tìm điểm thu gom gần nhất và biết giờ xe rác đến.<br>Lưu điểm quen thuộc để mỗi ngày nhẹ nhàng hơn.", "把時間留給生活，倒垃圾的時間交給我提醒。": "Hãy dành thời gian cho cuộc sống — tôi sẽ nhắc bạn giờ đổ rác.", "每週 <b>三・日<\/b> 垃圾車休息": "Xe rác nghỉ <b>Thứ 4 & Chủ nhật<\/b>", "收運提醒": "Lưu ý", "週三、週日停收；特殊天候與節慶安排，請查看 <a href=\"https://www.dep.gov.taipei/\" target=\"_blank\" rel=\"noopener\">環保局公告 ↗<\/a>": "Không thu gom vào Thứ 4 và Chủ nhật. Khi có bão hoặc ngày lễ, hãy xem <a href=\"https://www.dep.gov.taipei/\" target=\"_blank\" rel=\"noopener\">thông báo của Sở Môi trường ↗<\/a>", "找一個清運點": "Tìm điểm thu gom", "或手動查詢": "hoặc tìm thủ công", "行政區": "Quận", "載入中⋯": "Đang tải…", "里別": "Phường (里)", "先選行政區": "Chọn quận trước", "按下次收運排序": "Sắp xếp theo lần thu gom tiếp theo", "搜尋清運點（路名、地標、里名）": "Tìm điểm (tên đường, địa danh bằng tiếng Trung)", "按「定位」、輸入路名，或選擇行政區開始查詢。": "Bấm “Tìm điểm gần tôi”, nhập tên đường hoặc chọn quận.", "此查詢需要 JavaScript，請啟用後重新整理。": "Công cụ này cần JavaScript. Hãy bật lên và tải lại trang.", "下一班，幾點到？": "Khi nào xe rác đến?", "按「定位」、輸入路名或選擇行政區，再點選清運點。<br>這裡會顯示倒數與每週收運時間。": "Dùng vị trí, nhập tên đường hoặc chọn quận, rồi chọn một điểm.<br>Đếm ngược và lịch hằng tuần sẽ hiện ở đây.", "各區垃圾車時間表": "Lịch xe rác theo quận", "不想操作？直接看你家那一區、那一里的完整清運時間。": "Muốn xem danh sách? Xem giờ của mọi điểm trong quận và phường (tiếng Trung).", "今天有垃圾車嗎？看全市今天的收運狀態 →": "Hôm nay có xe rác không? Xem tình trạng toàn thành phố (tiếng Trung) →", "覺得好用？分享給鄰居和家人，或到 GitHub 給顆星 ⭐<br>更多實用小工具：<a href=\"https://sectools.tw/tools\" target=\"_blank\" rel=\"noopener\">sectools.tw<\/a>・姊妹站 <a href=\"https://ntpc-trash-countdown.sectools.tw/\" target=\"_blank\" rel=\"noopener\">新北市垃圾車時間查詢<\/a>": "Thấy hữu ích? Chia sẻ với hàng xóm, gia đình hoặc tặng sao trên GitHub ⭐<br>Thêm công cụ: <a href=\"https://sectools.tw/tools\" target=\"_blank\" rel=\"noopener\">sectools.tw<\/a> · Trang chị em: <a href=\"https://ntpc-trash-countdown.sectools.tw/\" target=\"_blank\" rel=\"noopener\">Giờ xe rác Tân Bắc<\/a>", "本站提供<strong>台北市垃圾車時間查詢<\/strong>：涵蓋士林、大安、信義、內湖、中山、萬華、北投、松山、大同、中正、南港、文山全市 12 區的垃圾車路線與表定抵達時間。 查詢<strong>垃圾車幾點到<\/strong>，並可下載每週重複的日曆提醒（支援 iPhone、Android、Google 日曆），再也不會錯過垃圾車。 台北市每週三、週日停收；資源回收週一、五收平面類，週二、四、六收立體類。": "Trang này cung cấp <strong>giờ xe rác Đài Bắc<\/strong> cho cả 12 quận: giờ đến theo lịch của từng điểm thu gom. Xem <strong>khi nào xe rác đến<\/strong> và tải lời nhắc lịch hằng tuần (iPhone, Android, Google Calendar). Đài Bắc không thu gom vào Thứ 4 và Chủ nhật; tái chế loại phẳng vào Thứ 2/6, loại khối vào Thứ 3/5/7.", "資料來源：": "Nguồn dữ liệu: ", "（每月自動更新）": " (cập nhật hằng tháng)", "製作：": "Thực hiện: ", "表定時間僅供參考，實際以現場為準。節慶與特殊停收安排請以環保局公告為準。定位僅用於本機計算距離；收藏儲存在此瀏覽器。": "Giờ theo lịch chỉ để tham khảo, thực tế có thể khác. Ngày lễ và trường hợp đặc biệt theo thông báo chính thức. Vị trí chỉ dùng trên thiết bị này; điểm đã lưu nằm trong trình duyệt này.", "網站導覽": "Điều hướng", "例如：中山北路二段、公園、市場⋯": "ví dụ: 中山北路, 公園 (công viên), 市場 (chợ)", "分享到 Facebook": "Chia sẻ lên Facebook", "分享到 LINE": "Chia sẻ lên LINE", "分享到 Threads": "Chia sẻ lên Threads", "分享到 X": "Chia sẻ lên X", "關閉通知": "Đóng", "垃圾": "Rác", "資源回收": "Tái chế", "廚餘": "Rác thực phẩm", "🚛 台北市垃圾車倒數：查你家垃圾車幾點到，還能加進手機日曆提醒！（sectools.tw 生活小工具）": "🚛 Đếm ngược xe rác Đài Bắc: xem giờ xe đến nhà bạn và thêm nhắc nhở vào lịch điện thoại!", "iPhone／iPad：點 Safari 下方的「分享」按鈕 ⬆️，再選「加入主畫面」，就能像 App 一樣一鍵打開。": "iPhone/iPad: bấm nút Chia sẻ ⬆️ của Safari, rồi chọn “Thêm vào MH chính” để mở như ứng dụng.", "資料更新日：{date}・共 {n} 個清運點｜": "Cập nhật dữ liệu: {date} · {n} điểm | ", "請選擇": "Chọn…", "（{n} 點）": " ({n})", "獨立開啟網站 ↗": "Mở trang trực tiếp ↗", "改用手動查詢": "Tìm thủ công", "目前的開啟環境禁止使用定位。可嘗試獨立開啟網站；若仍無法定位，請改用手動查詢。": "Nơi mở trang này chặn định vị. Hãy mở trang trực tiếp hoặc tìm thủ công.", "本站目前的安全設定暫未開放定位。請先選擇行政區，再輸入路名查詢清運點。這不是你的裝置設定問題。": "Cài đặt bảo mật của trang hiện chưa cho phép định vị. Hãy chọn quận và tìm theo tên đường. Đây không phải lỗi thiết bị của bạn.", "定位需要安全連線，請開啟正式網站後再試。": "Định vị cần kết nối an toàn. Hãy mở trang chính thức và thử lại.", "此瀏覽器不支援定位，請改用行政區與路名查詢。": "Trình duyệt này không hỗ trợ định vị. Hãy tìm theo quận và tên đường.", "資料還在載入，請稍候再試。": "Dữ liệu đang tải, vui lòng thử lại sau giây lát.", "正在取得位置…": "Đang lấy vị trí…", "正在找附近的清運點…": "Đang tìm điểm gần đây…", "資料載入失敗，請檢查網路後再試。": "Không tải được dữ liệu. Kiểm tra mạng rồi thử lại.", "離你最近的 {n} 個清運點（直線距離）": "{n} điểm gần bạn nhất (khoảng cách đường thẳng)", "最近的清運點在 {d} 外，你可能不在台北市。可改用行政區與路名查詢。": "Điểm gần nhất cách {d} — có thể bạn không ở Đài Bắc. Hãy tìm theo quận và tên đường.", "尚未取得定位權限。請在瀏覽器的網站設定中允許位置存取；若在 App 內開啟，也可改用外部瀏覽器。": "Chưa được cấp quyền vị trí. Hãy cho phép trong cài đặt trang của trình duyệt, hoặc mở bằng trình duyệt bên ngoài.", "目前無法取得位置。請確認裝置已開啟定位服務，或改用路名搜尋。": "Không lấy được vị trí. Hãy bật dịch vụ định vị hoặc tìm theo tên đường.", "取得位置逾時。請確認定位服務與網路連線後再試，或改用手動查詢。": "Lấy vị trí quá thời gian. Kiểm tra định vị và mạng rồi thử lại, hoặc tìm thủ công.", "暫時無法定位，請稍後再試，或改用行政區與路名查詢。": "Tạm thời không định vị được. Thử lại sau hoặc tìm theo quận và tên đường.", "載入中…": "Đang tải…", "重新命名": "Đổi tên", "重新命名 {name}": "Đổi tên {name}", "移除": "Xóa", "移除此常用清運點": "Xóa điểm đã lưu này", "幫這個地點取個名字（例如：家、公司、爸媽家）": "Đặt tên cho nơi này (ví dụ: Nhà, Công ty, Nhà bố mẹ)", "已不在最新資料中": "Không còn trong dữ liệu mới", "目前無收運資訊": "Chưa có thông tin thu gom", "已過 {m} 分・可能還在路上": "Trễ {m} phút · có thể vẫn đang đến", "已從常用移除": "Đã xóa khỏi điểm đã lưu", "收好了！之後打開網站，第一眼就會看到它 ⭐": "Đã lưu! Lần sau mở trang, bạn sẽ thấy nó đầu tiên ⭐", "正在載入清運點…": "Đang tải các điểm…", "資料載入失敗，請檢查網路後重試。": "Không tải được dữ liệu. Kiểm tra mạng rồi thử lại.", "重新載入": "Tải lại", "全部里": "Tất cả phường", "這裡有 {n} 班": "{n} chuyến ở đây", "正在搜尋全台北市…": "Đang tìm khắp Đài Bắc…", "全台北市找到 {n} 個地點": "Tìm thấy {n} địa điểm ở Đài Bắc", "還有 {n} 個地點，請加上行政區或更多關鍵字": "Còn {n} địa điểm — hãy chọn quận hoặc thêm từ khóa", "找不到清運點 😢<br>試試只輸入路名，例如「復興南路」或「市場」": "Không tìm thấy điểm nào 😢<br>Thử chỉ nhập tên đường tiếng Trung, ví dụ 復興南路 hoặc 市場", "找到 {n} 個清運點": "Tìm thấy {n} điểm", "找到 {g} 個地點（共 {n} 個時段）": "Tìm thấy {g} địa điểm ({n} khung giờ)", "還有 {n} 個地點，請用搜尋縮小範圍": "Còn {n} địa điểm — hãy tìm để thu hẹp", "改搜全台北市": "Tìm khắp Đài Bắc", "今天": "Hôm nay", "明天": "Ngày mai", "後天（週{wd}）": "Ngày kia ({wd})", "{m}/{d}（週{wd}）": "{wd} {d}/{m}", "{m} 分 {s} 秒": "{m} phút {s} giây", "{h} 小時 {m} 分": "{h} giờ {m} phút", "{d} 天 {h} 小時": "{d} ngày {h} giờ", "還有 {m} 分": "còn {m} phút", "還有 {h} 小時 {m} 分": "còn {h} giờ {m} phút", "{d} 天後": "{d} ngày nữa", "平面類（紙類、衣物）": "loại phẳng (giấy, quần áo)", "立體類（瓶罐、容器）": "loại khối (chai, lon, hộp)", "此清運點目前無收運資訊": "Điểm này chưa có thông tin thu gom", "回收・{kind}": "Tái chế · {kind}", "一般垃圾": "Rác thường", "早安！今天垃圾車休息，你也慢慢來就好 ☕": "Chào buổi sáng! Hôm nay xe rác nghỉ, bạn cũng thong thả nhé ☕", "今天垃圾車休息，你也給自己放個小假吧 ☕": "Hôm nay xe rác nghỉ, bạn cũng nghỉ ngơi một chút nhé ☕", "早安！今天也慢慢來就好，倒垃圾的時間我幫你記著 🌤": "Chào buổi sáng! Cứ thong thả nhé, tôi sẽ nhớ giờ xe rác giúp bạn 🌤", "午安，忙了半天，記得喝口水、伸個懶腰 🍵": "Chào buổi chiều! Bận cả buổi rồi, nhớ uống nước và vươn vai nhé 🍵", "晚上好，辛苦一天了。倒完垃圾，就好好休息吧 🌙": "Chào buổi tối, một ngày vất vả rồi. Đổ rác xong thì nghỉ ngơi nhé 🌙", "夜深了，早點休息。明天的事，明天再說就好 ✨": "Khuya rồi, ngủ sớm nhé. Chuyện mai để mai tính ✨", "快到了！穿上拖鞋慢慢走，來得及的 🩴": "Sắp đến rồi! Mang dép đi thong thả, vẫn kịp mà 🩴", "車快到囉，記得帶鑰匙再出門 🔑": "Xe sắp đến, nhớ mang chìa khóa nhé 🔑", "準備出發！今天也把家照顧得很好 👍": "Đi thôi! Hôm nay bạn cũng chăm lo nhà cửa rất tốt 👍", "別急，車常常晚幾分鐘，深呼吸慢慢來 🌿": "Đừng vội, xe hay trễ vài phút, cứ hít thở nhé 🌿", "就算這班錯過了也沒關係，下一班還在，不用自責。": "Lỡ chuyến này cũng không sao, vẫn còn chuyến sau, đừng tự trách.", "今天也辛苦了，倒完垃圾就好好放鬆吧 🛋": "Hôm nay vất vả rồi, đổ rác xong thì thư giãn nhé 🛋", "一件小事做好，也是很棒的一天。": "Làm tốt một việc nhỏ cũng là một ngày tuyệt vời.", "照顧好家，也別忘了照顧自己 💚": "Chăm lo nhà cửa, cũng đừng quên chăm sóc bản thân 💚", "時間到了會提醒你，現在先去做喜歡的事吧。": "Đến giờ sẽ nhắc bạn, giờ cứ làm việc mình thích nhé.", "今天垃圾車休息，你也好好休息吧 ☕": "Hôm nay xe rác nghỉ, bạn cũng nghỉ ngơi nhé ☕", "停收日，把時間留給自己和家人。": "Ngày nghỉ thu gom, hãy dành thời gian cho bản thân và gia đình.", "今天的份已經結束了，明天再一起加油 🌙": "Hôm nay xong rồi, mai lại cố gắng nhé 🌙", "不用一直惦記著，交給日曆提醒就好。": "Không cần nhớ mãi, cứ để lịch nhắc bạn.", "生活的小事慢慢來，你已經做得很好了。": "Việc nhỏ trong cuộc sống cứ từ từ, bạn đã làm rất tốt rồi.", "提前 {m} 分鐘・{names}": "Trước {m} phút · {names}", "、": ", ", "未選項目": "chưa chọn mục nào", "表定 {time}": "giờ lịch {time}", "此地點的收運時段": "Các khung giờ tại địa điểm này", "這裡共有 {n} 班：": "Có {n} chuyến:", "距下次表定收運": "LẦN THU GOM TIẾP THEO CÒN", "回收": "Tái chế", "這班在隔天凌晨 {time} 抵達，週表與回收分類依前一晚的收運日。": "Chuyến này đến lúc {time} sau nửa đêm. Lịch hằng tuần và loại rác tái chế theo ngày thu gom của tối hôm trước.", "非車輛即時位置，倒數依表定時間計算，表定過後 15 分鐘內仍顯示「可能還在路上」。週三、週日停收。♻️ 回收：週一、五收平面類；週二、四、六收立體類。": "Không phải vị trí xe trực tiếp: đếm ngược theo lịch chính thức, trong 15 phút sau giờ lịch vẫn hiện “có thể vẫn đang đến”. Không thu gom Thứ 4 và Chủ nhật. ♻️ Tái chế: loại phẳng Thứ 2/6, loại khối Thứ 3/5/7.", "提前": "Nhắc trước", "分鐘提醒": "phút", "要提醒的項目": "Mục cần nhắc", "設定會套用到「加入日曆」下載的檔案。Google 日曆按鈕會使用你帳號的預設通知時間。": "Áp dụng cho tệp tải từ “Thêm vào lịch”. Nút Google Calendar dùng thời gian thông báo mặc định của tài khoản.", "表定已過 {m} 分鐘": "Đã qua giờ lịch {m} phút", "車可能還在路上，留意垃圾車音樂。": "Xe có thể vẫn đang đến, hãy để ý tiếng nhạc xe rác.", "快到了！現在可以準備出門。": "Sắp đến rồi! Chuẩn bị ra ngoài nhé.", "可能還在路上": "Có thể vẫn đang đến", "已取消本頁提醒": "Đã hủy nhắc trên trang", "好的！垃圾車表定到達前 {m} 分鐘會提醒你。請保持本頁開啟；手機鎖定時可能延遲，建議同時加入日曆。": "Được rồi! Sẽ nhắc bạn trước giờ lịch {m} phút. Hãy giữ trang này mở; khi khóa màn hình có thể bị trễ, nên thêm vào lịch nữa nhé.", "🚛 垃圾車約 {m} 分鐘後到 {addr}（表定 {time}），慢慢來，辛苦了！": "🚛 Xe rác sẽ đến {addr} trong khoảng {m} phút (giờ lịch {time}). Cứ thong thả, cảm ơn bạn!", "🚛 {addr} 的垃圾車時間表（台北市垃圾車倒數・sectools.tw）": "🚛 Lịch xe rác tại {addr} (Xe rác Đài Bắc · sectools.tw)", "連結已複製！可以貼給家人了": "Đã sao chép liên kết! Gửi cho gia đình nhé", "請複製以下連結": "Sao chép liên kết này", "{emoji} {label}車來了－{addr}": "{emoji} Xe {label} sắp đến – {addr}", "表定時間 {time}（{route}）": "Giờ lịch {time} ({route})", "資料來源：臺北市資料大平臺": "Nguồn: Dữ liệu mở Đài Bắc (data.taipei)", "{emoji} {label}車 {m} 分鐘後到 {addr}": "{emoji} Xe {label} đến sau {m} phút – {addr}", "請先在「提醒設定」勾選至少一個項目。": "Hãy chọn ít nhất một mục trong “Cài đặt nhắc”.", "垃圾車提醒": "nhac-xe-rac", "日曆檔下載好了！匯入後，這件事就可以放心交給手機記 📅": "Đã tải tệp lịch! Nhập vào là điện thoại sẽ nhớ giúp bạn 📅", "🚛 垃圾車來了（{labels}）－{addr}": "🚛 Xe rác sắp đến ({labels}) – {addr}", "（{label}）": " ({label})", "資料載入失敗，請檢查網路。": "Không tải được dữ liệu. Vui lòng kiểm tra mạng.", "__wd": ["CN", "T2", "T3", "T4", "T5", "T6", "T7"], "目前離線：顯示上次載入的資料，倒數仍依表定時間計算。": "Bạn đang ngoại tuyến: đang hiển thị dữ liệu đã tải lần trước. Đếm ngược vẫn theo lịch.", "用目前位置找最近的清運點": "Tìm điểm gần tôi", "加到主畫面": "Thêm vào màn hình chính", "LINE 內建瀏覽器可能無法下載日曆檔。<a href=\"{url}\">改用手機瀏覽器開啟 ↗<\/a>，或使用 Google 日曆按鈕。": "Trình duyệt trong LINE có thể không tải được tệp lịch. <a href=\"{url}\">Mở bằng trình duyệt điện thoại ↗<\/a> hoặc dùng nút Google Calendar.", "App 內建瀏覽器可能無法下載日曆檔。請點右上角「⋯」選「在瀏覽器中開啟」，或使用 Google 日曆按鈕。": "Trình duyệt trong ứng dụng có thể không tải được tệp lịch. Bấm “⋯” góc trên bên phải và chọn “Mở trong trình duyệt”, hoặc dùng nút Google Calendar.", "加入日曆（每週提醒）": "Thêm vào lịch (nhắc hằng tuần)", "移除常用": "Bỏ lưu", "加入常用": "Lưu điểm", "導航": "Chỉ đường", "分享": "Chia sẻ", "取消本頁提醒": "Hủy nhắc trên trang", "開著本頁時提醒": "Nhắc tôi (giữ trang mở)", "提醒設定：": "Cài đặt nhắc: ", "加到 Google 日曆": "Thêm vào Google Calendar", "垃圾 {g}｜回收 {r}｜廚餘 {f}": "Rác {g} | Tái chế {r} | Rác thực phẩm {f}", "{day} {time} 這班可能還在路上，可以丟": "{day} {time} — xe có thể vẫn đang đến, bạn có thể đổ:", "{day} {time} 可以丟": "{day} {time} bạn có thể đổ:", "正在確認你在台北市還是新北市…": "Đang kiểm tra bạn ở Đài Bắc hay Tân Bắc…", "看起來你在新北市{city}附近。最近的新北清運點「{addr}」在 {d} 外，比台北的清運點更近。": "Có vẻ bạn đang ở gần {city}, Tân Bắc. Điểm thu gom gần nhất của Tân Bắc là {addr}, cách {d} — gần hơn các điểm của Đài Bắc.", "改用新北倒垃圾查看 →": "Mở Xe rác Tân Bắc →", "繼續看台北的清運點": "Tiếp tục xem điểm ở Đài Bắc", "倒完垃圾休息一下？<a href=\"https://gacha-sho.sectools.tw/?utm_source=tpe-trash&amp;utm_medium=referral&amp;utm_campaign=crosslink\" target=\"_blank\" rel=\"noopener\">轉一顆資安扭蛋 ✈<\/a>": "Đổ rác xong? Nghỉ một chút: <a href=\"https://gacha-sho.sectools.tw/?utm_source=tpe-trash&amp;utm_medium=referral&amp;utm_campaign=crosslink\" target=\"_blank\" rel=\"noopener\">quay gacha bảo mật ✈<\/a>", "路邊的行人清潔箱在哪？（只收隨手小垃圾）→": "Thùng rác công cộng ở đâu? (chỉ rác nhỏ, tiếng Trung) →"}};</script>
+<script>window.I18N_DICT={"vi": {"台北倒垃圾": "Xe rác Đài Bắc", "sectools.tw 生活小工具": "Công cụ tiện ích sectools.tw", "我的清運點": "ĐIỂM CỦA TÔI", "點卡片看詳細時刻與日曆": "Chạm vào thẻ để xem lịch chi tiết", "把時間留給生活": "DÀNH THỜI GIAN CHO CUỘC SỐNG", "倒垃圾，不必再追車。": "Đổ rác, không cần đuổi theo xe nữa.", "找到附近的清運點，掌握下一班時間。<br>收藏常用地點，讓每一天從容一點。": "Tìm điểm thu gom gần nhất và biết giờ xe rác đến.<br>Lưu điểm quen thuộc để mỗi ngày nhẹ nhàng hơn.", "把時間留給生活，倒垃圾的時間交給我提醒。": "Hãy dành thời gian cho cuộc sống — tôi sẽ nhắc bạn giờ đổ rác.", "每週 <b>三・日<\/b> 垃圾車休息": "Xe rác nghỉ <b>Thứ 4 & Chủ nhật<\/b>", "收運提醒": "Lưu ý", "週三、週日停收；特殊天候與節慶安排，請查看 <a href=\"https://www.dep.gov.taipei/\" target=\"_blank\" rel=\"noopener\">環保局公告 ↗<\/a>": "Không thu gom vào Thứ 4 và Chủ nhật. Khi có bão hoặc ngày lễ, hãy xem <a href=\"https://www.dep.gov.taipei/\" target=\"_blank\" rel=\"noopener\">thông báo của Sở Môi trường ↗<\/a>", "找一個清運點": "Tìm điểm thu gom", "或手動查詢": "hoặc tìm thủ công", "行政區": "Quận", "載入中⋯": "Đang tải…", "里別": "Phường (里)", "先選行政區": "Chọn quận trước", "按下次收運排序": "Sắp xếp theo lần thu gom tiếp theo", "搜尋清運點（路名、地標、里名）": "Tìm điểm (tên đường, địa danh bằng tiếng Trung)", "按「定位」、輸入路名，或選擇行政區開始查詢。": "Bấm “Tìm điểm gần tôi”, nhập tên đường hoặc chọn quận.", "此查詢需要 JavaScript，請啟用後重新整理。": "Công cụ này cần JavaScript. Hãy bật lên và tải lại trang.", "下一班，幾點到？": "Khi nào xe rác đến?", "按「定位」、輸入路名或選擇行政區，再點選清運點。<br>這裡會顯示倒數與每週收運時間。": "Dùng vị trí, nhập tên đường hoặc chọn quận, rồi chọn một điểm.<br>Đếm ngược và lịch hằng tuần sẽ hiện ở đây.", "各區垃圾車時間表": "Lịch xe rác theo quận", "不想操作？直接看你家那一區、那一里的完整清運時間。": "Muốn xem danh sách? Xem giờ của mọi điểm trong quận và phường (tiếng Trung).", "覺得好用？分享給鄰居和家人，或到 GitHub 給顆星 ⭐<br>更多實用小工具：<a href=\"https://sectools.tw/tools\" target=\"_blank\" rel=\"noopener\">sectools.tw<\/a>・姊妹站 <a href=\"https://ntpc-trash-countdown.sectools.tw/\" target=\"_blank\" rel=\"noopener\">新北市垃圾車時間查詢<\/a>": "Thấy hữu ích? Chia sẻ với hàng xóm, gia đình hoặc tặng sao trên GitHub ⭐<br>Thêm công cụ: <a href=\"https://sectools.tw/tools\" target=\"_blank\" rel=\"noopener\">sectools.tw<\/a> · Trang chị em: <a href=\"https://ntpc-trash-countdown.sectools.tw/\" target=\"_blank\" rel=\"noopener\">Giờ xe rác Tân Bắc<\/a>", "本站提供<strong>台北市垃圾車時間查詢<\/strong>：涵蓋士林、大安、信義、內湖、中山、萬華、北投、松山、大同、中正、南港、文山全市 12 區的垃圾車路線與表定抵達時間。 查詢<strong>垃圾車幾點到<\/strong>，並可下載每週重複的日曆提醒（支援 iPhone、Android、Google 日曆），再也不會錯過垃圾車。 台北市每週三、週日停收；資源回收週一、五收平面類，週二、四、六收立體類。": "Trang này cung cấp <strong>giờ xe rác Đài Bắc<\/strong> cho cả 12 quận: giờ đến theo lịch của từng điểm thu gom. Xem <strong>khi nào xe rác đến<\/strong> và tải lời nhắc lịch hằng tuần (iPhone, Android, Google Calendar). Đài Bắc không thu gom vào Thứ 4 và Chủ nhật; tái chế loại phẳng vào Thứ 2/6, loại khối vào Thứ 3/5/7.", "資料來源：": "Nguồn dữ liệu: ", "製作：": "Thực hiện: ", "表定時間僅供參考，實際以現場為準。節慶與特殊停收安排請以環保局公告為準。定位僅用於本機計算距離；收藏儲存在此瀏覽器。": "Giờ theo lịch chỉ để tham khảo, thực tế có thể khác. Ngày lễ và trường hợp đặc biệt theo thông báo chính thức. Vị trí chỉ dùng trên thiết bị này; điểm đã lưu nằm trong trình duyệt này.", "網站導覽": "Điều hướng", "例如：中山北路二段、公園、市場⋯": "ví dụ: 中山北路, 公園 (công viên), 市場 (chợ)", "分享到 Facebook": "Chia sẻ lên Facebook", "分享到 LINE": "Chia sẻ lên LINE", "分享到 Threads": "Chia sẻ lên Threads", "分享到 X": "Chia sẻ lên X", "關閉通知": "Đóng", "垃圾": "Rác", "資源回收": "Tái chế", "廚餘": "Rác thực phẩm", "🚛 台北市垃圾車倒數：查你家垃圾車幾點到，還能加進手機日曆提醒！（sectools.tw 生活小工具）": "🚛 Đếm ngược xe rác Đài Bắc: xem giờ xe đến nhà bạn và thêm nhắc nhở vào lịch điện thoại!", "iPhone／iPad：點 Safari 下方的「分享」按鈕 ⬆️，再選「加入主畫面」，就能像 App 一樣一鍵打開。": "iPhone/iPad: bấm nút Chia sẻ ⬆️ của Safari, rồi chọn “Thêm vào MH chính” để mở như ứng dụng.", "資料更新日：{date}・共 {n} 班｜": "Cập nhật dữ liệu: {date} · {n} chuyến | ", "請選擇": "Chọn…", "（{n} 班）": " ({n})", "獨立開啟網站 ↗": "Mở trang trực tiếp ↗", "改用手動查詢": "Tìm thủ công", "目前的開啟環境禁止使用定位。可嘗試獨立開啟網站；若仍無法定位，請改用手動查詢。": "Nơi mở trang này chặn định vị. Hãy mở trang trực tiếp hoặc tìm thủ công.", "定位需要安全連線，請開啟正式網站後再試。": "Định vị cần kết nối an toàn. Hãy mở trang chính thức và thử lại.", "此瀏覽器不支援定位，請改用行政區與路名查詢。": "Trình duyệt này không hỗ trợ định vị. Hãy tìm theo quận và tên đường.", "資料還在載入，請稍候再試。": "Dữ liệu đang tải, vui lòng thử lại sau giây lát.", "正在取得位置…": "Đang lấy vị trí…", "正在找附近的清運點…": "Đang tìm điểm gần đây…", "資料載入失敗，請檢查網路後再試。": "Không tải được dữ liệu. Kiểm tra mạng rồi thử lại.", "離你最近的 {n} 個清運點（直線距離）": "{n} điểm gần bạn nhất (khoảng cách đường thẳng)", "最近的清運點在 {d} 外，你可能不在台北市。可改用行政區與路名查詢。": "Điểm gần nhất cách {d} — có thể bạn không ở Đài Bắc. Hãy tìm theo quận và tên đường.", "尚未取得定位權限。請在瀏覽器的網站設定中允許位置存取；若在 App 內開啟，也可改用外部瀏覽器。": "Chưa được cấp quyền vị trí. Hãy cho phép trong cài đặt trang của trình duyệt, hoặc mở bằng trình duyệt bên ngoài.", "目前無法取得位置。請確認裝置已開啟定位服務，或改用路名搜尋。": "Không lấy được vị trí. Hãy bật dịch vụ định vị hoặc tìm theo tên đường.", "取得位置逾時。請確認定位服務與網路連線後再試，或改用手動查詢。": "Lấy vị trí quá thời gian. Kiểm tra định vị và mạng rồi thử lại, hoặc tìm thủ công.", "暫時無法定位，請稍後再試，或改用行政區與路名查詢。": "Tạm thời không định vị được. Thử lại sau hoặc tìm theo quận và tên đường.", "載入中…": "Đang tải…", "重新命名": "Đổi tên", "重新命名 {name}": "Đổi tên {name}", "移除": "Xóa", "移除此常用清運點": "Xóa điểm đã lưu này", "幫這個地點取個名字（例如：家、公司、爸媽家）": "Đặt tên cho nơi này (ví dụ: Nhà, Công ty, Nhà bố mẹ)", "已不在最新資料中": "Không còn trong dữ liệu mới", "目前無收運資訊": "Chưa có thông tin thu gom", "已過 {m} 分・可能還在路上": "Trễ {m} phút · có thể vẫn đang đến", "已從常用移除": "Đã xóa khỏi điểm đã lưu", "收好了！之後打開網站，第一眼就會看到它 ⭐": "Đã lưu! Lần sau mở trang, bạn sẽ thấy nó đầu tiên ⭐", "正在載入清運點…": "Đang tải các điểm…", "資料載入失敗，請檢查網路後重試。": "Không tải được dữ liệu. Kiểm tra mạng rồi thử lại.", "重新載入": "Tải lại", "全部里": "Tất cả phường", "這裡有 {n} 班": "{n} chuyến ở đây", "正在搜尋全台北市…": "Đang tìm khắp Đài Bắc…", "全台北市找到 {n} 個地點": "Tìm thấy {n} địa điểm ở Đài Bắc", "還有 {n} 個地點，請加上行政區或更多關鍵字": "Còn {n} địa điểm — hãy chọn quận hoặc thêm từ khóa", "找不到清運點 😢<br>試試只輸入路名，例如「復興南路」或「市場」": "Không tìm thấy điểm nào 😢<br>Thử chỉ nhập tên đường tiếng Trung, ví dụ 復興南路 hoặc 市場", "找到 {n} 個清運點": "Tìm thấy {n} điểm", "找到 {g} 個地點（共 {n} 個時段）": "Tìm thấy {g} địa điểm ({n} khung giờ)", "還有 {n} 個地點，請用搜尋縮小範圍": "Còn {n} địa điểm — hãy tìm để thu hẹp", "改搜全台北市": "Tìm khắp Đài Bắc", "今天": "Hôm nay", "明天": "Ngày mai", "後天（週{wd}）": "Ngày kia ({wd})", "{m}/{d}（週{wd}）": "{wd} {d}/{m}", "{m} 分 {s} 秒": "{m} phút {s} giây", "{h} 小時 {m} 分": "{h} giờ {m} phút", "{d} 天 {h} 小時": "{d} ngày {h} giờ", "還有 {m} 分": "còn {m} phút", "還有 {h} 小時 {m} 分": "còn {h} giờ {m} phút", "{d} 天後": "{d} ngày nữa", "平面類（紙類、衣物）": "loại phẳng (giấy, quần áo)", "立體類（瓶罐、容器）": "loại khối (chai, lon, hộp)", "此清運點目前無收運資訊": "Điểm này chưa có thông tin thu gom", "回收・{kind}": "Tái chế · {kind}", "一般垃圾": "Rác thường", "早安！今天垃圾車休息，你也慢慢來就好 ☕": "Chào buổi sáng! Hôm nay xe rác nghỉ, bạn cũng thong thả nhé ☕", "今天垃圾車休息，你也給自己放個小假吧 ☕": "Hôm nay xe rác nghỉ, bạn cũng nghỉ ngơi một chút nhé ☕", "早安！今天也慢慢來就好，倒垃圾的時間我幫你記著 🌤": "Chào buổi sáng! Cứ thong thả nhé, tôi sẽ nhớ giờ xe rác giúp bạn 🌤", "午安，忙了半天，記得喝口水、伸個懶腰 🍵": "Chào buổi chiều! Bận cả buổi rồi, nhớ uống nước và vươn vai nhé 🍵", "晚上好，辛苦一天了。倒完垃圾，就好好休息吧 🌙": "Chào buổi tối, một ngày vất vả rồi. Đổ rác xong thì nghỉ ngơi nhé 🌙", "夜深了，早點休息。明天的事，明天再說就好 ✨": "Khuya rồi, ngủ sớm nhé. Chuyện mai để mai tính ✨", "快到了！穿上拖鞋慢慢走，來得及的 🩴": "Sắp đến rồi! Mang dép đi thong thả, vẫn kịp mà 🩴", "車快到囉，記得帶鑰匙再出門 🔑": "Xe sắp đến, nhớ mang chìa khóa nhé 🔑", "準備出發！今天也把家照顧得很好 👍": "Đi thôi! Hôm nay bạn cũng chăm lo nhà cửa rất tốt 👍", "別急，車常常晚幾分鐘，深呼吸慢慢來 🌿": "Đừng vội, xe hay trễ vài phút, cứ hít thở nhé 🌿", "就算這班錯過了也沒關係，下一班還在，不用自責。": "Lỡ chuyến này cũng không sao, vẫn còn chuyến sau, đừng tự trách.", "今天也辛苦了，倒完垃圾就好好放鬆吧 🛋": "Hôm nay vất vả rồi, đổ rác xong thì thư giãn nhé 🛋", "一件小事做好，也是很棒的一天。": "Làm tốt một việc nhỏ cũng là một ngày tuyệt vời.", "照顧好家，也別忘了照顧自己 💚": "Chăm lo nhà cửa, cũng đừng quên chăm sóc bản thân 💚", "時間到了會提醒你，現在先去做喜歡的事吧。": "Đến giờ sẽ nhắc bạn, giờ cứ làm việc mình thích nhé.", "今天垃圾車休息，你也好好休息吧 ☕": "Hôm nay xe rác nghỉ, bạn cũng nghỉ ngơi nhé ☕", "停收日，把時間留給自己和家人。": "Ngày nghỉ thu gom, hãy dành thời gian cho bản thân và gia đình.", "今天的份已經結束了，明天再一起加油 🌙": "Hôm nay xong rồi, mai lại cố gắng nhé 🌙", "不用一直惦記著，交給日曆提醒就好。": "Không cần nhớ mãi, cứ để lịch nhắc bạn.", "生活的小事慢慢來，你已經做得很好了。": "Việc nhỏ trong cuộc sống cứ từ từ, bạn đã làm rất tốt rồi.", "提前 {m} 分鐘・{names}": "Trước {m} phút · {names}", "、": ", ", "未選項目": "chưa chọn mục nào", "表定 {time}": "giờ lịch {time}", "此地點的收運時段": "Các khung giờ tại địa điểm này", "這裡共有 {n} 班：": "Có {n} chuyến:", "距下次表定收運": "LẦN THU GOM TIẾP THEO CÒN", "回收": "Tái chế", "這班在隔天凌晨 {time} 抵達，週表與回收分類依前一晚的收運日。": "Chuyến này đến lúc {time} sau nửa đêm. Lịch hằng tuần và loại rác tái chế theo ngày thu gom của tối hôm trước.", "提前": "Nhắc trước", "分鐘提醒": "phút", "要提醒的項目": "Mục cần nhắc", "設定會套用到「加入日曆」下載的檔案。Google 日曆按鈕會使用你帳號的預設通知時間。": "Áp dụng cho tệp tải từ “Thêm vào lịch”. Nút Google Calendar dùng thời gian thông báo mặc định của tài khoản.", "表定已過 {m} 分鐘": "Đã qua giờ lịch {m} phút", "車可能還在路上，留意垃圾車音樂。": "Xe có thể vẫn đang đến, hãy để ý tiếng nhạc xe rác.", "快到了！現在可以準備出門。": "Sắp đến rồi! Chuẩn bị ra ngoài nhé.", "可能還在路上": "Có thể vẫn đang đến", "已取消本頁提醒": "Đã hủy nhắc trên trang", "好的！垃圾車表定到達前 {m} 分鐘會提醒你。請保持本頁開啟；手機鎖定時可能延遲，建議同時加入日曆。": "Được rồi! Sẽ nhắc bạn trước giờ lịch {m} phút. Hãy giữ trang này mở; khi khóa màn hình có thể bị trễ, nên thêm vào lịch nữa nhé.", "🚛 垃圾車約 {m} 分鐘後到 {addr}（表定 {time}），慢慢來，辛苦了！": "🚛 Xe rác sẽ đến {addr} trong khoảng {m} phút (giờ lịch {time}). Cứ thong thả, cảm ơn bạn!", "🚛 {addr} 的垃圾車時間表（台北市垃圾車倒數・sectools.tw）": "🚛 Lịch xe rác tại {addr} (Xe rác Đài Bắc · sectools.tw)", "連結已複製！可以貼給家人了": "Đã sao chép liên kết! Gửi cho gia đình nhé", "請複製以下連結": "Sao chép liên kết này", "{emoji} {label}車來了－{addr}": "{emoji} Xe {label} sắp đến – {addr}", "表定時間 {time}（{route}）": "Giờ lịch {time} ({route})", "資料來源：臺北市資料大平臺": "Nguồn: Dữ liệu mở Đài Bắc (data.taipei)", "{emoji} {label}車 {m} 分鐘後到 {addr}": "{emoji} Xe {label} đến sau {m} phút – {addr}", "請先在「提醒設定」勾選至少一個項目。": "Hãy chọn ít nhất một mục trong “Cài đặt nhắc”.", "垃圾車提醒": "nhac-xe-rac", "日曆檔下載好了！匯入後，這件事就可以放心交給手機記 📅": "Đã tải tệp lịch! Nhập vào là điện thoại sẽ nhớ giúp bạn 📅", "🚛 垃圾車來了（{labels}）－{addr}": "🚛 Xe rác sắp đến ({labels}) – {addr}", "（{label}）": " ({label})", "資料載入失敗，請檢查網路。": "Không tải được dữ liệu. Vui lòng kiểm tra mạng.", "__wd": ["CN", "T2", "T3", "T4", "T5", "T6", "T7"], "目前離線：顯示上次載入的資料，倒數仍依表定時間計算。": "Bạn đang ngoại tuyến: đang hiển thị dữ liệu đã tải lần trước. Đếm ngược vẫn theo lịch.", "加到主畫面": "Thêm vào màn hình chính", "LINE 內建瀏覽器可能無法下載日曆檔。<a href=\"{url}\">改用手機瀏覽器開啟 ↗<\/a>，或使用 Google 日曆按鈕。": "Trình duyệt trong LINE có thể không tải được tệp lịch. <a href=\"{url}\">Mở bằng trình duyệt điện thoại ↗<\/a> hoặc dùng nút Google Calendar.", "App 內建瀏覽器可能無法下載日曆檔。請點右上角「⋯」選「在瀏覽器中開啟」，或使用 Google 日曆按鈕。": "Trình duyệt trong ứng dụng có thể không tải được tệp lịch. Bấm “⋯” góc trên bên phải và chọn “Mở trong trình duyệt”, hoặc dùng nút Google Calendar.", "加入日曆（每週提醒）": "Thêm vào lịch (nhắc hằng tuần)", "移除常用": "Bỏ lưu", "加入常用": "Lưu điểm", "導航": "Chỉ đường", "分享": "Chia sẻ", "取消本頁提醒": "Hủy nhắc trên trang", "開著本頁時提醒": "Nhắc tôi (giữ trang mở)", "提醒設定：": "Cài đặt nhắc: ", "加到 Google 日曆": "Thêm vào Google Calendar", "垃圾 {g}｜回收 {r}｜廚餘 {f}": "Rác {g} | Tái chế {r} | Rác thực phẩm {f}", "{day} {time} 這班可能還在路上，可以丟": "{day} {time} — xe có thể vẫn đang đến, bạn có thể đổ:", "{day} {time} 可以丟": "{day} {time} bạn có thể đổ:", "正在確認你在台北市還是新北市…": "Đang kiểm tra bạn ở Đài Bắc hay Tân Bắc…", "改用新北倒垃圾查看 →": "Mở Xe rác Tân Bắc →", "繼續看台北的清運點": "Tiếp tục xem điểm ở Đài Bắc", "倒完垃圾休息一下？<a href=\"https://gacha-sho.sectools.tw/?utm_source=tpe-trash&amp;utm_medium=referral&amp;utm_campaign=crosslink\" target=\"_blank\" rel=\"noopener\">轉一顆資安扭蛋 ✈<\/a>": "Đổ rác xong? Nghỉ một chút: <a href=\"https://gacha-sho.sectools.tw/?utm_source=tpe-trash&amp;utm_medium=referral&amp;utm_campaign=crosslink\" target=\"_blank\" rel=\"noopener\">quay gacha bảo mật ✈<\/a>", "路邊的行人清潔箱在哪？（只收隨手小垃圾）→": "Thùng rác công cộng ở đâu? (chỉ rác nhỏ, tiếng Trung) →", "用路名搜尋": "Tìm theo đường", "查新北市": "Tân Bắc", "定位找附近": "Vị trí của tôi", "清運點地圖": "Bản đồ điểm thu", "收起地圖": "Ẩn bản đồ", "今天有垃圾車嗎？": "Hôm nay có thu gom không?", "停收日曆": "Lịch nghỉ", "資源回收分類": "Phân loại tái chế", "（每週檢查更新）": " (kiểm tra hằng tuần)", "在地圖上選位置": "Chọn vị trí trên bản đồ", "地圖中心附近的 {n} 個清運點（直線距離）": "{n} điểm gần tâm bản đồ nhất (khoảng cách đường thẳng)", "地圖暫時無法載入，可先用下方清單。": "Không tải được bản đồ. Hãy dùng danh sách bên dưới.", "此頁的安全設定暫未開放定位。可在地圖上選位置，或直接輸入路名。": "Trang này chặn định vị. Chọn vị trí trên bản đồ hoặc nhập tên đường.", "新北市{city}的「{addr}」距離查詢位置 {d}，比台北的清運點更近。": "{addr} tại {city}, Tân Bắc cách {d}, gần hơn các điểm ở Đài Bắc.", "表定停靠中": "Trong giờ dừng dự kiến", "距表定離站": "Đến giờ rời đi dự kiến", "依表定時間估算，請留意現場車況。": "Ước tính theo lịch. Vui lòng chú ý xe tại điểm thu.", "時間依市府表定到站與離站時間計算，實際以現場為準。回收原則上週一、五收平面類，週二、四、六收立體類。": "Giờ đến và đi theo lịch thành phố, thực tế có thể khác. Thường thu đồ tái chế phẳng vào thứ Hai, Sáu và chai lọ vào thứ Ba, Năm, Bảy.", "此站的星期備註未註明收運項目。倒數與日曆暫依例行週表，請先向清潔隊確認。": "Ghi chú ngày thu gom không nêu rõ loại rác. Đồng hồ đếm ngược và lịch tạm dùng lịch thường lệ. Vui lòng hỏi đội vệ sinh."}};</script>
 <script>
 const storage = {
   getItem(key) { try { return localStorage.getItem(key); } catch { return null; } },
@@ -261,7 +285,7 @@ const TYPES = [
   { id: "r", idx: 6, label: t("資源回收"), emoji: "♻️", cls: "r", icon: "recycle" },
   { id: "f", idx: 7, label: t("廚餘"), emoji: "🥬", cls: "f", icon: "leaf" }
 ];
-// 表定時間過後的寬限：垃圾車常晚幾分鐘，這段時間仍顯示「可能還在路上」而不是直接跳到下一班
+// 僅舊快取或缺少離站時間的班次使用寬限。
 const GRACE_MS = 15 * 60000;
 const SOON_MS = 10 * 60000;
 let cityNames = [], cityData = null, selStop = null;
@@ -370,22 +394,25 @@ function parseHash() {
   try {
     const h = decodeURIComponent(location.hash.slice(1));
     if (!h) return null;
-    const [city, village, stopKey] = h.split("~");
+    const [city, village, ...parts] = h.split("~");
+    const stopKey = parts.join("~");
     return city ? { city, village, stopKey } : null;
   } catch { return null; }
 }
 
 async function init() {
   const idx = await fetchJSON("data/index.json");
-  $("updated").textContent = t("資料更新日：{date}・共 {n} 個清運點｜", { date: idx.updated, n: idx.total.toLocaleString() });
+  $("updated").textContent = t("資料更新日：{date}・共 {n} 班｜", { date: idx.updated, n: idx.total.toLocaleString() });
   cityNames = idx.cities.map(c => c.name);
   $("q").disabled = false;
   const citySel = $("city");
   citySel.innerHTML = `<option value="">${esc(t("請選擇"))}</option>` +
-    idx.cities.map(c => `<option value="${esc(c.name)}">${esc(cityLabel(c.name))}${esc(t("（{n} 點）", { n: c.n.toLocaleString() }))}</option>`).join("");
+    idx.cities.map(c => `<option value="${esc(c.name)}">${esc(cityLabel(c.name))}${esc(t("（{n} 班）", { n: c.n.toLocaleString() }))}</option>`).join("");
   renderFavs();
+  $("mapToggle").disabled = false;
+  if (geoPolicyBlocked()) showPolicyMessage();
   // 網址 hash（可分享連結）優先，其次上次選擇
-  const saved = parseHash() || readJSON("tpe-trash", {});
+  const saved = parseHash() || (new URLSearchParams(location.search).get("map") === "1" ? {} : readJSON("tpe-trash", {}));
   citySel.onchange = () => loadCity(citySel.value, {});
   addEventListener("hashchange", () => {
     const h = parseHash();
@@ -395,6 +422,7 @@ async function init() {
     citySel.value = saved.city;
     await loadCity(saved.city, saved);
   }
+  if (new URLSearchParams(location.search).get("map") === "1") setMapOpen(true);
 }
 $("geoBtn").onclick = geoLocate;
 
@@ -405,33 +433,38 @@ function showGeoMessage(message, openSite = false) {
   const text = document.createElement("p"); text.textContent = message; box.append(text);
   if (openSite) {
     const link = document.createElement("a");
-    link.href = "https://tpe-trash-countdown.sectools.tw/" + location.hash;
+    link.href = "https://tpe-trash-countdown.sectools.tw" + location.pathname + location.hash;
     link.target = "_blank"; link.rel = "noopener"; link.textContent = t("獨立開啟網站 ↗");
     box.append(link);
   }
   const manual = document.createElement("button");
   manual.type = "button"; manual.textContent = t("改用手動查詢");
   manual.onclick = () => { ($("q").disabled ? $("city") : $("q")).focus(); };
+  const browse = document.createElement("button");
+  browse.type = "button"; browse.textContent = t("在地圖上選位置");
+  browse.onclick = () => setMapOpen(true);
+  if (!geoPolicyBlocked()) box.append(browse);
   box.append(manual);
 }
 function showPolicyMessage() {
+  setGeoLabel(t("用路名搜尋"));
   const embedded = window.self !== window.top;
   showGeoMessage(embedded
     ? t("目前的開啟環境禁止使用定位。可嘗試獨立開啟網站；若仍無法定位，請改用手動查詢。")
-    : t("本站目前的安全設定暫未開放定位。請先選擇行政區，再輸入路名查詢清運點。這不是你的裝置設定問題。"), embedded);
+    : t("此頁的安全設定暫未開放定位。可在地圖上選位置，或直接輸入路名。"), embedded);
 }
 function geoPolicyBlocked() {
   const policy = document.permissionsPolicy || document.featurePolicy;
   return policy?.allowsFeature ? !policy.allowsFeature("geolocation") : false;
 }
-const GEO_LABEL = t("用目前位置找最近的清運點");
+const GEO_LABEL = t("定位找附近");
 const setGeoLabel = text => { $("geoBtn").querySelector("span").textContent = text; };
-function resetGeoBtn() { setGeoLabel(GEO_LABEL); $("geoBtn").disabled = false; }
+function resetGeoBtn() { setGeoLabel(geoPolicyBlocked() ? t("用路名搜尋") : GEO_LABEL); $("geoBtn").disabled = false; }
 const fmtDist = d => d < 1000 ? Math.round(d) + " m" : (d / 1000).toFixed(1) + " km";
 let geoVersion = 0;
 
 function geoLocate() {
-  if (geoPolicyBlocked()) { showPolicyMessage(); return; }
+  if (geoPolicyBlocked()) { showPolicyMessage(); $("q").focus(); return; }
   if (!window.isSecureContext) { showGeoMessage(t("定位需要安全連線，請開啟正式網站後再試。"), true); return; }
   if (!navigator.geolocation) { showGeoMessage(t("此瀏覽器不支援定位，請改用行政區與路名查詢。")); return; }
   if (!cityNames.length) { showGeoMessage(t("資料還在載入，請稍候再試。")); return; }
@@ -442,58 +475,11 @@ function geoLocate() {
   const version = loadVersion;
   navigator.geolocation.getCurrentPosition(async pos => {
     if (request !== geoVersion || version !== loadVersion) return;
-    setGeoLabel(t("正在找附近的清運點…"));
-    const results = await Promise.allSettled(cityNames.map(getCity));
-    if (request !== geoVersion || version !== loadVersion) return;
-    resetGeoBtn();
-    const cities = results.filter(r => r.status === "fulfilled").map(r => r.value);
-    if (!cities.length) { showGeoMessage(t("資料載入失敗，請檢查網路後再試。")); return; }
-    const { latitude: la, longitude: lo } = pos.coords;
-    const dist = s => {
-      const dx = (s[3] - lo) * 111320 * Math.cos(la * Math.PI / 180);
-      const dy = (s[4] - la) * 110600;
-      return Math.sqrt(dx * dx + dy * dy);
-    };
-    const ranked = cities.flatMap(c => c.stops.filter(s => s[3] > 0 && s[4] > 0).map(s => ({ d: dist(s), s, c })))
-      .sort((a, b) => a.d - b.d);
-    const seen = new Set(), nearest = [];
-    for (const r of ranked) {
-      if (seen.has(r.s[0])) continue;
-      seen.add(r.s[0]);
-      nearest.push({ d: r.d, data: r.c, group: r.c.byAddr.get(r.s[0]) });
-      if (nearest.length === 20) break;
-    }
-    // 離台北清運點有點遠時，順便看看新北的清運點是不是更近（姊妹站資料允許跨網域讀取）
-    let ntpc = null;
-    if (nearest[0] && nearest[0].d > 400) {
-      setGeoLabel(t("正在確認你在台北市還是新北市…"));
-      ntpc = await nearestNtpc(la, lo).catch(() => null);
-      resetGeoBtn();
-      if (version !== loadVersion) return;
-    }
-    const inNtpc = !!ntpc && ntpc.d < nearest[0].d;
-    // 自動帶入最近清運點的行政區與里別（清單仍顯示最近 20 個地點）
-    $("q").value = "";
-    const first = nearest[0];
-    if (first) {
-      $("city").value = first.data.city;
-      await loadCity(first.data.city, { village: first.group[0][1] }, true);
-      if (request !== geoVersion || loadVersion !== version + 1) return;
-    }
-    $("status").textContent = t("離你最近的 {n} 個清運點（直線距離）", { n: nearest.length });
-    if (inNtpc) showNtpcSuggestion(ntpc);
-    else if (nearest[0] && nearest[0].d > 5000) {
-      showGeoMessage(t("最近的清運點在 {d} 外，你可能不在台北市。可改用行政區與路名查詢。", { d: fmtDist(nearest[0].d) }));
-    }
-    setResultRows(nearest);
-    // 手機上自動往下捲到結果清單
-    $("stops").scrollTop = 0;
-    if (inNtpc) $("geoMessage").scrollIntoView({ behavior: "smooth", block: "center" });
-    else if (matchMedia("(max-width: 760px)").matches) document.querySelector(".filters").scrollIntoView({ behavior: "smooth", block: "start" });
+    await findNearby([pos.coords.latitude, pos.coords.longitude], request, version, false);
   }, err => {
     if (request !== geoVersion || version !== loadVersion) return;
     resetGeoBtn();
-    if (geoPolicyBlocked()) {
+    if (geoPolicyBlocked() || /permissions policy/i.test(err.message || "")) {
       showPolicyMessage();
     } else {
       const messages = {
@@ -505,6 +491,121 @@ function geoLocate() {
     }
   }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
 }
+
+async function findNearby([la, lo], request, version, fromMap) {
+  searchVersion++;
+  $("geoMessage").hidden = true;
+  $("geoBtn").disabled = true;
+  setGeoLabel(t("正在找附近的清運點…"));
+  const results = await Promise.allSettled(cityNames.map(getCity));
+  if (request !== geoVersion || version !== loadVersion) return;
+  const cities = results.filter(r => r.status === "fulfilled").map(r => r.value);
+  if (!cities.length) { resetGeoBtn(); showGeoMessage(t("資料載入失敗，請檢查網路後再試。")); return; }
+  const dist = s => {
+    const dx = (s[3] - lo) * 111320 * Math.cos(la * Math.PI / 180);
+    const dy = (s[4] - la) * 110600;
+    return Math.sqrt(dx * dx + dy * dy);
+  };
+  const ranked = cities.flatMap(c => c.stops.filter(s => s[3] > 0 && s[4] > 0).map(s => ({ d: dist(s), s, c })))
+    .sort((a, b) => a.d - b.d);
+  const seen = new Set(), nearest = [];
+  for (const r of ranked) {
+    if (seen.has(r.s[0])) continue;
+    seen.add(r.s[0]);
+    nearest.push({ d: r.d, data: r.c, group: r.c.byAddr.get(r.s[0]) });
+    if (nearest.length === 20) break;
+  }
+  // 離台北清運點有點遠時，順便看看新北的清運點是不是更近（姊妹站資料允許跨網域讀取）
+  let ntpc = null;
+  if (nearest[0] && nearest[0].d > 400) {
+    setGeoLabel(t("正在確認你在台北市還是新北市…"));
+    ntpc = await nearestNtpc(la, lo).catch(() => null);
+    if (request !== geoVersion || version !== loadVersion) return;
+  }
+  resetGeoBtn();
+  const inNtpc = !!ntpc && ntpc.d < nearest[0].d;
+  // 自動帶入最近清運點的行政區與里別（清單仍顯示最近 20 個地點）
+  $("q").value = "";
+  const first = nearest[0];
+  if (first) {
+    $("city").value = first.data.city;
+    await loadCity(first.data.city, { village: first.group[0][1] }, true);
+    if (request !== geoVersion || loadVersion !== version + 1) return;
+  }
+  $("status").textContent = fromMap
+    ? t("地圖中心附近的 {n} 個清運點（直線距離）", { n: nearest.length })
+    : t("離你最近的 {n} 個清運點（直線距離）", { n: nearest.length });
+  if (inNtpc) showNtpcSuggestion(ntpc);
+  else if (nearest[0] && nearest[0].d > 5000) {
+    showGeoMessage(t("最近的清運點在 {d} 外，你可能不在台北市。可改用行政區與路名查詢。", { d: fmtDist(nearest[0].d) }));
+  }
+  $("sortNext").checked = false;
+  setResultRows(nearest, "", [la, lo]);
+  // 手機上自動往下捲到結果清單
+  $("stops").scrollTop = 0;
+  if (inNtpc) $("geoMessage").scrollIntoView({ behavior: "smooth", block: "center" });
+  else if (!fromMap && matchMedia("(max-width: 760px)").matches) ($("stopMap").hidden ? document.querySelector(".filters") : $("stopMap")).scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+// 地圖只在使用者開啟時載入。街道圖磚由瀏覽器依可見範圍請求，定位座標不寫入網址或儲存空間。
+let mapAssets, mapCenter = null, mapVersion = 0;
+function mapFile(path) {
+  return new Promise((resolve, reject) => {
+    const css = path.endsWith(".css");
+    const el = document.createElement(css ? "link" : "script");
+    if (css) { el.rel = "stylesheet"; el.href = path; } else el.src = path;
+    el.onload = resolve;
+    el.onerror = () => { el.remove(); reject(new Error(path)); };
+    document.head.append(el);
+  });
+}
+function loadMapAssets() {
+  if (!mapAssets) mapAssets = Promise.all([
+    mapFile("assets/vendor/leaflet/leaflet.css"), mapFile("assets/map.css"),
+    mapFile("assets/vendor/leaflet/leaflet.js").then(() => mapFile("assets/map.js"))
+  ]).catch(error => { mapAssets = null; throw error; });
+  return mapAssets;
+}
+async function updateStopMap() {
+  const version = ++mapVersion, container = $("stopMap");
+  if (!window.TrashMap) container.textContent = t("載入中…");
+  try {
+    const all = !$("city").value && !$("q").value.trim() && !resultRows.length;
+    const [_, results] = await Promise.all([loadMapAssets(), all ? Promise.allSettled(cityNames.map(getCity)) : []]);
+    if (version !== mapVersion) return;
+    const rows = all ? results.filter(r => r.status === "fulfilled")
+      .flatMap(({ value: data }) => [...data.byAddr.values()].map(group => ({ data, group }))) : resultRows;
+    if (all && !rows.length) throw new Error("offline");
+    window.TrashMap.show({
+      container, rows, center: mapCenter, lang: LANG, selectedStop: selStop,
+      getNext: ({ group }) => {
+        const now = tpeNow(), { stop, at } = nextGroupRun(group, now);
+        return at ? dayLabel(at, now) + " " + scheduleRange(stop) : t("目前無收運資訊");
+      },
+      onSelect: ({ data, group }) => openResult(data, nextGroupRun(group, tpeNow()).stop),
+      onNearby: point => findNearby(point, ++geoVersion, loadVersion, true)
+    });
+  } catch {
+    if (version !== mapVersion) return;
+    window.TrashMap?.hide();
+    const retry = document.createElement("button");
+    retry.className = "btn map"; retry.textContent = t("重新載入"); retry.onclick = updateStopMap;
+    container.replaceChildren(t("地圖暫時無法載入，可先用下方清單。"), retry);
+  }
+}
+function setMapOpen(open) {
+  $("mapToggle").setAttribute("aria-expanded", String(open));
+  $("mapToggle").querySelector("span").textContent = open ? t("收起地圖") : t("清運點地圖");
+  $("stopMap").hidden = !open;
+  const url = new URL(location.href);
+  if (open) url.searchParams.set("map", "1"); else url.searchParams.delete("map");
+  history.replaceState(null, "", url);
+  if (!open) { mapVersion++; window.TrashMap?.hide(); return; }
+  updateStopMap().then(() => {
+    if (!$("stopMap").hidden) $("stopMap").scrollIntoView({ block: "nearest" });
+  });
+}
+$("mapToggle").onclick = () => setMapOpen($("stopMap").hidden);
 
 // ===== 人在新北市時，推薦改用姊妹站「新北倒垃圾」=====
 const NTPC_SITE = "https://ntpc-trash-countdown.sectools.tw";
@@ -525,7 +626,7 @@ function showNtpcSuggestion(n) {
   const box = $("geoMessage");
   box.replaceChildren(); box.hidden = false;
   const text = document.createElement("p");
-  text.textContent = t("看起來你在新北市{city}附近。最近的新北清運點「{addr}」在 {d} 外，比台北的清運點更近。", { city: n.city, addr: n.s[0], d: fmtDist(n.d) });
+  text.textContent = t("新北市{city}的「{addr}」距離查詢位置 {d}，比台北的清運點更近。", { city: n.city, addr: n.s[0], d: fmtDist(n.d) });
   const jump = document.createElement("a");
   jump.className = "jump";
   jump.href = `${NTPC_SITE}/?utm_source=tpe-trash&utm_medium=referral&utm_campaign=geo#` + encodeURIComponent(`${n.city}~${n.s[1]}~${n.s[0]}|${n.s[2]}|${n.s[8]}`);
@@ -548,7 +649,7 @@ async function openResult(data, stop) {
 function nextGroupRun(group, now) {
   let stop = group[0], at = null;
   for (const s of group) {
-    const next = nextOccur(s, 5, 0, now);
+    const next = nextOccur(s, null, pickupWindow(s), now);
     if (next && (!at || next < at)) { stop = s; at = next; }
   }
   return { stop, at };
@@ -618,11 +719,11 @@ function updateFavTimes() {
       if (!s) next = t("已不在最新資料中");
       else {
         const n = describeNext(s);
-        time = scheduleClock(s);
+        time = scheduleRange(s);
         if (!n) next = t("目前無收運資訊");
         else {
           day = dayLabel(n.t);
-          next = n.passed ? t("已過 {m} 分・可能還在路上", { m: n.passedMin }) : shortCountdown(n.diff);
+          next = n.active ? t("表定停靠中") : n.passed ? t("已過 {m} 分・可能還在路上", { m: n.passedMin }) : shortCountdown(n.diff);
           soon = n.soon;
         }
       }
@@ -648,7 +749,11 @@ async function loadCity(city, saved = {}, keepList = false) {
   const version = ++loadVersion;
   cityData = null; selStop = null;
   $("detail").innerHTML = emptyDetail;
-  if (!keepList) { setResultRows([]); $("geoMessage").hidden = true; }
+  if (!keepList) {
+    setResultRows([]);
+    $("geoMessage").hidden = true;
+    if (geoPolicyBlocked()) showPolicyMessage();
+  }
   resetGeoBtn();
   document.title = BASE_TITLE;
   $("village").disabled = true; $("q").disabled = !!city;
@@ -679,7 +784,7 @@ async function loadCity(city, saved = {}, keepList = false) {
   if (!keepList) renderStops();
   if (saved.stopKey) {
     const s = findSavedStop(cityData, saved.stopKey);
-    if (s) selectStop(s);
+    if (s) selectStop(s, !new URLSearchParams(location.search).has("map"));
   }
 }
 
@@ -699,17 +804,20 @@ function markSelected() {
 }
 
 let resultRows = [], shownRows = [], resultHint = "", resultMinute = -1;
-function setResultRows(rows, hint = "") {
+function setResultRows(rows, hint = "", center = null) {
+  mapCenter = center;
   resultRows = rows;
   resultHint = hint;
   $("sortLabel").hidden = rows.length < 2;
   $("stops").scrollTop = 0;
   refreshResultTimes(true);
+  if (!$("stopMap").hidden) updateStopMap();
 }
 function refreshResultTimes(rebuild = false) {
   const now = tpeNow(), minute = Math.floor(now.getTime() / 60000);
-  if (!rebuild && (!resultRows.length || minute === resultMinute)) return;
+  if (!rebuild && minute === resultMinute) return;
   resultMinute = minute;
+  if (!rebuild) window.TrashMap?.refresh();
   const sort = $("sortNext").checked;
   const canReorder = sort && !$("stops").contains(document.activeElement);
   if (rebuild || canReorder) {
@@ -723,9 +831,11 @@ function refreshResultTimes(rebuild = false) {
     }
   }
   $("stops").querySelectorAll(".stop-item").forEach((el, i) => {
-    const { at } = nextGroupRun(shownRows[i].group, now);
-    el.querySelector(".stop-day").textContent = at ? dayLabel(at, now) : t("目前無收運資訊");
-    el.querySelector(".t").textContent = at ? clockLabel(at) : "";
+    const { stop, at } = nextGroupRun(shownRows[i].group, now);
+    const active = !!at && at <= now && !!dwellMs(stop);
+    el.querySelector(".tcol").classList.toggle("active", active);
+    el.querySelector(".stop-day").textContent = active ? t("表定停靠中") : at ? dayLabel(at, now) : t("目前無收運資訊");
+    el.querySelector(".t").textContent = at ? scheduleRange(stop) : "";
   });
 }
 $("sortNext").onchange = () => refreshResultTimes(true);
@@ -787,22 +897,33 @@ function renderStops() {
 // ===== 時間計算（固定台北時間）=====
 // 找下一次收運：grace > 0 時，剛過表定的這班仍算「下一班」
 function nextOccur(s, flagIdx, grace = 0, now = tpeNow()) {
-  const flags = s[flagIdx];
+  // null 代表任一項目，含僅資源回收的班次。
   const [hh, mm] = s[2].split(":").map(Number);
   for (let d = -1; d < 14; d++) {
     const cand = new Date(now);
     cand.setUTCDate(now.getUTCDate() + d);
-    if (flags[cand.getUTCDay()] !== "1") continue;
+    const weekday = cand.getUTCDay();
+    if (flagIdx === null ? !TYPES.some(type => s[type.idx][weekday] === "1") : s[flagIdx][weekday] !== "1") continue;
     cand.setUTCHours(hh, mm, 0, 0);
     if (cand.getTime() > now.getTime() - grace) return cand;
   }
   return null;
 }
-function describeNext(s) {
-  const t = nextOccur(s, 5, GRACE_MS);
+const minuteOfService = hm => Number(hm.slice(0, 2)) * 60 + Number(hm.slice(3));
+function dwellMs(s) {
+  if (!s[9]) return 0;
+  return Math.max(0, minuteOfService(s[9]) - minuteOfService(s[2])) * 60000;
+}
+// 同分鐘到離的沿線班次不延長停靠時間。
+const pickupWindow = s => s[9] ? dwellMs(s) : GRACE_MS;
+const eventDuration = s => s[9] ? Math.max(60000, dwellMs(s)) : 10 * 60000;
+function describeNext(s, now = tpeNow()) {
+  const duration = dwellMs(s);
+  const t = nextOccur(s, null, pickupWindow(s), now);
   if (!t) return null;
-  const diff = t - tpeNow();
-  return { t, diff, passed: diff <= 0, passedMin: Math.max(1, Math.ceil(-diff / 60000)), soon: diff <= SOON_MS };
+  const diff = t - now;
+  const active = diff <= 0 && duration > 0;
+  return { t, diff, active, remaining: diff + duration, passed: diff <= 0, passedMin: Math.max(1, Math.ceil(-diff / 60000)), soon: diff <= SOON_MS };
 }
 const dayNum = t => Math.floor(t.getTime() / 86400000);
 function dayLabel(date, now = tpeNow()) {
@@ -813,7 +934,9 @@ function dayLabel(date, now = tpeNow()) {
 const clockLabel = date => date.toISOString().slice(11, 16);
 // 來源把跨午夜的班次記在前一個服務日，例如週二 24:11 是週三 00:11。
 const crossesMidnight = stop => Number(stop[2].slice(0, 2)) >= 24;
-const scheduleClock = stop => crossesMidnight(stop) ? "00" + stop[2].slice(2) : stop[2];
+const localClock = time => String(Number(time.slice(0, 2)) % 24).padStart(2, "0") + time.slice(2);
+const scheduleClock = stop => localClock(stop[2]);
+const scheduleRange = s => scheduleClock(s) + (dwellMs(s) ? "–" + localClock(s[9]) : "");
 function longCountdown(diff) {
   const h = Math.floor(diff / 3600000), m = Math.floor(diff % 3600000 / 60000), sec = Math.floor(diff % 60000 / 1000);
   if (diff < 3600000) return t("{m} 分 {s} 秒", { m, s: sec });
@@ -832,8 +955,8 @@ function todayBoxHTML(s, n) {
   const w = (n.t.getUTCDay() - Number(crossesMidnight(s)) + 7) % 7;
   const chips = TYPES.filter(type => s[type.idx][w] === "1").map(type =>
     `<span class="chip ${type.cls}">${icon(type.icon)}${type.id === "r" ? t("回收・{kind}", { kind: RECYCLE_KIND(w) }) : type.id === "g" ? t("一般垃圾") : type.label}</span>`).join("");
-  const vars = { day: dayLabel(n.t), time: clockLabel(n.t) };
-  const when = n.passed ? t("{day} {time} 這班可能還在路上，可以丟", vars) : t("{day} {time} 可以丟", vars);
+  const vars = { day: dayLabel(n.t), time: scheduleRange(s) };
+  const when = n.passed && !n.active ? t("{day} {time} 這班可能還在路上，可以丟", vars) : t("{day} {time} 可以丟", vars);
   return `<b>${when}</b><div class="chips">${chips}</div>`;
 }
 
@@ -856,8 +979,9 @@ const CHEERS = {
 };
 function cheerFor(s, n) {
   const now = tpeNow();
+  if (n?.active) return t("依表定時間估算，請留意現場車況。");
   const pool = !n ? CHEERS.later : n.passed ? CHEERS.passed : n.soon ? CHEERS.soon
-    : dayNum(n.t) === dayNum(now) ? CHEERS.today : s[5][now.getUTCDay()] !== "1" ? CHEERS.rest : CHEERS.later;
+    : dayNum(n.t) === dayNum(now) ? CHEERS.today : !TYPES.some(type => s[type.idx][now.getUTCDay()] === "1") ? CHEERS.rest : CHEERS.later;
   let seed = dayNum(now);
   for (const ch of s[0]) seed = (seed * 31 + ch.charCodeAt(0)) % 9973;
   return pool[seed % pool.length];
@@ -881,14 +1005,15 @@ function calSummary(p) {
   return t("提前 {m} 分鐘・{names}", { m: p.lead, names: names.length ? names.join(t("、")) : t("未選項目") });
 }
 
-function selectStop(s) {
+function selectStop(s, scroll = true) {
   selStop = s;
+  window.TrashMap?.select(s);
   storage.setItem("tpe-trash", JSON.stringify({ city: cityData.city, village: $("village").value, stopKey: stopKey(s) }));
   // 可分享網址
   history.replaceState(null, "", location.pathname + location.search + "#" + encodeURIComponent(`${cityData.city}~${s[1]}~${stopKey(s)}`));
   markSelected();
   renderDetail();
-  if (matchMedia("(max-width: 760px)").matches) $("detail").scrollIntoView({ behavior: "smooth", block: "start" });
+  if (scroll && matchMedia("(max-width: 760px)").matches) $("detail").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 function renderDetail() {
@@ -902,9 +1027,10 @@ function renderDetail() {
   $("detail").innerHTML = `
     <div class="result">
       <div class="sname">${icon("pin")}${esc(s[0])}</div>
-      <div class="route">${esc(cityLabel(cityData.city))}${esc(s[1])}・${esc(s[8])}・${esc(t("表定 {time}", { time: s[2] }))}</div>
+      ${s[10] ? `<p class="notice">${esc(t("此站的星期備註未註明收運項目。倒數與日曆暫依例行週表，請先向清潔隊確認。"))}</p>` : ""}
+      <div class="route">${esc(cityLabel(cityData.city))}${esc(s[1])}・${esc(s[8])}・${esc(t("表定 {time}", { time: scheduleRange(s) }))}</div>
       ${siblings.length > 1 ? `<div class="slots" role="group" aria-label="${esc(t("此地點的收運時段"))}"><span>${esc(t("這裡共有 {n} 班：", { n: siblings.length }))}</span>${siblings.map((x, i) =>
-        `<button type="button" class="slot${x === s ? " sel" : ""}" data-slot="${i}" aria-pressed="${x === s}">${esc(x[2])}<small>${esc(x[8])}</small></button>`).join("")}</div>` : ""}
+        `<button type="button" class="slot${x === s ? " sel" : ""}" data-slot="${i}" aria-pressed="${x === s}">${esc(scheduleRange(x))}<small>${esc(x[8])}</small></button>`).join("")}</div>` : ""}
       <div class="countdown">
         <div class="next-label">${esc(t("距下次表定收運"))}</div>
         <div class="big"></div>
@@ -921,7 +1047,7 @@ function renderDetail() {
           WD.map((w, i) => `<div class="wt-cell ${s[type.idx][i] === "1" ? "wt-on " + type.cls : "wt-off"}">${s[type.idx][i] === "1" ? "✓" : "·"}</div>`).join("")
         ).join("")}
       </div>
-      <div class="legend">${esc(t("非車輛即時位置，倒數依表定時間計算，表定過後 15 分鐘內仍顯示「可能還在路上」。週三、週日停收。♻️ 回收：週一、五收平面類；週二、四、六收立體類。"))}</div>
+      <div class="legend">${esc(t("時間依市府表定到站與離站時間計算，實際以現場為準。回收原則上週一、五收平面類，週二、四、六收立體類。"))}</div>
       ${crossesMidnight(s) ? `<div class="legend">${esc(t("這班在隔天凌晨 {time} 抵達，週表與回收分類依前一晚的收運日。", { time: scheduleClock(s) }))}</div>` : ""}
       <div class="btns">
         <button type="button" class="btn cal" onclick="downloadICS()">${icon("calendar")}${esc(t("加入日曆（每週提醒）"))}</button>
@@ -961,17 +1087,18 @@ function updateDetail() {
   const n = describeNext(s);
   const fmtD = date => !date ? "－" : `${date.getUTCMonth()+1}/${date.getUTCDate()}(${WD[date.getUTCDay()]}) ${clockLabel(date)}`;
   const set = (sel, text) => { const el = box.querySelector(sel); if (el.textContent !== text) el.textContent = text; };
-  set(".big", !n ? t("此清運點目前無收運資訊") : n.passed ? t("表定已過 {m} 分鐘", { m: n.passedMin }) : longCountdown(n.diff));
-  set(".big-note", !n ? "" : n.passed ? t("車可能還在路上，留意垃圾車音樂。") : n.soon ? t("快到了！現在可以準備出門。") : "");
+  set(".next-label", n?.active ? t("距表定離站") : t("距下次表定收運"));
+  set(".big", !n ? t("此清運點目前無收運資訊") : n.active ? longCountdown(n.remaining) : n.passed ? t("表定已過 {m} 分鐘", { m: n.passedMin }) : longCountdown(n.diff));
+  set(".big-note", !n ? "" : n.active ? t("表定停靠中") : n.passed ? t("車可能還在路上，留意垃圾車音樂。") : n.soon ? t("快到了！現在可以準備出門。") : "");
   set(".cheer", cheerFor(s, n));
   box.querySelector(".countdown").classList.toggle("soon", !!n && n.soon);
-  const title = !n ? BASE_TITLE : `${n.passed ? t("可能還在路上") : shortCountdown(n.diff)}・${clockLabel(n.t)}｜${t("台北倒垃圾")}`;
+  const title = !n ? BASE_TITLE : `${n.active ? t("表定停靠中") : n.passed ? t("可能還在路上") : shortCountdown(n.diff)}・${clockLabel(n.t)}｜${t("台北倒垃圾")}`;
   if (document.title !== title) document.title = title;
-  const [nG, nR, nF] = TYPES.map(t => nextOccur(s, t.idx, GRACE_MS));
+  const [nG, nR, nF] = TYPES.map(t => nextOccur(s, t.idx, pickupWindow(s)));
   set(".sub", t("垃圾 {g}｜回收 {r}｜廚餘 {f}", { g: fmtD(nG), r: fmtD(nR), f: fmtD(nF) }));
   const today = todayBoxHTML(s, n), tb = box.querySelector(".today-box");
   if (tb.dataset.html !== today) { tb.innerHTML = today; tb.dataset.html = today; }
-  const wd = tpeNow().getUTCDay();
+  const wd = n?.active && crossesMidnight(s) ? (n.t.getUTCDay() + 6) % 7 : tpeNow().getUTCDay();
   box.querySelectorAll(".wt-head").forEach((head, i) => head.classList.toggle("today", i === wd));
 }
 
@@ -1086,7 +1213,7 @@ const byDay = (stop, flags) => [...flags]
 function makeEvent(s, type, lead) {
   const start = nextOccur(s, type.idx);
   if (!start) return "";
-  const end = new Date(start.getTime() + 10 * 60000);
+  const end = new Date(start.getTime() + eventDuration(s));
   return [
     "BEGIN:VEVENT",
     `UID:${encodeURIComponent(cityData.city + "|" + stopKey(s))}-${type.idx}@tpe-trash`,
@@ -1096,7 +1223,7 @@ function makeEvent(s, type, lead) {
     `RRULE:FREQ=WEEKLY;BYDAY=${byDay(s, s[type.idx])}`,
     `SUMMARY:${icsText(t("{emoji} {label}車來了－{addr}", { emoji: type.emoji, label: type.label, addr: s[0] }))}`,
     `LOCATION:${cityData.city}${icsText(s[1])} ${icsText(s[0])}`,
-    `DESCRIPTION:${icsText(t("表定時間 {time}（{route}）", { time: s[2], route: s[8] }))}\\n${icsText(t("資料來源：臺北市資料大平臺"))}`,
+    `DESCRIPTION:${icsText(t("表定時間 {time}（{route}）", { time: scheduleRange(s), route: s[8] }))}\\n${icsText(t("資料來源：臺北市資料大平臺"))}`,
     "BEGIN:VALARM",
     `TRIGGER:-PT${lead}M`,
     "ACTION:DISPLAY",
@@ -1139,14 +1266,14 @@ function gcalLinks(s = selStop, prefs = getCalPrefs()) {
   }
   return [...groups].map(([flags, types]) => {
     const start = nextOccur(s, types[0].idx);
-    const end = new Date(start.getTime() + 10 * 60000);
+    const end = new Date(start.getTime() + eventDuration(s));
     const title = types.length === 1 ? t("{emoji} {label}車來了－{addr}", { emoji: types[0].emoji, label: types[0].label, addr: s[0] }) : t("🚛 垃圾車來了（{labels}）－{addr}", { labels: types.map(x => x.label).join("・"), addr: s[0] });
     const params = new URLSearchParams({
       action: "TEMPLATE", text: title,
       dates: `${icsDate(start)}/${icsDate(end)}`, ctz: "Asia/Taipei",
       recur: `RRULE:FREQ=WEEKLY;BYDAY=${byDay(s, flags)}`,
       location: `${cityData.city}${s[1]} ${s[0]}`,
-      details: `${t("表定時間 {time}（{route}）", { time: s[2], route: s[8] })}\n${t("資料來源：臺北市資料大平臺")}\nhttps://tpe-trash-countdown.sectools.tw/`
+      details: `${t("表定時間 {time}（{route}）", { time: scheduleRange(s), route: s[8] })}\n${t("資料來源：臺北市資料大平臺")}\nhttps://tpe-trash-countdown.sectools.tw/`
     });
     return { label: types.length === 1 && groups.size > 1 ? types[0].label : "", url: `https://calendar.google.com/calendar/render?${params}` };
   });
@@ -1162,5 +1289,6 @@ init().catch(() => {
   $("stops").innerHTML = `<div class="hint">${esc(t("資料載入失敗，請檢查網路。"))}<br><button class="btn map" onclick="location.reload()">${esc(t("重新載入"))}</button></div>`;
 });
 </script>
+<script src="assets/ntpc.js" defer></script>
 </body>
 </html>

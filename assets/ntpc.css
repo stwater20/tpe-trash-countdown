@@ -1,0 +1,82 @@
+#ntpcDialog {
+  --ntpc-bg: var(--card, #fff);
+  --ntpc-surface: var(--card2, #f1f4ec);
+  --ntpc-text: var(--text, #233f35);
+  --ntpc-muted: var(--muted, #64746b);
+  --ntpc-line: var(--line, #dfe6dc);
+  --ntpc-accent: var(--green, #276747);
+  color: var(--ntpc-text);
+  background: var(--ntpc-bg);
+  border: 1px solid var(--ntpc-line);
+  border-radius: 20px;
+  inset: 0;
+  margin: auto;
+  padding: 0;
+  width: min(35rem, calc(100vw - 24px));
+  max-height: 88vh;
+  max-height: 88dvh;
+  box-shadow: 0 18px 70px #10251b40;
+}
+
+#ntpcDialog::backdrop { background: #10251b82; }
+.ntpc-panel { display: flex; flex-direction: column; max-height: inherit; padding: 20px; }
+.ntpc-title { display: flex; align-items: start; justify-content: space-between; gap: 12px; }
+.ntpc-title h2 { font-size: 1.22rem; line-height: 1.35; margin: 6px 0 14px; }
+
+.ntpc-close, #ntpcRetry {
+  background: var(--ntpc-surface);
+  color: var(--ntpc-text);
+  border: 1px solid var(--ntpc-line);
+  border-radius: 9px;
+  min-height: 44px;
+  padding: 0 10px;
+}
+.ntpc-close { font-size: 1.5rem; line-height: 1; min-width: 44px; }
+.ntpc-fields { display: grid; grid-template-columns: minmax(7rem, 1fr) minmax(0, 2fr); gap: 10px; }
+.ntpc-fields label { color: var(--ntpc-muted); font-size: .8rem; font-weight: 700; }
+#ntpcDialog .ntpc-fields :is(select, input) {
+  background: var(--ntpc-bg);
+  color: var(--ntpc-text);
+  border-color: var(--ntpc-line);
+  min-height: 44px;
+  font-size: 1rem;
+  margin-top: 5px;
+}
+.ntpc-status { margin: 12px 0 8px; color: var(--ntpc-muted); font-size: .82rem; }
+.ntpc-results { list-style: none; padding: 0 4px; margin: 0; overflow: auto; min-height: 0; }
+.ntpc-results li + li { border-top: 1px solid var(--ntpc-line); }
+.ntpc-results a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 6px;
+  min-height: 44px;
+  color: var(--ntpc-text);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.ntpc-results a:is(:hover, :focus-visible) { background: var(--ntpc-surface); }
+.ntpc-results small { display: block; color: var(--ntpc-muted); }
+.ntpc-time { color: var(--ntpc-accent); font-weight: 750; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ntpc-footer { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 12px; margin-top: 10px; }
+.ntpc-footer a { color: var(--ntpc-accent); min-height: 44px; display: inline-flex; align-items: center; }
+#ntpcDialog :focus-visible { outline: 2px solid var(--ntpc-accent); outline-offset: 2px; }
+.ntpc-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+@media (max-width: 380px) {
+  .ntpc-panel { padding: 14px; }
+  .ntpc-fields { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+}
+
+@media (prefers-color-scheme: dark) {
+  #ntpcDialog {
+    --ntpc-bg: #1d2a23;
+    --ntpc-surface: #2a3c31;
+    --ntpc-text: #eef5ef;
+    --ntpc-muted: #b8cbbd;
+    --ntpc-line: #485d4e;
+    --ntpc-accent: #a9ddbb;
+    color-scheme: dark;
+  }
+}

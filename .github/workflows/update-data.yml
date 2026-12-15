@@ -1,1 +1,50 @@
-{"name": "Update garbage truck data", "on": {"workflow_dispatch": {}, "schedule": [{"cron": "0 20 1 * *"}]}, "permissions": {"contents": "write"}, "jobs": {"update": {"runs-on": "ubuntu-latest", "steps": [{"uses": "actions/checkout@v4"}, {"uses": "actions/setup-node@v4", "with": {"node-version": 20}}, {"name": "Fetch data", "run": "node scripts/fetch-data.mjs"}, {"name": "Build district pages and sitemap", "run": "python3 scripts/build-pages.py"}, {"name": "Commit and push if changed", "run": "git config user.name github-actions[bot] && git config user.email github-actions[bot]@users.noreply.github.com && git add -A && (git diff --cached --quiet && echo No changes || (git commit -m 'chore: update garbage truck data' && git push))"}]}}, "concurrency": {"group": "data-update", "cancel-in-progress": false}}
+name: Update garbage truck data
+
+on:
+  workflow_dispatch: {}
+  schedule:
+    - cron: "17 20 * * 0" # 台灣時間每週一 04:17
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: data-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check pickup data conversion
+        run: node --test tests/fetch-data.test.mjs
+      - name: Fetch garbage truck data
+        id: fetch
+        run: |
+          node scripts/fetch-data.mjs
+          if [[ -n "$(git status --porcelain -- data)" ]]; then
+            echo 'changed=true' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Build district pages and sitemap
+        if: steps.fetch.outputs.changed == 'true'
+        run: python3 scripts/build-pages.py
+      - name: Commit and push updated schedules
+        if: steps.fetch.outputs.changed == 'true'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+          git add -- data/index.json 'data/*區.json' ./*區/ '今天有垃圾車嗎/' \
+            '停收日曆/' '資源回收/' '垃圾車提醒/' en/index.html vi/index.html id/index.html sitemap.xml
+          git commit -m 'chore: update garbage truck data'
+          git push
+      # A commit pushed with GITHUB_TOKEN alone does not publish branch-based Pages.
+      - name: Publish updated timetables
+        if: steps.fetch.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"

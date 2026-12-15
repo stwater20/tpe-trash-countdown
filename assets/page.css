@@ -38,3 +38,44 @@ button.cta{border:0;cursor:pointer;font:inherit;font-weight:700}button.cta:disab
 table.bins td:last-child,table.bins th:last-child{width:64px;text-align:right}table.bins td.r{white-space:nowrap}
 h2 .ic{color:var(--green)}
 @media(max-width:600px){.bin-filters{grid-template-columns:1fr}}
+
+/* 各區、里與道路共用的清運時間表 */
+.shortcuts,.roads,.guide-links{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:14px}
+.shortcuts a,.guide-links a{font-size:14px;font-weight:600;text-underline-offset:4px;padding:4px 0}
+.roads{gap:8px}.roads a{padding:7px 12px;background:var(--card2);border:1px solid var(--line);border-radius:10px;font-size:14px;text-decoration:none}
+.roads a:hover,.links a:hover{background:var(--green);color:white}.links a:hover span{color:inherit}
+.guide-links{border-top:1px solid var(--line);padding-top:12px;margin-top:20px}
+.timetable h2{margin:20px 0 0}.timetable .lead{margin:4px 0 12px;font-size:13px}
+.timetable .filter{font-size:16px;margin-bottom:0;scroll-margin-top:12px}
+.result-bar{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:13px;min-height:40px}
+.result-bar button{font:inherit;font-weight:700;color:var(--green);cursor:pointer;border:0;background:none;padding:8px}
+.stop-list{max-height:65vh;overflow:auto;border:1px solid var(--line);border-radius:14px;background:var(--card);scroll-padding-top:42px}
+table.stops{overflow:visible;border:0;border-collapse:separate;border-spacing:0}
+.stops thead{position:sticky;top:0;z-index:1}.stops th{font-size:13px}
+.stops td{vertical-align:middle;overflow-wrap:anywhere}.stops td:nth-child(2){font-weight:600}
+.stops td.t{width:108px;font-size:17px;line-height:1.4}
+.stops small{display:block;color:var(--muted);font-size:12px;font-weight:400}
+.stops .r{width:27%}.stops .r small{color:var(--green);font-weight:600}
+.stops td.actions{width:160px}.stops .actions a{display:inline-block;text-decoration:none;line-height:1.3;font-size:13px;font-weight:600;padding:9px 6px;border-radius:9px}
+.stops .actions a:first-child{background:var(--card2)}.stops .actions a:last-child{color:var(--blue);text-decoration:underline;text-underline-offset:3px}
+.stops .actions a:hover{background:var(--green);color:white}
+.stops .badge{display:block;width:fit-content;max-width:86px;white-space:pre-line;margin:4px 0 0;padding:2px 6px;border-radius:6px}
+.stops tr[hidden]{display:none}
+table.week{margin-top:12px}
+@media(max-width:700px){
+  .stops,.stops tbody,.stops thead{display:block}
+  .stops tr{display:grid;grid-template-columns:80px minmax(0,1fr) 86px}
+  .stops th,.stops td{padding:7px 6px}.stops th.r{display:none}
+  .stops td.t,.stops td.actions{grid-row:1 / span 2;width:auto;align-content:center}
+  .stops td.t{grid-column:1;font-size:16px}.stops td.t small{font-size:11px}
+  .stops td.actions{grid-column:3}.stops th:last-child{text-align:center}
+  .stops .actions a{display:block;padding:9px 3px;text-align:center}
+  .stops td:nth-child(2){grid-area:1 / 2;padding-bottom:0;border-bottom:0;align-content:end;line-height:1.5}
+  .stops td.r{display:block;grid-area:2 / 2;padding-top:3px;width:auto;line-height:1.5}
+  .stops tr.next{background:#fbf3dc}.stops .badge{font-size:11px}
+  table.week td,table.week th{font-size:13px;padding:8px 5px}table.week th{white-space:nowrap}
+}
+@media(max-width:370px){
+  .stops tr{grid-template-columns:73px minmax(0,1fr) 78px}
+  .stops .actions a{font-size:12px}.stops td:nth-child(2){font-size:13px}
+}

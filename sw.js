@@ -1,6 +1,7 @@
 // 離線可用：頁面與資料走網路優先（拿得到就用最新），斷線時改用快取
 const CACHE = "tpe-trash-v1";
-const SHELL = ["./", "index.html", "data/index.json", "manifest.webmanifest", "assets/icon.svg", "assets/icon-192.png"];
+const SHELL = ["./", "index.html", "data/index.json", "manifest.webmanifest", "assets/icon.svg", "assets/icon-192.png",
+  "assets/ntpc.js", "assets/ntpc.css"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

@@ -4,10 +4,11 @@ name: Update street litter bin data
 on:
   workflow_dispatch: {}
   schedule:
-    - cron: "0 22 1 * *"   # 每月 1 號，比垃圾車資料晚 2 小時，避免兩邊同時提交
+    - cron: "0 22 1 * *"   # 台灣時間每月 2 日 06:00
 
 permissions:
   contents: write
+  pages: write
 
 concurrency:
   group: data-update
@@ -26,14 +27,21 @@ jobs:
       - name: Build pages and sitemap
         run: python3 scripts/build-pages.py
       - name: Commit and push if changed
+        id: update
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add -A
+          git add -- data/bins.json 行人清潔箱/ sitemap.xml
           if git diff --cached --quiet; then
             echo "No changes"
           else
             git commit -m "chore: update street litter bin data"
             git pull --rebase origin main
             git push
+            echo 'changed=true' >> "$GITHUB_OUTPUT"
           fi
+      - name: Publish updated bins
+        if: steps.update.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
