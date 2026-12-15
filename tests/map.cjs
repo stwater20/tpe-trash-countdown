@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict');
 const { join } = require('node:path');
 const { chromium } = require('playwright');
+const { serveTaipeiStatus } = require('./health.cjs');
 
 async function testSameAddress(page) {
   // Official IDs 2011 and 2013 share an address and route yet are 1.06 km apart.
@@ -9,10 +10,10 @@ async function testSameAddress(page) {
     [address, '明湖里', '21:32', 121.60993, 25.07148, '0110111', '0110111', '0110111', '東湖-2 第3車', '21:40'],
     [address, '金湖里', '21:43', 121.59949, 25.07298, '0110111', '0110111', '0110111', '東湖-2 第3車', '21:48'],
   ];
-  await page.route('http://localhost/data/index.json', r => r.fulfill({ json: {
-    updated: '2026/12/3', total: 2, cities: [{ name: '內湖區', n: 2 }],
-  } }));
-  await page.route('http://localhost/data/' + encodeURIComponent('內湖區') + '.json', r => r.fulfill({ json: { stops } }));
+  await serveTaipeiStatus(page, {
+    index: { updated: '2026/12/3', total: 2, cities: [{ name: '內湖區', n: 2 }] },
+    '內湖區': { stops },
+  });
   await page.goto('http://localhost/index.html');
   await page.fill('#q', '金湖路363巷103號');
   await page.locator('.stop-item').nth(1).waitFor();

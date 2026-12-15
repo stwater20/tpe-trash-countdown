@@ -1,0 +1,66 @@
+/* 與各縣市頁的表定時間分開顯示，關閉對話框即移除車輛與地圖。 */
+html:has(.live-dialog[open]){overflow:hidden}
+.live-dialog{
+  --live-green:#216044;--live-note:#526a60;--live-border:#d7e2d7;
+  width:min(640px,calc(100% - 24px));max-width:none;
+  max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);
+  margin:auto;padding:14px 18px 8px;border:none;border-radius:20px;
+  background:#f8f9f4;color:#1e382f;box-sizing:border-box;
+  font:inherit;line-height:1.5;overflow:auto;overscroll-behavior:contain;
+  box-shadow:0 24px 90px #0c271d30;
+}
+.live-dialog[open]{display:flex;flex-direction:column}
+.live-dialog::backdrop{background:#102b22a6}
+.live-dialog [hidden]{display:none!important}
+.live-dialog *{box-sizing:border-box}
+.live-dialog .live-head,.live-dialog .live-tools,.live-dialog .live-links{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.live-dialog .live-head{flex:none}
+.live-dialog h2{font-size:clamp(17px,4.4vw,22px);margin:0;letter-spacing:-.02em}
+.live-dialog button,.live-dialog input{
+  font:inherit;border:0;box-shadow:none;min-height:44px;cursor:pointer;
+  margin:0;padding:0 12px;border-radius:12px;color:inherit;
+}
+.live-dialog button:disabled,.live-dialog input:disabled{cursor:default;opacity:.6}
+.live-dialog :focus-visible{outline:3px solid #376c78;outline-offset:-3px}
+#liveClose{font:26px/1 sans-serif;width:44px;flex:none;background:#e6efe6;color:var(--live-green)}
+#liveHint,#liveStatus,#liveMapError{margin:6px 0 10px;color:var(--live-note);font-size:13px;line-height:1.55}
+.live-dialog .live-tools{flex:none}
+#liveSearch{width:100%;min-width:0;height:46px;background:white;border:1px solid var(--live-border);font-size:16px;cursor:text;padding:0 10px}
+#liveRefresh{background:var(--live-green);color:#fff;font-size:15px;font-weight:700;flex:none;min-width:64px;height:46px}
+#liveRefresh:focus-visible{outline-color:#f2ce68;outline-offset:-5px}
+#liveStatus{font-weight:650;color:var(--live-green);font-variant-numeric:tabular-nums;margin:10px 0}
+#liveMap{border:1px solid var(--live-border);border-radius:14px;flex:0 0 clamp(155px,32vh,320px);background:#e6eee5;isolation:isolate}
+#liveMap .leaflet-control-attribution{font-size:10px}
+#liveMap .leaflet-tooltip{border-radius:9px;border:0;padding:6px 9px;color:#224c39}
+#liveList:not(:empty){margin-top:10px;background:white;border-radius:14px;max-height:34vh;min-height:92px;overflow-y:auto;overscroll-behavior:contain;border:1px solid var(--live-border)}
+#liveList button{
+  width:100%;display:grid;align-items:center;grid-template-columns:minmax(0,1fr) auto;
+  background:#fff;padding:10px 14px;border-radius:0;gap:2px 10px;
+  border-bottom:1px solid var(--live-border);text-align:left;font-size:15px;overflow-wrap:anywhere;
+}
+#liveList button:last-child{border:0}
+#liveList span{grid-column:1/-1;font-size:13px;color:var(--live-note)}
+#liveList time{font-size:14px;color:var(--live-green);font-variant-numeric:tabular-nums}
+#liveList button:hover{background:#eef4ec}
+#liveList button[aria-pressed=true]{background:#fcf3d9;box-shadow:inset 4px 0 #b45815}
+.live-dialog .live-links{margin-top:4px;flex:none}
+.live-dialog .live-links a{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:3px;font-size:13px;color:var(--live-green)}
+@media(max-width:440px){
+  .live-dialog{padding:10px 12px 4px;width:calc(100% - 16px);max-height:calc(100dvh - 16px);border-radius:16px}
+  #liveSearch::placeholder{font-size:13px}
+  #liveList button{padding:9px 10px}
+}
+@media(max-height:500px){
+  .live-dialog .live-head{position:sticky;top:-14px;z-index:2;background:#f8f9f4}
+  #liveMap{flex-basis:155px}
+}
+@media(min-width:540px) and (max-height:500px){
+  .live-dialog[open]{display:grid;grid-template-columns:1fr 1fr;column-gap:12px;padding-top:6px}
+  .live-dialog>*{grid-column:1/-1}
+  .live-dialog .live-head{position:static;grid-area:1 / 1 / 2 / 3}
+  #liveHint{margin:2px 0 7px}
+  #liveStatus{margin:4px 0}
+  #liveMap{grid-area:5 / 1;height:155px}
+  #liveMap:not([hidden])~#liveList:not(:empty){grid-area:5 / 2;margin:0;max-height:155px}
+  #liveMapError{grid-row:6}
+}

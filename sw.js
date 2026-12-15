@@ -1,7 +1,7 @@
 // 離線可用：頁面與資料走網路優先（拿得到就用最新），斷線時改用快取
-const CACHE = "tpe-trash-v2";
+const CACHE = "tpe-trash-v3";
 const SHELL = ["./", "index.html", "privacy/", "data/index.json", "manifest.webmanifest", "assets/icon.svg", "assets/icon-192.png",
-  "assets/ntpc.js?v=73a980720529", "assets/ntpc.css?v=83c2dd46798b"];
+  "assets/app.js?v=8e9aef99a6e1", "assets/app.css?v=1b113878073b", "assets/ntpc.js?v=73a980720529", "assets/ntpc.css?v=83c2dd46798b"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -36,7 +36,7 @@ self.addEventListener("fetch", e => {
   if (req.method !== "GET" || !req.url.startsWith(self.registration.scope)) return;
   // 僅快取本站公開資源，略過 CDN 注入的驗證、分析等端點。
   const path = req.url.slice(self.registration.scope.length).split("?")[0];
-  if (path.startsWith("cdn-cgi/")) return;
+  if (path.startsWith("cdn-cgi/") || path.endsWith(".status.json")) return;
   if (req.mode !== "navigate" && !/^(assets\/|data\/|manifest\.webmanifest$)/.test(path)) return;
   const key = req.mode === "navigate" ? req.url.split("?")[0] : req;
 

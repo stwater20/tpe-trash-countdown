@@ -27,7 +27,7 @@
 <nav class="top" aria-label="網站導覽"><a href="../"><img class="mark" src="../assets/icon.svg" alt="" width="30" height="30"> 台北倒垃圾</a></nav>
 <p class="crumb"><a href="../">回到查詢</a> ／ 隱私權聲明</p>
 <h1>隱私權聲明</h1>
-<p class="lead">台北倒垃圾 · SecTools.tw　更新於 <time datetime="2026-12-15">2026-12-15</time></p>
+<p class="lead">全台垃圾車查詢 · SecTools.tw　更新於 <time datetime="2026-12-15">2026-12-15</time></p>
 <div class="today"><b>查班表不需要帳號，也可以不開定位。</b>
 <p>直接輸入路名就能查詢。瀏覽器會在你的裝置上計算距離，收藏和提醒設定也留在這個瀏覽器。本站使用第三方地圖、流量分析與廣告服務。</p>
 <a href="#settings">管理這個瀏覽器的資料 ↓</a></div>
@@ -35,22 +35,27 @@
 <article>
   <h2>搜尋和定位會傳出哪些資料？</h2>
   <p>輸入路名、里別或門牌時，查詢功能在瀏覽器篩選公開班表。只有按下定位並取得你的許可，網站才會向瀏覽器要求位置，用來計算附近清運點或行人清潔箱的直線距離。查詢功能不會把你的精確座標寫入網址、收藏或傳回本站伺服器。</p>
-  <p>使用新北快查，或附近搜尋需要比對新北站點時，瀏覽器會向<a href="https://ntpc-trash-countdown.sectools.tw/" rel="noreferrer">新北倒垃圾</a>下載公開資料。請求可能包含行政區名稱，對方可據此得知查詢的大致範圍。</p>
-  <p>開啟地圖或地圖連結時，瀏覽器會向 OpenStreetMap 下載當前範圍的圖磚。圖磚編號、IP 位址和來源網站等資訊可能透露你正在看的區域。詳見<a href="https://osmfoundation.org/wiki/Privacy_Policy" rel="noreferrer">地圖服務隱私權政策</a>。</p>
+  <p>台北市頁面使用新北快查，或搜尋附近清運點時需要跨市比對，瀏覽器會向<a href="https://ntpc-trash-countdown.sectools.tw/" rel="noreferrer">新北倒垃圾</a>下載公開資料。請求可能包含行政區名稱，對方可據此得知查詢的大致範圍。其他縣市頁面的附近搜尋只比對該縣市的清運點。</p>
+
+  <h2>車輛動態和地圖</h2>
+  <p>在台中、台南或高雄頁面開啟或更新車輛動態時，瀏覽器會直接向該市政府下載垃圾車的 GPS 回報。市府可能收到你的 IP 位址和請求時間。車號、路線和地點的搜尋在瀏覽器內完成，下載時不會附上你的定位座標或搜尋內容。</p>
+  <p>新北市的即時地圖會在你點選後另開市府網站，不會附上你的位置或所選清運點。進入市府網站後，資料依該網站的政策處理。</p>
+  <p>顯示清運點或車輛地圖時，瀏覽器會向 OpenStreetMap 下載當前範圍的圖磚。圖磚編號、IP 位址和來源網站等資訊可能透露你正在看的區域。詳見<a href="https://osmfoundation.org/wiki/Privacy_Policy" rel="noreferrer">地圖服務隱私權政策</a>。</p>
 
   <h2 id="settings">管理這個瀏覽器的資料</h2>
-  <p>為了下次繼續用，本站會用瀏覽器的 localStorage 保存上次選取的清運點、收藏和自訂名稱、提醒項目、提前分鐘數與本頁通知狀態。這些資料會保留到你移除或瀏覽器清除為止。共用裝置上的其他使用者也可能看到。</p>
+  <p>本站在同一網域內按縣市分開保存設定。瀏覽器的 localStorage 會記住上次選取的清運點、收藏和自訂名稱、提醒項目與提前分鐘數，以及本頁通知狀態。這些資料會保留到你移除或瀏覽器清除為止。共用裝置上的其他使用者也可能看到。</p>
   <details id="manage" hidden>
-    <summary>清除上次選擇、收藏與提醒設定</summary>
-    <p>清除後無法復原。這只會移除本瀏覽器內的台北倒垃圾設定，保留 Cookie、離線快取、瀏覽器權限和已加入日曆的行程。請先關閉本站其他分頁，以免舊設定再次寫入。</p>
-    <button type="button" id="erase">確認清除本機設定</button>
+    <summary>清除所有縣市的上次選擇、收藏與提醒設定</summary>
+    <p>這會一次移除本瀏覽器在本站所有縣市（含台北市）的上次選擇、收藏、日曆提醒偏好與本頁通知設定，清除後無法復原。其他網站的設定、Cookie、離線快取、瀏覽器權限和已加入日曆的行程會保留。請先關閉本站其他分頁，以免舊設定再次寫入。</p>
+    <button type="button" id="erase">確認清除所有縣市的本機設定</button>
     <p id="erased" role="status"></p>
   </details>
-  <p>為了離線查詢，瀏覽器會快取本站的公開頁面、程式和班表。若要一起移除快取和 Cookie，請在瀏覽器的網站設定清除本站資料。同一處可撤銷定位或通知權限。已匯入的提醒請到日曆中刪除。</p>
+  <p>瀏覽器可能快取本站的公開頁面、程式和班表。無法確認最新班表或檢查已過期時，所有縣市都會停用倒數與提醒。台北市仍可查閱已快取的班表，其他縣市會暫停查詢並提供官方連結。</p>
+  <p>若要一起移除快取和 Cookie，請在瀏覽器的網站設定清除本站資料。同一處可撤銷定位或通知權限。已匯入的提醒請到日曆中刪除。</p>
 
   <h2>導航、日曆和分享</h2>
-  <p>按「導航」會將所選清運點的座標交給 Google 地圖。下載的 .ics 日曆檔在本機產生。使用 Google 日曆連結時，Google 會收到所選地點、時間和重複規則。</p>
-  <p>選取班次後，網址包含清運點、里別、時間和路線，可能留在瀏覽紀錄中。分享時，接收人及你選擇的服務可能看到這些內容。分享前請確認你願意公開該地點。前往新北市官方即時地圖、SecTools 其他工具或社群網站後，資料依該服務的政策處理。</p>
+  <p>點選清運點的導航連結時，Google 地圖會收到該清運點的座標。若班表沒有座標，則會把縣市、行政區和清運點名稱交給 Google 地圖搜尋。下載的 .ics 日曆檔在本機產生。使用 Google 日曆連結時，Google 會收到所選地點、時間和重複規則。</p>
+  <p>選取班次後，網址可能包含清運點、里別、時間和路線，並留在瀏覽紀錄中。分享時，接收人及你選擇的服務可能看到這些內容。分享前請確認你願意公開該地點。前往 SecTools 其他工具或社群網站後，資料依該服務的政策處理。</p>
 
   <h2>網站代管、流量分析與廣告</h2>
   <p>本站使用 <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection" rel="noreferrer">GitHub Pages</a> 代管，並透過 <a href="https://www.cloudflare.com/privacypolicy/" rel="noreferrer">Cloudflare</a> 提供快取、安全防護與效能統計。這些服務可能處理 IP 位址、請求時間、瀏覽器、頁面網址等資訊，並使用安全驗證 Cookie。</p>
@@ -58,7 +63,7 @@
   <p>Google 和其他第三方廣告供應商可能根據你先前造訪本站或其他網站的紀錄放送廣告。你可以查看 <a href="https://policies.google.com/technologies/partner-sites?hl=zh-TW" rel="noreferrer">Google 如何使用合作網站的資料</a>，到<a href="https://myadcenter.google.com/" rel="noreferrer">我的廣告中心</a>關閉個人化廣告，或在瀏覽器限制第三方 Cookie。第三方資料的保存期限和管理方式依各服務政策與你的設定而定。</p>
 
   <h2>有隱私問題嗎？</h2>
-  <p>本聲明適用於 SecTools.tw 維護的「台北倒垃圾」。功能或服務有變動時，我們會在本頁更新。若有疑問，可透過 <a href="https://sectools.tw/about" rel="noreferrer">SecTools.tw 的聯絡方式</a>洽詢。也可在 <a href="https://github.com/stwater20/tpe-trash-countdown/issues" rel="noreferrer">GitHub Issues</a> 回報一般問題，請避免在公開留言張貼住址、精確座標或個人資料。</p>
+  <p>本聲明適用於 SecTools.tw 維護的「台北倒垃圾」及本站各縣市的垃圾車查詢頁面。功能或服務有變動時，我們會在本頁更新。若有疑問，可透過 <a href="https://sectools.tw/about" rel="noreferrer">SecTools.tw 的聯絡方式</a>洽詢。也可在 <a href="https://github.com/stwater20/tpe-trash-countdown/issues" rel="noreferrer">GitHub Issues</a> 回報一般問題，請避免在公開留言張貼住址、精確座標或個人資料。</p>
 </article>
 <a class="cta" href="../">← 回到台北倒垃圾</a>
 <script>
@@ -67,11 +72,12 @@
   document.getElementById("erase").addEventListener("click", event => {
     const status = document.getElementById("erased");
     try {
-      for (const key of ["tpe-trash", "tpe-trash-favs", "tpe-trash-cal", "tpe-trash-alarm"]) {
-        localStorage.removeItem(key);
+      const setting = /^(?:regional\/[a-z0-9]+(?:-[a-z0-9]+)*\/)?tpe-trash(?:-favs|-cal|-alarm)?$/;
+      for (const key of Object.keys(localStorage)) {
+        if (setting.test(key)) localStorage.removeItem(key);
       }
       event.currentTarget.disabled = true;
-      status.textContent = "已清除這個瀏覽器的上次選擇、收藏與提醒設定。";
+      status.textContent = "已清除這個瀏覽器在本站所有縣市的上次選擇、收藏與提醒設定。";
     } catch {
       status.textContent = "無法存取瀏覽器儲存空間。請在瀏覽器設定中清除本站資料。";
     }

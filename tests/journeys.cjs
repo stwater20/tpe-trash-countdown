@@ -1,6 +1,7 @@
 const assert = require("node:assert/strict");
 const { join } = require("node:path");
 const { chromium } = require("playwright");
+const { serveTaipeiStatus } = require("./health.cjs");
 
 async function main() {
   const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
@@ -19,6 +20,7 @@ async function main() {
       const headers = url.searchParams.has("blocked") ? { "Permissions-Policy": "geolocation=()" } : {};
       return route.fulfill({ path: join(__dirname, "..", file), headers });
     });
+    await serveTaipeiStatus(page);
     let tiles = 0;
     await page.route("https://tile.openstreetmap.org/**", route => {
       tiles++;

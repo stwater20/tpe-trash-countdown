@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const { chromium } = require('playwright');
+const { serveTaipeiStatus } = require('./health.cjs');
 
 (async () => {
   const browser = await chromium.launch({ headless: true, ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {}) });
@@ -15,6 +16,7 @@ const { chromium } = require('playwright');
       const file = pathname.endsWith('/') ? pathname + 'index.html' : pathname;
       return route.fulfill({ path: path.join(__dirname, '..', file) });
     });
+    await serveTaipeiStatus(page);
     let failXinzhuang = true;
     const index = { cities: [{ name: '板橋區', n: 30 }, { name: '新莊區', n: 1 }] };
     const stop = (address, village, time, route) => [address, village, time, 0, 0, '', '', '', route];

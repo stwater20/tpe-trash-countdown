@@ -1,10 +1,21 @@
-# <img src="assets/icon.svg" alt="" width="32" height="32"> 台北倒垃圾｜垃圾車時間查詢與提醒
+# <img src="assets/icon.svg" alt="" width="32" height="32"> 台北倒垃圾｜台灣 19 縣市垃圾車時間查詢與提醒
 
-查台北市 12 區的垃圾車幾點到、停多久、今天收什麼。用路名、門牌或地圖找到清運點，比較下一班時間，再把常用班次加進手機日曆。
+輸入路名或門牌，就能查表定時間、收運項目和下一班倒數。點左上角的縣市名稱，在新分頁開啟其他縣市。每個縣市分開保存收藏、上次查詢和提醒。
 
 **[開啟台北倒垃圾](https://tpe-trash-countdown.sectools.tw/)**　·　[清運點地圖](https://tpe-trash-countdown.sectools.tw/?map=1)　·　[今天有垃圾車嗎？](https://tpe-trash-countdown.sectools.tw/今天有垃圾車嗎/)　·　[隱私權聲明](https://tpe-trash-countdown.sectools.tw/privacy/)　·　[授權與署名](#授權與署名)
 
-首頁也提供 [English](https://tpe-trash-countdown.sectools.tw/en/)、[Tiếng Việt](https://tpe-trash-countdown.sectools.tw/vi/) 和 [Bahasa Indonesia](https://tpe-trash-countdown.sectools.tw/id/)。清運點地址保留市府提供的中文。
+台北首頁也提供 [English](https://tpe-trash-countdown.sectools.tw/en/)、[Tiếng Việt](https://tpe-trash-countdown.sectools.tw/vi/) 和 [Bahasa Indonesia](https://tpe-trash-countdown.sectools.tw/id/)。清運點地址保留市府提供的中文。
+
+## 選擇縣市
+
+| 地區 | 清運查詢 |
+| --- | --- |
+| 北部 | [台北倒垃圾](https://tpe-trash-countdown.sectools.tw/) · [新北倒垃圾](https://tpe-trash-countdown.sectools.tw/new-taipei/) · [基隆倒垃圾](https://tpe-trash-countdown.sectools.tw/keelung/) · [桃園倒垃圾](https://tpe-trash-countdown.sectools.tw/taoyuan/) · [新竹市倒垃圾](https://tpe-trash-countdown.sectools.tw/hsinchu-city/) · [新竹縣倒垃圾](https://tpe-trash-countdown.sectools.tw/hsinchu-county/) · [宜蘭倒垃圾](https://tpe-trash-countdown.sectools.tw/yilan/) |
+| 中部 | [苗栗倒垃圾](https://tpe-trash-countdown.sectools.tw/miaoli/) · [台中倒垃圾](https://tpe-trash-countdown.sectools.tw/taichung/) · [雲林倒垃圾](https://tpe-trash-countdown.sectools.tw/yunlin/) |
+| 南部 | [嘉義市倒垃圾](https://tpe-trash-countdown.sectools.tw/chiayi-city/) · [嘉義縣倒垃圾](https://tpe-trash-countdown.sectools.tw/chiayi-county/) · [台南倒垃圾](https://tpe-trash-countdown.sectools.tw/tainan/) · [高雄倒垃圾](https://tpe-trash-countdown.sectools.tw/kaohsiung/) |
+| 東部與離島 | [花蓮倒垃圾](https://tpe-trash-countdown.sectools.tw/hualien/) · [台東倒垃圾](https://tpe-trash-countdown.sectools.tw/taitung/) · [澎湖倒垃圾](https://tpe-trash-countdown.sectools.tw/penghu/) · [金門倒垃圾](https://tpe-trash-countdown.sectools.tw/kinmen/) · [連江倒垃圾](https://tpe-trash-countdown.sectools.tw/lienchiang/) |
+
+本站只開放能自動取得及驗證官方班表的縣市。首批核對時，彰化、南投及屏東有路線無法取得或無法核對，暫不開放。台南市府資料暫缺龍崎區。新竹市、嘉義市以全市查詢。
 
 ## 找到適合你的班次
 
@@ -21,9 +32,11 @@
 
 ### 倒數怎麼看
 
-**本站依市府公布的班表計算倒數。** 地圖標示清運點，沒有追蹤車輛 GPS。到站前顯示距離表定抵達的時間，有離站資料的班次在表定停靠期間會改為倒數離站。實際到離站以現場為準，遇到颱風、春節或臨時調整，請查[臺北市環保局公告](https://www.dep.gov.taipei/)及[官方清運路線](https://www.dep-trash-can.gov.taipei/tcr/)。
+**倒數依據官方班表。** 台北、新北、台南和宜蘭有座標可使用定位與清運點地圖。其他縣市可以用文字搜尋地點。到站前顯示距離表定抵達的時間，有離站資料的班次在表定停靠期間會改為倒數離站。實際到離站以現場為準，遇到颱風、春節或臨時調整，請查[臺北市環保局公告](https://www.dep.gov.taipei/)及[官方清運路線](https://www.dep-trash-can.gov.taipei/tcr/)。
 
 所有時間都以台北時間計算。班表上的週二 `24:11` 代表週三凌晨 `00:11`。日曆會排在週三凌晨，收運項目仍依週二的班次判斷。
+
+台中、台南及高雄的「車輛即時位置」會在開啟或手動更新時讀取市府 GPS 回報，逾時就隱藏。車輛位置不會改動班表倒數。
 
 在新北市可按首頁的「查新北市」搜尋[新北倒垃圾](https://ntpc-trash-countdown.sectools.tw/)的表定班次。若要確認新北垃圾車目前的位置，請開啟[新北市環保局即時動態地圖](https://crd-rubbish.epd.ntpc.gov.tw/dispPageBox/Ntpcepd/NtpMP.aspx?ddsPageID=MAP)。
 
@@ -31,7 +44,7 @@
 
 - **定位可選。** 瀏覽器取得授權後在裝置上計算距離。若內嵌瀏覽器限制定位，可獨立開啟網站，或直接搜尋路名、在地圖上選位置。
 - **收藏留在瀏覽器。** 上次選擇、收藏與提醒偏好保存在本機，可到[隱私權頁面](https://tpe-trash-countdown.sectools.tw/privacy/)清除。分享班次前，請留意連結包含清運點地址與時間。
-- **離線可看已快取的內容。** 網站優先讀取網路資料，斷線時可使用已快取的頁面和班表。開啟地圖會向 OpenStreetMap 請求可見範圍的圖磚。
+- **離線可看已快取的內容。** 台北可查閱已快取的時刻表，其他縣市須連線驗證後才能查詢。開啟地圖會向 OpenStreetMap 請求可見範圍的圖磚。
 - **本頁提醒需要保持頁面開啟。** 手機鎖定時通知可能延遲。若要關閉網頁，請匯入含提前提醒設定的 `.ics`，或在 Google 日曆確認帳號的預設通知時間。
 
 新北快查、附近跨市比對、地圖、導航與 Google 日曆涉及外部服務。正式站也使用 Cloudflare Web Analytics、Zaraz、Google Analytics 4 和 Google AdSense。詳見[隱私權聲明](https://tpe-trash-countdown.sectools.tw/privacy/)。
@@ -50,7 +63,9 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 | 要修改的內容 | 主要檔案 |
 | --- | --- |
-| 首頁、搜尋、倒數、收藏與日曆 | [index.html](index.html) · [翻譯字典](scripts/i18n.json) |
+| 首頁、搜尋、倒數、收藏與日曆 | [index.html](index.html) · [app.js](assets/app.js) · [app.css](assets/app.css) · [翻譯字典](scripts/i18n.json) |
+| 各縣市頁面與班表驗證 | [regions.py](scripts/regions.py) · [regions.js](assets/regions.js) · [sync_regions.py](scripts/sync_regions.py) |
+| 車輛回報 | [live.js](assets/live.js) · [live.css](assets/live.css) |
 | 清運地圖與新北快查 | [map.js](assets/map.js) · [ntpc.js](assets/ntpc.js) |
 | 區、里、道路時間表與語系頁 | [build-pages.py](scripts/build-pages.py) · [page.js](assets/page.js) · [page.css](assets/page.css) |
 | 停收、分類及提醒指南 | [guides.py](scripts/guides.py) · [guides.js](assets/guides.js) |
@@ -61,14 +76,22 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 ### 資料更新
 
-GitHub Actions 分開檢查兩組資料，以下為台灣時間的預定執行時段。市府不定期更新資料，排程檢查後有變動才會提交並要求 GitHub Pages 重新發布。
+GitHub Actions 依台灣時間執行以下排程。每次同步都會更新檢查狀態，班表內容有變更才替換快照。「最近同步檢查」表示本站成功讀取並驗證官方資料的時間，官方改班與臨時停收可能另行公告。
 
-| 臺北市政府環境保護局開放資料 | 檢查排程 | 手動更新指令 |
+| 官方資料 | 檢查排程 | 手動更新指令 |
 | --- | --- | --- |
-| [臺北市垃圾車點位路線資訊](https://data.gov.tw/dataset/136515) | [每週一 04:17](.github/workflows/update-data.yml) | `node scripts/fetch-data.mjs` |
+| [臺北市垃圾車點位路線資訊](https://data.gov.tw/dataset/136515) | [每週一 04:17](.github/workflows/update-data.yml) | `node scripts/sync-taipei.mjs` |
+| [新北](https://data.gov.tw/dataset/125664)、[新竹市](https://data.gov.tw/dataset/67582)、[宜蘭](https://data.gov.tw/dataset/128901)、[台中](https://data.gov.tw/dataset/84004)、[台南](https://data.tainan.gov.tw/Resource/84df8cd6-8741-41ed-919c-5105a28ecd6d) | [每日 03:17](.github/workflows/update-regions.yml) | `python3 -B scripts/sync_regions.py municipal` |
+| [環境部全國垃圾車清運路線查詢網](https://hwms.moenv.gov.tw/dispPageBox/route/routeCP.aspx?ddsPageID=ROUTE) 其餘 13 縣市 | [每週三 01:09](.github/workflows/update-regions.yml) | `python3 -B scripts/sync_regions.py national` |
 | [臺北市行人專用清潔箱](https://data.gov.tw/dataset/121355) | [每月 2 日 06:00](.github/workflows/update-bins.yml) | `node scripts/fetch-bins.mjs` |
 
-手動更新需使用 Node.js 及網路連線，完成後請重新建置。垃圾車資料按行政區存放在 [data/](data/)，[索引](data/index.json)記錄更新日期與班次數。同一地址可能有多班。匯入器會解析地點備註中的收運日和項目，遇到無法判讀的星期備註會保留原文並標記待確認。
+依資料來源使用 Node.js 22 或 Python 3.10 以上與 curl。全國資料採限速分頁下載，可附加 `--city kaohsiung` 單獨同步。首次新增縣市要指定 `--city`，先通過整份班表驗證，再執行建置及測試。日常排程只處理已有班表與狀態檔的縣市。可在 Actions 選擇 `check_only` 試跑，避免修改正式資料。
+
+同步失敗會發布該縣市的停用狀態並保留上次通過驗證的快照。每日、每週同步的有效期限分別是 2 天、9 天，防止排程中斷後沿用舊資料。瀏覽器載入時核對 SHA-256，頁面每 15 分鐘以及切回分頁時重查狀態。查不到狀態、已過期或檔案不相符時停用倒數與提醒。已匯入手機的行程不會自動撤回。
+
+新縣市班表存放在 [data/tw/](data/tw/)，每列依序為地點、行政區、時間、經度、緯度、一般垃圾、回收、廚餘、路線、離站、里別，以及選填的官方路線識別碼。三組收運日從週日排到週六，`1` 代表收運，`0` 代表未排班，`?` 代表未確認。沒有可確認收運日的班次停用倒數。
+
+台北市垃圾車資料按行政區存放在 [data/](data/)，[索引](data/index.json)記錄更新日期與班次數。同一地址可能有多班。匯入器會解析地點備註中的收運日和項目，遇到無法判讀的星期備註會保留原文並標記待確認。
 
 - **地點分組**依行政區、里別與地點名稱比對。同一組內任兩班的座標相距須在 10 公尺內，避免把同名異地的班次合併到同一個圖釘。
 - **待確認班次**仍列出來源備註與表定到離時間，暫停倒數和提醒，並從每日收運統計排除。若自行讀取資料，請先檢查該列的 `stop[10] === true`，避免誤用預設的每週收運旗標。
@@ -82,7 +105,10 @@ npm install --no-save playwright@1.58.2
 npx playwright install chromium
 python3 scripts/build-pages.py
 python3 tests/links.py
-node --test tests/fetch-data.test.mjs
+node --test tests/*.test.mjs
+python3 -B -m unittest discover -s tests -p 'test_*.py'
+node tests/live.cjs
+node tests/regions.cjs
 node tests/smoke.cjs
 node tests/journeys.cjs
 node tests/navigation.cjs
@@ -103,7 +129,8 @@ node tests/offline.cjs
 
 - **本專案程式碼**採用 [MIT License](LICENSE)，可商用、改作與再散布。複製全部或實質部分程式碼時，請保留著作權與授權聲明。最簡單的做法是隨附完整的 `LICENSE` 檔案。
 - **網站原創說明文字與原創插圖**採用[姓名標示 4.0 國際授權（CC BY 4.0）](https://creativecommons.org/licenses/by/4.0/deed.zh-hant)，可商用、分享與改作。請標示 Sheng-Shan Chen／SecTools.tw「台北倒垃圾」，附上作品來源與授權連結，改作時註明變更。此授權僅涵蓋上述文字與插圖，程式碼、市府資料及第三方內容各依其授權條款使用。
-- **市府資料**另依[政府資料開放授權條款第 1 版](https://data.gov.tw/license)提供。使用原始資料或衍生資料時，請依條款標示提供機關、資料集名稱、版本與授權來源。
+- **環境部路線資料**取自環境部環境管理署「全國垃圾車清運路線查詢網」，使用時請參閱[環境部政府網站資料開放宣告](https://www.moenv.gov.tw/announcement/publicdeclare/913.html)。
+- **地方政府資料**另依[政府資料開放授權條款第 1 版](https://data.gov.tw/license)提供。使用原始資料或衍生資料時，請依條款標示提供機關、資料集名稱、版本與授權來源。
 - **地圖**使用 [Leaflet（BSD 2-Clause）](assets/vendor/leaflet/LICENSE) 及 [OpenStreetMap 貢獻者](https://www.openstreetmap.org/copyright)提供的資料。使用圖磚服務請遵守[圖磚使用政策](https://operations.osmfoundation.org/policies/tiles/)。
 
 以下提供可複製的署名範例。請保留適用的段落，依實際改作內容和資料版本調整，並隨程式碼附上完整授權聲明。

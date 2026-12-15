@@ -16,35 +16,77 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - name: Check pickup data conversion
-        run: node --test tests/fetch-data.test.mjs
-      - name: Fetch garbage truck data
+        id: checks
+        continue-on-error: true
+        timeout-minutes: 2
+        run: node --test tests/fetch-data.test.mjs tests/sync-taipei.test.mjs
+      - name: Refresh and verify the Taipei schedule
         id: fetch
+        if: steps.checks.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 6
         run: |
-          node scripts/fetch-data.mjs
-          if [[ -n "$(git status --porcelain -- data)" ]]; then
+          node scripts/sync-taipei.mjs
+          if [[ -n "$(git status --porcelain -- data/index.json 'data/*區.json')" ]]; then
             echo 'changed=true' >> "$GITHUB_OUTPUT"
           fi
       - name: Build district pages and sitemap
-        if: steps.fetch.outputs.changed == 'true'
+        id: build
+        if: steps.fetch.outcome == 'success' && steps.fetch.outputs.changed == 'true'
+        continue-on-error: true
+        timeout-minutes: 3
         run: python3 scripts/build-pages.py
-      - name: Commit and push updated schedules
-        if: steps.fetch.outputs.changed == 'true'
+      - name: Stage timetable and health status
+        id: stage
+        env:
+          CHECKS: ${{ steps.checks.outcome }}
+          FETCHED: ${{ steps.fetch.outcome }}
+          CHANGED: ${{ steps.fetch.outputs.changed }}
+          BUILT: ${{ steps.build.outcome }}
+        run: |
+          if [[ "$CHECKS" == success && "$FETCHED" == success && ( "$CHANGED" != true || "$BUILT" == success ) ]]; then
+            if [[ "$CHANGED" == true ]]; then
+              git add -- data/index.json 'data/*區.json' ./*區/ '今天有垃圾車嗎/' \
+                '停收日曆/' '資源回收/' '垃圾車提醒/' en/index.html vi/index.html id/index.html sitemap.xml
+            fi
+          else
+            # A timeout or failed build may have left a success record in this checkout.
+            printf '{"ok":false,"checked":"%s"}\n' "$(date -u +%FT%TZ)" > data/index.status.json
+            echo 'failed=true' >> "$GITHUB_OUTPUT"
+          fi
+          git add -- data/index.status.json
+          if ! git diff --cached --quiet; then
+            echo 'publish=true' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Publish the Taipei schedule or failure notice
+        if: steps.stage.outputs.publish == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email 'github-actions[bot]@users.noreply.github.com'
-          git add -- data/index.json 'data/*區.json' ./*區/ '今天有垃圾車嗎/' \
-            '停收日曆/' '資源回收/' '垃圾車提醒/' en/index.html vi/index.html id/index.html sitemap.xml
-          git commit -m 'chore: update garbage truck data'
-          git push
-      # A commit pushed with GITHUB_TOKEN alone does not publish branch-based Pages.
-      - name: Publish updated timetables
-        if: steps.fetch.outputs.changed == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
+          git fetch --no-tags origin main
+          if ! git diff --quiet HEAD FETCH_HEAD -- data/index.json data/index.status.json 'data/*區.json'; then
+            echo '::error::台北班表已由其他更新發布，保留遠端版本，請重新執行。'
+            exit 1
+          fi
+          git commit -m 'chore: refresh Taipei pickup schedules and health status'
+          git rebase --autostash FETCH_HEAD
+          git push origin HEAD:main
+          # A commit pushed with GITHUB_TOKEN alone does not publish branch-based Pages.
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
+      - name: Flag a failed synchronization
+        if: steps.stage.outputs.failed == 'true'
+        run: |
+          echo '::error::台北班表未通過驗證，倒數已標記暫停。'
+          exit 1

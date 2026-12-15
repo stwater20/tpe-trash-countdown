@@ -17,6 +17,7 @@ from urllib.parse import quote
 # 自動更新工作會提交產生的檔案，避免把 Python 模組快取也納入。
 sys.dont_write_bytecode = True
 from guides import build_guides
+import regions
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = "https://tpe-trash-countdown.sectools.tw/"
@@ -74,8 +75,9 @@ def asset(path):
 
 def refresh_shell_assets():
     # Keep the original homepage, its translated copies and the offline cache in sync.
-    pattern = r'(assets/(?:map|ntpc)\.(?:js|css))(?:\?v=[a-f0-9]+)?(?=")'
-    for path in [ROOT / "index.html", ROOT / "sw.js"]:
+    pattern = r'(assets/(?:map|ntpc|app)\.(?:js|css))(?:\?v=[a-f0-9]+)?(?=")'
+    for path in [ROOT / "assets/app.js", ROOT / "index.html", ROOT / "sw.js"]:
+        asset.cache_clear()
         original = path.read_text("utf-8")
         updated = re.sub(pattern, lambda m: asset(m[1]), original)
         if original != updated:
@@ -354,6 +356,7 @@ def build_privacy():
 
 def main():
     refresh_shell_assets()
+    regional = regions.build(ROOT, SITE, asset)
     index = json.loads((ROOT / "data/index.json").read_text("utf-8"))
     updated = index["updated"]
 
@@ -437,6 +440,7 @@ def main():
         urls.append(bins_url)
     urls.extend(build_lang_pages())
     urls.append(build_privacy())
+    urls.extend(regional)
 
     lastmod = iso_date(updated)
     sitemap = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
@@ -445,6 +449,8 @@ def main():
         stamp = iso_date(json.loads((ROOT / "data/bins.json").read_text("utf-8"))["updated"]) if u == bins_url else lastmod
         if u == PRIVACY_URL:
             stamp = PRIVACY_UPDATED
+        if u in regional:
+            stamp = regional[u]
         sitemap.append(f"  <url><loc>{esc(u)}</loc><lastmod>{stamp}</lastmod></url>")
     sitemap.append("</urlset>")
     (ROOT / "sitemap.xml").write_text("\n".join(sitemap) + "\n", "utf-8")
@@ -594,11 +600,13 @@ def build_lang_pages():
     """由 index.html 產生 /en/ /vi/ /id/：靜態文字在此翻譯（利於搜尋引擎），動態文字由內嵌字典經 t() 翻譯。"""
     i18n = json.loads((ROOT / "scripts/i18n.json").read_text("utf-8"))
     src = (ROOT / "index.html").read_text("utf-8")
+    src = regions.strip_menu(src)
     norm = lambda s: re.sub(r"\s+", " ", s).strip()
-    script_at = src.index("<script>\nconst storage")
+    script_at = src.index('<script src="assets/app.js')
+    app = (ROOT / "assets/app.js").read_text("utf-8")
     # 每個 t("...") 都要有翻譯，缺一個就讓建置失敗
-    js_keys = {json.loads('"' + k + '"') for k in re.findall(r'\bt\("((?:[^"\\]|\\.)*)"', src[script_at:])}
-    dynamic = [m.group(0) for m in re.finditer(r'(?<![\w.])t\((?!"|zh,)[^)]{0,40}', src[script_at:])]
+    js_keys = {json.loads('"' + k + '"') for k in re.findall(r'\bt\("((?:[^"\\]|\\.)*)"', app)}
+    dynamic = [m.group(0) for m in re.finditer(r'(?<![\w.])t\((?!"|zh,)[^)]{0,40}', app)]
     if dynamic:
         raise SystemExit(f"t() must be called with a string literal so its key can be checked: {dynamic}")
     urls = []
@@ -647,6 +655,7 @@ def build_lang_pages():
         script = f"<script>window.I18N_DICT={dictionary};</script>\n" + script
         out = ROOT / lang / "index.html"
         out.parent.mkdir(parents=True, exist_ok=True)
+        body = regions.with_menu(body, ROOT, "", lang)
         out.write_text(head + body + script, "utf-8")
         urls.append(url)
     return urls

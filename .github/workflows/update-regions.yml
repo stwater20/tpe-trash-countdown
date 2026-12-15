@@ -1,0 +1,167 @@
+name: Update regional schedules
+
+on:
+  schedule:
+    - cron: '17 19 * * *' # 每天台灣時間 03:17，地方政府開放資料
+    - cron: '9 17 * * 2'  # 每週三台灣時間 01:09，環境部全國清運路線
+  workflow_dispatch:
+    inputs:
+      group:
+        description: 資料來源群組
+        type: choice
+        options: [municipal, national]
+        default: municipal
+        required: true
+      city:
+        description: 單一已上線縣市的 slug（例如 taichung，填寫時自動選擇群組）
+        type: string
+        required: false
+      check_only:
+        description: 僅檢查來源和快照，不發布資料或停用通知
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: data-update
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Select published regions
+        id: plan
+        env:
+          GROUP: ${{ inputs.group || (github.event.schedule == '9 17 * * 2' && 'national' || 'municipal') }}
+          CITY: ${{ inputs.city }}
+        run: |
+          python3 -B - <<'PY'
+          import os, sys
+          sys.path.insert(0, "scripts")
+          from sync_regions import MUNICIPAL, DATA, hwms
+
+          groups = {"municipal": MUNICIPAL, "national": hwms.CITY}
+          group, city = os.environ["GROUP"], os.environ["CITY"].strip()
+          if city:
+              group = next((name for name, cities in groups.items() if city in cities), None)
+          selected = [s for s in groups.get(group, {}) if (not city or s == city)
+                      and (DATA / f"{s}.status.json").is_file() and (DATA / f"{s}.json").is_file()]
+          if not selected:
+              sys.exit("::error::請選擇已上線的縣市或資料群組")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              print(f"group={group}", file=out)
+              print(f"cities={' '.join(selected)}", file=out)
+          PY
+
+      - name: Refresh and verify source data
+        id: refresh
+        continue-on-error: true
+        env:
+          GROUP: ${{ steps.plan.outputs.group }}
+          CITIES: ${{ steps.plan.outputs.cities }}
+        run: |
+          args=()
+          for city in $CITIES; do args+=(--city "$city"); done
+          # Reserve time to publish warnings even if a provider stops responding.
+          timeout --kill-after=1m 108m python3 -B scripts/sync_regions.py "$GROUP" "${args[@]}"
+
+      - name: Stage only failed status records before running checks
+        id: warnings
+        env:
+          CITIES: ${{ steps.plan.outputs.cities }}
+        run: |
+          failed=false
+          for city in $CITIES; do
+            status="data/tw/$city.status.json"
+            # A timeout or unexpected exception may leave an old green status on disk.
+            if git diff --quiet HEAD -- "$status" || ! jq -e '.ok | type == "boolean"' "$status" >/dev/null; then
+              printf '{"ok":false,"checked":"%s"}\n' "$(date -u +%FT%T+00:00)" > "$status"
+              echo "::error::$city 未取得新的驗證結果，暫停倒數"
+            fi
+            if jq -e '.ok == false' "$status" >/dev/null; then
+              git add -- "$status"
+              failed=true
+            fi
+          done
+          echo "failed=$failed" >> "$GITHUB_OUTPUT"
+
+      - name: Check importers and snapshot integrity
+        id: checks
+        continue-on-error: true
+        env:
+          CITIES: ${{ steps.plan.outputs.cities }}
+        run: |
+          python3 -B -m unittest discover -s tests -p 'test_*.py'
+          python3 -B - <<'PY'
+          import hashlib, json, os, subprocess
+          from pathlib import Path
+          files = []
+          for city in os.environ["CITIES"].split():
+              path = Path(f"data/tw/{city}.json")
+              status = path.with_suffix(".status.json")
+              record = json.loads(status.read_bytes())
+              if not record["ok"]:
+                  continue
+              data = path.read_bytes()
+              if (record["version"] != hashlib.sha256(data).hexdigest()
+                      or record["count"] != len(json.loads(data)["stops"])):
+                  raise ValueError(f"{city} 班表與狀態不符")
+              files.extend((path, status))
+          # Pages load these JSON files at runtime. Stage all successes only after all checks pass.
+          if files:
+              subprocess.run(["git", "add", "--", *files], check=True)
+          PY
+
+      - name: Withhold unverified snapshots and publish warnings on validation failure
+        if: steps.checks.outcome == 'failure' && !inputs.check_only
+        env:
+          CITIES: ${{ steps.plan.outputs.cities }}
+        run: |
+          for city in $CITIES; do
+            git restore --staged -- "data/tw/$city.json"
+            printf '{"ok":false,"checked":"%s"}\n' "$(date -u +%FT%T+00:00)" > "data/tw/$city.status.json"
+            git add -- "data/tw/$city.status.json"
+          done
+
+      - name: Publish verified schedules and any warnings
+        if: inputs.check_only != true
+        env:
+          CITIES: ${{ steps.plan.outputs.cities }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+          git fetch --no-tags origin main
+          conflict=0
+          for city in $CITIES; do
+            pair=("data/tw/$city.json" "data/tw/$city.status.json")
+            if ! git diff --quiet HEAD FETCH_HEAD -- "${pair[@]}"; then
+              echo "::error::$city 在同步期間已有更新，保留遠端版本，請重新執行"
+              git restore --staged -- "${pair[@]}"
+              conflict=1
+            fi
+          done
+          if ! git diff --cached --quiet; then
+            git commit -m 'chore: refresh regional pickup schedules and health status'
+            git rebase --autostash FETCH_HEAD
+            git push origin HEAD:main
+            # GITHUB_TOKEN pushes alone do not trigger branch-based GitHub Pages builds.
+            gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
+          fi
+          exit "$conflict"
+
+      - name: Flag any failed sync or skipped snapshot promotion
+        if: steps.refresh.outcome == 'failure' || steps.checks.outcome == 'failure' || steps.warnings.outputs.failed == 'true'
+        run: |
+          echo "::error::部分縣市未通過驗證。失敗狀態已單獨保留，請檢查同步和測試紀錄。"
+          exit 1

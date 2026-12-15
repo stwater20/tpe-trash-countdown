@@ -1,6 +1,7 @@
 const assert = require("node:assert/strict");
 const { join } = require("node:path");
 const { chromium } = require("playwright");
+const { serveTaipeiStatus } = require("./health.cjs");
 
 async function main() {
   const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH });
@@ -20,6 +21,7 @@ async function main() {
       const path = decodeURIComponent(url.pathname).replace(/\/$/, "/index.html");
       return route.fulfill({ path: join(__dirname, "..", path) });
     });
+    await serveTaipeiStatus(page);
     for (const path of ["en/", "vi/", "id/", "大安區/民輝里/", "停收日曆/", "行人清潔箱/", ""]) {
       await page.goto("http://localhost/" + path);
       const privacy = page.locator('footer a[href$="privacy/"]');
@@ -54,18 +56,28 @@ async function main() {
     await page.waitForURL("http://localhost/privacy/");
     assert(await page.getByRole("heading", { name: "隱私權聲明", exact: true }).isVisible());
     assert(await page.locator("article a").count() > 4);
-    const keys = ["tpe-trash", "tpe-trash-cal", "tpe-trash-favs", "tpe-trash-alarm"];
-    await page.evaluate(keys => {
-      for (const key of [...keys, "another-app", "tpe-trash-unrelated"]) localStorage.setItem(key, "keep");
-    }, keys);
+    const settings = ["tpe-trash", "tpe-trash-cal", "tpe-trash-favs", "tpe-trash-alarm"];
+    const keys = ["", "regional/taichung/", "regional/kaohsiung/", "regional/new-taipei/"]
+      .flatMap(prefix => settings.map(key => prefix + key));
+    const preserved = [
+      "another-app", "tpe-trash-unrelated", "tpe-trash-alarm-backup", "other/tpe-trash",
+      "regional/taichung/tpe-trash-cal-v2", "regional/kaohsiung/tpe-trash-favs/backup",
+      "regional/new-taipei/other-tpe-trash", "regional//tpe-trash", "regional/new-taipei/tpe-trash-",
+      "regional/taichung/other/tpe-trash", "outside/regional/taichung/tpe-trash-alarm",
+    ];
+    await page.evaluate(names => {
+      for (const name of names) localStorage.setItem(name, "keep");
+    }, [...keys, ...preserved]);
     await page.locator('a[href="#settings"]').click();
+    assert.match(await page.locator("#manage summary").innerText(), /所有縣市/);
     await page.locator("#manage summary").click();
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     assert(await page.evaluate(keys => keys.every(k => localStorage.getItem(k) === "keep"), keys));
     await page.locator("#erase").click();
-    assert.match(await page.locator("#erased").innerText(), /已清除/);
+    assert.match(await page.locator("#erased").innerText(), /已清除.*所有縣市/);
+    assert(await page.locator("#erase").isDisabled());
     assert(await page.evaluate(keys => keys.every(k => localStorage.getItem(k) === null), keys));
-    assert(await page.evaluate(() => ["another-app", "tpe-trash-unrelated"].every(k => localStorage.getItem(k) === "keep")));
+    assert(await page.evaluate(names => names.every(k => localStorage.getItem(k) === "keep"), preserved));
     await page.addInitScript(() => Object.defineProperty(window, "localStorage", {
       get() { throw new DOMException("Blocked", "SecurityError"); }
     }));

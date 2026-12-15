@@ -1,5 +1,6 @@
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
+const { serveTaipeiStatus } = require('./health.cjs');
 (async () => {
   const browser = await chromium.launch({headless:true, ...(process.env.CHROME_PATH ? {executablePath:process.env.CHROME_PATH} : {})});
   const page = await browser.newPage({serviceWorkers:'block', viewport:{width:390,height:844}, timezoneId:'America/Los_Angeles'});
@@ -10,7 +11,12 @@ const assert = require('node:assert/strict');
     const file = require('node:path').join(__dirname, '..', pathname.endsWith('/') ? pathname + 'index.html' : pathname);
     await route.fulfill({path:file});
   };
-  if (!process.env.TEST_URL) await page.route('http://localhost/**', serveLocalFile);
+  const useLocalData = async target => {
+    if (process.env.TEST_URL) return;
+    await target.route('http://localhost/**', serveLocalFile);
+    await serveTaipeiStatus(target);
+  };
+  await useLocalData(page);
   // Sister site data (New Taipei) is served from fixtures, never the live site.
   await page.route('https://ntpc-trash-countdown.sectools.tw/**', route => {
     const p = decodeURIComponent(new URL(route.request().url()).pathname);
@@ -205,7 +211,7 @@ const assert = require('node:assert/strict');
   }
   assert.deepEqual(errors,[]);
   const timing = await browser.newPage({ serviceWorkers: 'block', timezoneId: 'America/Los_Angeles' });
-  if (!process.env.TEST_URL) await timing.route('http://localhost/**', serveLocalFile);
+  await useLocalData(timing);
   // Tuesday 23:50 in Taipei. Tuesday's extended-hour pickup takes place on Wednesday.
   await timing.clock.setFixedTime(new Date('2026-12-01T15:50:00Z'));
   await timing.goto(process.env.TEST_URL || 'http://localhost/');
@@ -257,7 +263,7 @@ const assert = require('node:assert/strict');
   await timing.close();
   // LINE in-app browser gets a hint to reopen in the system browser.
   const line = await browser.newPage({serviceWorkers:'block', userAgent:'Mozilla/5.0 (iPhone) AppleWebKit Mobile Line/14.0.0'});
-  if (!process.env.TEST_URL) await line.route('http://localhost/**', r => r.fulfill({path:require('node:path').join(__dirname,'..',decodeURIComponent(new URL(r.request().url()).pathname).replace(/\/$/,'/index.html'))}));
+  await useLocalData(line);
   await line.goto((process.env.TEST_URL || 'http://localhost/') + '#' + encodeURIComponent('大安區'));
   await line.locator('button.stop-item').first().click();
   assert.match(await line.locator('.inapp a').getAttribute('href'), /openExternalBrowser=1/);

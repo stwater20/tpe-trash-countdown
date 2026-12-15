@@ -252,7 +252,8 @@
    "查看官方清運路線": "Check official routes",
    "表定時間僅供參考，實際以現場為準。節慶或臨時調整請查環保局公告。": "Actual pickup times may vary. Check city notices for holidays and temporary changes.",
    "臺北市政府環境保護局": "Taipei City Department of Environmental Protection",
-   "政府資料開放授權條款第 1 版": "Open Government Data License, version 1.0"
+   "政府資料開放授權條款第 1 版": "Open Government Data License, version 1.0",
+   "無法確認最新班表，暫停倒數與提醒。可查閱上次的時刻表，連線後請重新載入。": "Could not verify the latest schedule. Countdowns and reminders are paused. You can still view the last timetable. Reload when online."
   },
   "vi": {
    "台北倒垃圾": "Xe rác Đài Bắc",
@@ -480,7 +481,8 @@
    "查看官方清運路線": "Xem lộ trình chính thức",
    "表定時間僅供參考，實際以現場為準。節慶或臨時調整請查環保局公告。": "Giờ thực tế có thể thay đổi. Xem thông báo của thành phố về ngày lễ hoặc thay đổi đột xuất.",
    "臺北市政府環境保護局": "Sở Bảo vệ Môi trường Thành phố Đài Bắc",
-   "政府資料開放授權條款第 1 版": "Giấy phép Dữ liệu Mở của Chính phủ phiên bản 1.0"
+   "政府資料開放授權條款第 1 版": "Giấy phép Dữ liệu Mở của Chính phủ phiên bản 1.0",
+   "無法確認最新班表，暫停倒數與提醒。可查閱上次的時刻表，連線後請重新載入。": "Chưa xác minh được lịch mới nhất. Đã tạm dừng đếm ngược và nhắc nhở. Bạn vẫn có thể xem lịch cũ. Hãy tải lại khi có mạng."
   },
   "id": {
    "台北倒垃圾": "Truk Sampah Taipei",
@@ -708,7 +710,8 @@
    "查看官方清運路線": "Lihat rute resmi",
    "表定時間僅供參考，實際以現場為準。節慶或臨時調整請查環保局公告。": "Waktu sebenarnya dapat berubah. Lihat pengumuman kota untuk hari libur atau perubahan sementara.",
    "臺北市政府環境保護局": "Dinas Perlindungan Lingkungan Kota Taipei",
-   "政府資料開放授權條款第 1 版": "Lisensi Data Terbuka Pemerintah versi 1.0"
+   "政府資料開放授權條款第 1 版": "Lisensi Data Terbuka Pemerintah versi 1.0",
+   "無法確認最新班表，暫停倒數與提醒。可查閱上次的時刻表，連線後請重新載入。": "Jadwal terbaru belum dapat diverifikasi. Hitung mundur dan pengingat dijeda. Jadwal terakhir masih bisa dilihat. Muat ulang saat online."
   }
  }
 }

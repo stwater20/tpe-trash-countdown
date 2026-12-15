@@ -1,4 +1,5 @@
 const { chromium } = require('playwright');
+const { serveTaipeiStatus } = require('./health.cjs');
 const assert = require('node:assert/strict');
 const { join } = require('node:path');
 
@@ -15,6 +16,7 @@ async function testNavigation(browser, width, height) {
     const path = decodeURIComponent(new URL(route.request().url()).pathname).replace(/\/$/, '/index.html');
     return route.fulfill({ path: join(__dirname, '..', path) });
   });
+  await serveTaipeiStatus(page);
   await page.route('https://**', route => route.fulfill({
     contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"/>'
   }));

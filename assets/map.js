@@ -93,11 +93,11 @@
     active = null;
   }
 
-  function show({ container, rows, center, onSelect, onNearby, onClose, lang, selectedStop, getNext }) {
+  function show({ container, rows, center, onSelect, onNearby, onClose, lang, selectedStop, getNext, regionName }) {
     const previous = active?.map && active.container === container && active.rows === rows
       ? { center: active.map.getCenter(), zoom: active.map.getZoom() } : null;
     hide();
-    const copy = labels[lang] || labels.zh;
+    const copy = regionName ? { ...labels.zh, map: regionName + "清運點地圖" } : labels[lang] || labels.zh;
     const points = [];
     const hasCoords = s => Number.isFinite(s[3]) && Number.isFinite(s[4]) && s[3] > 0 && s[4] > 0;
     const names = new Set(), repeated = new Set();
@@ -152,8 +152,8 @@
     container.replaceChildren(tools, frame, choices, notice, help, element("p", "stop-map-privacy", copy.privacy));
 
     const map = L.map(stage, {
-      zoomControl: false, scrollWheelZoom: false, minZoom: 10, maxZoom: 19,
-      maxBounds: [[24.88, 121.36], [25.26, 121.75]], maxBoundsViscosity: 1,
+      zoomControl: false, scrollWheelZoom: false, minZoom: regionName ? 7 : 10, maxZoom: 19,
+      maxBounds: regionName ? [[21, 118], [27, 123]] : [[24.88, 121.36], [25.26, 121.75]], maxBoundsViscosity: 1,
       zoomAnimation: false, fadeAnimation: false, markerZoomAnimation: false,
     });
     active = { map, rows, container };
