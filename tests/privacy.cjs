@@ -31,11 +31,29 @@ async function main() {
       if (await page.locator("#q").count()) {
         assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), path);
       }
+      // The production mobile anchor can be taller than the padding supplied by the ad script.
+      if (path === "" || path === "大安區/民輝里/") {
+        for (const [width, height, overlay] of [[320, 568, 180], [390, 844, 258]]) {
+          await page.setViewportSize({ width, height });
+          await page.evaluate(px => {
+            const banner = document.querySelector("#testOverlay") || document.createElement("ins");
+            banner.id = "testOverlay";
+            banner.dataset.anchorShown = "true";
+            banner.style.cssText = "position:fixed;inset:auto 0 0;z-index:9999;height:" + px + "px";
+            document.body.append(banner);
+            scrollTo(0, document.documentElement.scrollHeight);
+          }, overlay);
+          assert(await page.locator("footer a").evaluateAll(links => links.every(a => {
+            const { x, y, width, height } = a.getClientRects()[0];
+            return document.elementFromPoint(x + width / 2, y + height / 2)?.closest("a") === a;
+          })), path + " footer must stay tappable at " + width);
+        }
+      }
     }
     await page.locator('footer a[href="privacy/"]').click();
     await page.waitForURL("http://localhost/privacy/");
     assert(await page.getByRole("heading", { name: "隱私權聲明", exact: true }).isVisible());
-    assert.equal(await page.locator("article a").count() > 4, true);
+    assert(await page.locator("article a").count() > 4);
     const keys = ["tpe-trash", "tpe-trash-cal", "tpe-trash-favs", "tpe-trash-alarm"];
     await page.evaluate(keys => {
       for (const key of [...keys, "another-app", "tpe-trash-unrelated"]) localStorage.setItem(key, "keep");

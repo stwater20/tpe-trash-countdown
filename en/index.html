@@ -54,7 +54,12 @@
 * { box-sizing:border-box; margin:0; padding:0; }
 body { background:var(--bg); color:var(--text); font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif; line-height:1.6; padding:0 28px 40px; }
 button,input,select { font:inherit; } button,a,select { -webkit-tap-highlight-color:transparent; } button { cursor:pointer; } button:disabled { cursor:wait; opacity:.55; } a { color:var(--green); } :focus-visible { outline:3px solid var(--blue); outline-offset:4px; }
-.wrap { max-width:1120px; margin:auto; }
+.wrap { max-width:1120px; margin:auto; padding-bottom:var(--anchor-room,0px); }
+/* 固定廣告可能高於瀏覽器保留的底部空間，讓頁尾連結能捲到廣告上方。 */
+html:has(ins[data-anchor-shown="true"]) { --anchor-room:120px; scroll-padding-bottom:var(--anchor-room); }
+@media(max-width:760px) {
+  html:has(ins[data-anchor-shown="true"]) { --anchor-room:clamp(180px,32svh,290px); }
+}
 .topbar,.brand,.langs,.daily-heading { display:flex; align-items:center; }
 .topbar { justify-content:space-between; padding:15px 0; border-bottom:1px solid var(--line); }
 .brand { gap:10px; font-size:17px; font-weight:800; letter-spacing:.04em; }
