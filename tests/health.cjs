@@ -21,8 +21,10 @@ async function serveTaipeiStatus(scope, overrides = {}) {
       route => route.fulfill({ contentType: 'application/json', body: JSON.stringify(value) }));
   }
   await scope.route('http://localhost/data/index.status.json*', async route => {
-    const now = await route.request().frame().evaluate(() => Date.now());
-    return route.fulfill({ json: stamp(now) });
+    // The URL includes the browser's current minute, including a mocked clock.
+    // Querying its frame here can race a navigation to another language.
+    const minute = new URL(route.request().url()).searchParams.get('check');
+    return route.fulfill({ json: stamp(minute ? Number(minute) * 60000 : Date.now()) });
   });
 }
 
