@@ -1,0 +1,145 @@
+"""Regenerate the album's downloadable postcards with local fonts and Playwright.
+
+With Node's Playwright installed, run `python3 scripts/truck_postcards.py`.
+Pass optional slugs to update only specific cards, e.g. `taipei album`.
+Set CHROME_PATH to use a local Chrome binary instead of Playwright's Chromium.
+"""
+from html import escape
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+sys.dont_write_bytecode = True
+from album import THEMES
+from regions import NAMES
+import trucks
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def postmark(number, cover=False):
+    waves = "M-204-12q16-10 32 0t32 0 32 0 32 0M-204 0q16-10 32 0t32 0 32 0 32 0M-204 12q16-10 32 0t32 0 32 0 32 0"
+    return f"""<g transform="translate(1065 125) rotate(12)" fill="#be543c" text-anchor="middle">
+      <g fill="none" stroke="#be543c" stroke-width="3">
+        <circle r="70"/><circle r="63" stroke-width="1.8"/>
+        <path d="M-54-22H54M-54 22H54{'' if cover else waves}"/>
+      </g>
+      <text y="-32" font-size="15" letter-spacing="2">TAIWAN</text>
+      <text y="11" font-size="32">{number}</text>
+      <text y="46" font-size="17" letter-spacing="3">POST</text>
+    </g>"""
+
+
+def car(slug, x, scale):
+    """Place a truck on the road by aligning its wheels with the pavement."""
+    return f"""<g transform="translate({x} 513) scale({scale}) translate(-72 -132)">
+      <ellipse cx="141" cy="131" rx="71" ry="3.5" fill="#20443f" opacity=".17"/>
+      {trucks.vehicle(slug)}
+    </g>"""
+
+
+def road(coast):
+    if coast:
+        waves = "t50 0" * 23
+        verge = f"""<path d="M0 447q25-15 50 0{waves}V474H0Z" fill="#acdcdc"/>
+          <path stroke="#fdfbf1" stroke-width="5" d="M21 460h30m9 5h8m199-6h23m13-2h10m25-2h41m8 7h14m694-1h35m15 0h14"/>"""
+    else:
+        verge = """<path fill="#bed5a6" d="M0 474V425q26-30 51 4q38-27 59 10q13-14 32 2Q294 415 451 460T971 430Q1135 364 1200 425V474"/>
+          <path fill="#86ab84" d="M1110 474v-36a23 23 0 0 1 46 0v36M1140 474v-85a36 36 0 0 1 72 0v85"/>
+          <path stroke="#54755c" stroke-width="7" d="M1175 474V419m-13 12 13 13 13-17M1131 474v-24"/>
+          <path fill="none" stroke="#7a9f78" stroke-width="6" d="M65 455l-5-8m16 8 3-10m114 17 2-7m202-2-5-9m17 9 5-9"/>"""
+    return f"""<path fill="#dce8d6" d="M0 474V383q94 7 178 57Q305 477 494 375T963 365Q1094 385 1200 304V474Z"/>
+      {verge}
+      <path fill="#c0d4c8" d="M0 474H1200V553H0Z"/>
+      <path stroke="white" stroke-width="6" stroke-dasharray="40 38" d="M-5 535H1200"/>"""
+
+
+def frame(content):
+    return f"""<!DOCTYPE html><html lang="zh-Hant-TW"><meta charset="utf-8"><body style="margin:0">
+    <svg viewBox="0 0 1200 630" width="1200" height="630" stroke-linecap="round" stroke-linejoin="round"
+         fill="#203f36" font-family="Arial, PingFang TC, Noto Sans CJK TC, sans-serif" font-weight="700">
+      <defs>
+        <pattern id="airmail" width="96" height="12" patternUnits="userSpaceOnUse" patternTransform="skewX(-35)">
+          <rect width="26" height="12" fill="#3d826e"/><rect x="48" width="26" height="12" fill="#d97252"/>
+        </pattern>
+      </defs>
+      <rect width="1200" height="630" fill="#fff9ea"/>
+      <path fill="url(#airmail)" d="M0 0H1200V12H0ZM0 618H1200V630H0Z"/>
+      {content}
+      <text x="600" y="597" text-anchor="middle" font-size="30" fill="#416558" letter-spacing="1.5">tpe-trash-countdown.sectools.tw/trucks/</text>
+    </svg></body></html>"""
+
+
+def postcard(key):
+    name, place, _ = THEMES[key]
+    slug = "" if key == "taipei" else key
+    theme = trucks.THEMES[slug]
+    size = min(96, 368 // len(name))
+    number = list(THEMES).index(key) + 1
+    # Leave room for the full width of the landmark beside the truck.
+    scale = 2.38 if key in ("taipei", "chiayi-city", "lienchiang") else 1.96
+    return frame(f"""
+      <g style="{trucks.colors(theme)}">
+        <circle cx="558" cy="184" r="66" fill="#ffda7a"/>
+        <path fill="#e1edeb" d="M392 208q-1-33 38-33a53 53 0 0 1 101 0q39-1 39 33Z"/>
+        <path fill="var(--light)" opacity=".74" d="M1082 301q0-26 27-27a38 38 0 0 1 71 0q22 0 25 27Z"/>
+        {road(theme.landscape in ("port", "coast"))}
+        {trucks.landmark(slug, 448, 474 - 88 * scale, scale)}
+        {car(slug, 694, 2.94)}
+        <path fill="#{theme.body}" d="M707 147v34a11 9 0 1 0 7 8V160l19 7v-11Z"/>
+        <path fill="#{theme.cab}" d="M956 204v31a11 9 0 1 0 7 8V218l23-6v14a11 9 0 1 0 7 8V195Z"/>
+      </g>
+      <g transform="translate(80 69)">
+        <rect width="45" height="32" rx="4" fill="none" stroke="#235846" stroke-width="3.5"/>
+        <path fill="none" stroke="#235846" stroke-width="3.5" d="M1 3 22 21 44 3"/>
+        <path fill="#df6a4b" d="M22 14c-10-11-21 1 0 14 21-13 10-25 0-14"/>
+        <text x="64" y="28" font-size="35" fill="#235846" letter-spacing="1">跟著垃圾車逛台灣</text>
+      </g>
+      <text x="75" y="213" font-size="65" fill="#{theme.body}" letter-spacing="6">{escape(NAMES[slug])}</text>
+      <text x="71" y="328" font-size="{size}" stroke="#203f36" stroke-width="2.4">{escape(name)}</text>
+      <g transform="translate(96 388)" fill="#516c62">
+        <path fill-rule="evenodd" d="M0 15Q-16 0-16-9a16 16 0 1 1 32 0Q16 0 0 15M-6-9a6 6 0 1 0 12 0 6 6 0 0 0-12 0"/>
+        <text x="32" y="7" font-size="37">{escape(place)}</text>
+      </g>
+      {postmark(f'No. {number:02}')}""")
+
+
+def cover():
+    return frame(f"""
+      <circle cx="122" cy="128" r="64" fill="#ffda7a"/>
+      <path fill="#dbeae9" d="M-10 164q0-38 38-38a48 48 0 0 1 95 11q28 0 28 27Z"/>
+      {road(False)}
+      <g style="{trucks.colors(trucks.THEMES[''])}">{trucks.landmark('', 233, 254, 2.5)}</g>
+      <g style="{trucks.colors(trucks.THEMES['new-taipei'])}">{trucks.landmark('new-taipei', 657, 282, 2.18)}</g>
+      {car("new-taipei", 64, 1.9)}
+      {car("", 438, 2.27)}
+      {car("taitung", 855, 1.96)}
+      <path fill="#ba523a" d="M253 260v29a10 8 0 1 0 6 7V272l17 6v-10Z"/>
+      <path fill="#4167aa" d="M1024 243v31a11 9 0 1 0 7 8V257l23-6v14a11 9 0 1 0 7 8V234Z"/>
+      <text x="600" y="140" text-anchor="middle" font-size="90" stroke="#203f36" stroke-width="2.4">跟著垃圾車逛台灣</text>
+      <text x="600" y="211" text-anchor="middle" font-size="38" letter-spacing="4" fill="#417461">{len(THEMES)} 款縣市小車明信片</text>
+      {postmark("台灣", cover=True)}""")
+
+
+RENDER = """
+const { chromium } = require('playwright');
+(async () => {
+  const cards = JSON.parse(require('node:fs').readFileSync(0, 'utf8'));
+  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH });
+  try {
+    const page = await browser.newPage({ viewport: {width: 1200, height: 630}, offline: true });
+    for (const [key, html] of Object.entries(cards)) {
+      await page.setContent(html);
+      await page.screenshot({ path: 'assets/postcards/' + key + '.png' });
+    }
+  } finally {
+    await browser.close();
+  }
+})().catch(error => { console.error(error); process.exitCode = 1; });
+"""
+
+if __name__ == "__main__":
+    keys = sys.argv[1:] or ["album", *THEMES]
+    postcards = {key: cover() if key == "album" else postcard(key) for key in keys}
+    subprocess.run(["node", "-e", RENDER], cwd=ROOT, input=json.dumps(postcards), text=True, check=True)

@@ -4,6 +4,8 @@ if (!region && document.querySelector("main[data-region]")) {
   throw new Error("Missing regional schedule validator");
 }
 const canLocate = !region || region.hasMap;
+// Each city leaves one local stamp, shared across tabs and language versions.
+try { localStorage.setItem("tpe-trash-stamp/" + (region ? region.slug : "taipei"), "1"); } catch {}
 const storageKey = key => region ? "regional/" + region.slug + "/" + key : key;
 const storage = {
   getItem(key) { try { return localStorage.getItem(storageKey(key)); } catch { return null; } },

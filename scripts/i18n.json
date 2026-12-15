@@ -28,6 +28,8 @@
  "strings": {
   "en": {
    "台北倒垃圾": "Taipei Trash Truck",
+   "小車圖鑑": "Trucks",
+   "小車圖鑑與集章": "Truck album & stamps (in Chinese)",
    "sectools.tw 生活小工具": "sectools.tw everyday tools",
    "我的清運點": "MY STOPS",
    "點卡片看詳細時刻與日曆": "Tap a card for the full schedule and calendar",
@@ -257,6 +259,8 @@
   },
   "vi": {
    "台北倒垃圾": "Xe rác Đài Bắc",
+   "小車圖鑑": "Bộ sưu tập",
+   "小車圖鑑與集章": "Bộ sưu tập xe và tem (tiếng Trung)",
    "sectools.tw 生活小工具": "Công cụ tiện ích sectools.tw",
    "我的清運點": "ĐIỂM CỦA TÔI",
    "點卡片看詳細時刻與日曆": "Chạm vào thẻ để xem lịch chi tiết",
@@ -486,6 +490,8 @@
   },
   "id": {
    "台北倒垃圾": "Truk Sampah Taipei",
+   "小車圖鑑": "Album truk",
+   "小車圖鑑與集章": "Album truk dan stempel (bahasa Mandarin)",
    "sectools.tw 生活小工具": "Alat harian sectools.tw",
    "我的清運點": "TITIK SAYA",
    "點卡片看詳細時刻與日曆": "Ketuk kartu untuk jadwal lengkap",

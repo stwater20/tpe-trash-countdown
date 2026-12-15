@@ -1,0 +1,237 @@
+/* A small travel album, independent of the live timetable UI. */
+:root {
+  --paper:#f9f9f2; --ink:#193f34; --pine:#24694e; --mute:#546e62; --line:#d7e1d8;
+  font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
+  color:var(--ink); background:var(--paper); line-height:1.55; color-scheme:light only;
+}
+* { box-sizing:border-box; }
+body,h1,h2,h3,p,ul { margin:0; }
+[hidden] { display:none!important; }
+.sr { position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden; }
+a,button { color:inherit; text-decoration:none; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+button,textarea { font:inherit; }
+button { background:none; border:0; padding:0; }
+button:disabled { cursor:default; }
+:focus-visible { outline:3px solid #236b82; outline-offset:3px; }
+svg,img { display:block; }
+.ic { width:19px; height:19px; flex:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; fill:none; }
+.wrap { max-width:1168px; margin:auto; padding:0 28px; }
+.bar,.bar > *,.brand,.actions,.actions > *,#achievements,.filters,.filters button,.back,.back > *,dialog form,dialog form button,#shareSheet > a,.neighbors,.neighbors a,.lookup,.primary {
+  display:flex; align-items:center; gap:8px;
+}
+.bar { gap:24px; padding:14px 0; border-bottom:1px solid var(--line); font-size:14px; font-weight:650; color:var(--pine); }
+.bar > * { min-height:42px; }
+.bar .brand { font-size:20px; font-weight:850; color:var(--ink); margin-right:auto; }
+#share,.actions > *,button.primary { border-radius:13px; font-weight:700; justify-content:center; padding:0 17px; border:1px solid #c2d4c7; background:white; color:var(--pine); }
+#share .ic { width:17px; height:17px; }
+.bar a:hover,.lookup:hover,footer a:hover,.back a:hover,.neighbors a:hover { text-decoration:underline; text-underline-offset:4px; }
+
+/* The tour cover and progress ticket */
+.cover { display:flex; align-items:center; justify-content:space-between; padding:18px 0 20px; gap:1%; }
+.headline { width:40%; padding:0 0 0 22px; }
+.eyebrow,.number,.neighbors span { font:750 12px/1.4 "Avenir Next",system-ui,sans-serif; letter-spacing:.16em; color:var(--pine); }
+.eyebrow { display:flex; align-items:center; gap:9px; }
+.eyebrow::before { content:""; width:31px; height:11px; background:repeating-linear-gradient(120deg,transparent 0 4px,#db7250 4px 9px,transparent 9px 13px,#37886d 13px 18px); }
+h1 { font-size:clamp(44px,4.6vw,58px); letter-spacing:-.045em; line-height:1.16; font-weight:900; margin:10px 0 14px; }
+.headline h1 span { display:block; width:max-content; position:relative; color:var(--pine); }
+.headline h1 span::after { content:""; position:absolute; bottom:.01em; left:-1%; width:103%; height:.23em; border-radius:40% 60% 25% 40%; background:#ffdb78; transform:rotate(-2deg); z-index:-1; }
+.headline p:last-child { color:var(--mute); font-size:16px; font-weight:550; text-wrap:pretty; }
+.tour { width:59%; }
+.passport,.back { background:#fff; border:1px solid var(--line); box-shadow:0 3px 0 #224b3710; border-radius:18px; padding:19px 26px; }
+.passport { display:flex; align-items:center; gap:3%; }
+.progress { width:24%; flex:none; }
+.progress h2 { display:flex; justify-content:space-between; align-items:baseline; gap:10px; font-size:17px; }
+.progress span,.back b { color:var(--mute); font-size:14px; font-weight:550; font-variant-numeric:tabular-nums; }
+.progress b { font-size:22px; color:var(--pine); }
+progress { display:block; appearance:none; width:100%; height:8px; border:0; border-radius:8px; overflow:hidden; margin-top:6px; color:var(--pine); background:#e7eee5; }
+progress::-webkit-progress-bar { background:#e7eee5; }
+progress::-webkit-progress-value { background:var(--pine); border-radius:8px; }
+progress::-moz-progress-bar { background:var(--pine); border-radius:8px; }
+#hint { color:var(--mute); font-size:14px; }
+#achievements { font-size:15px; font-weight:750; min-height:46px; margin-left:auto; color:var(--pine); white-space:nowrap; gap:4px; }
+.passport #achievements { padding-left:2.5%; border-left:2px dashed var(--line); }
+.seals { display:flex; align-items:center; margin-right:14px; gap:6px; }
+.seal { display:grid; place-items:center; width:38px; height:38px; border:1.5px dashed #c4cfc5; border-radius:50%; background:#f5f6f1; color:#92a399; }
+.seal .ic { width:55%; height:55%; }
+.seal.earned,.earned .seal { background:#f9f2cf; border:2px solid currentColor; color:var(--ink); box-shadow:inset 0 0 0 2px white; transform:rotate(-9deg); }
+#achievements:hover .seal { border-color:currentColor; }
+#achievements:hover > .ic,.lookup:hover .ic { transform:translateX(2px); }
+
+/* Numbered cards, with the original city artwork in full color even before collection. */
+#collection { margin-top:23px; }
+.filters { flex-wrap:wrap; margin-bottom:16px; gap:5px; }
+.filters button { min-height:42px; border-radius:22px; padding:0 19px; color:var(--mute); font-weight:650; font-size:15px; justify-content:center; }
+.filters button:hover,#share:hover,.actions > a:hover { background:#edf3e8; }
+.filters [aria-pressed="true"],.filters [aria-pressed="true"]:hover { background:var(--pine); color:white; }
+.filters [data-filter="missing"] { margin-left:auto; border:1px solid #b9cdc0; }
+.cards { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:18px; }
+.card { display:block; border:1px solid var(--line); border-radius:18px; background:white; overflow:hidden; scroll-margin:120px; transition:transform .2s ease,box-shadow .2s ease; }
+.card-top,.caption,.caption h3,.caption p,.stamp { display:flex; align-items:center; }
+.card-top { justify-content:space-between; padding:10px 16px 0; }
+.number { font-size:12px; color:var(--paint); letter-spacing:.09em; }
+.stamp { visibility:hidden; gap:4px; font-size:12px; font-weight:750; color:var(--paint); border:1.5px solid; border-radius:6px; padding:1px 6px; transform:rotate(4deg); }
+.stamp .ic { width:14px; height:14px; stroke-width:2.7; }
+.is-collected .stamp { visibility:visible; }
+.truck-art { width:91%; margin:-5px auto 10px; }
+.caption { padding:13px 17px 17px; flex-direction:column; align-items:start; gap:5px; background:#f3f7ef; background:color-mix(in srgb,var(--paint) 6%,white); }
+.caption h3 { font-size:14px; color:var(--paint); gap:9px; }
+.caption b { color:#203e36; font-size:18px; }
+.caption p { font-size:13px; color:var(--mute); gap:5px; }
+.caption p .ic { width:14px; height:14px; }
+@media(hover:hover) {
+  .card:hover { border-color:var(--paint); transform:translateY(-4px); box-shadow:0 6px 15px #1f584011; }
+  .card:hover .truck { transform:translateX(5px); }
+}
+#complete { text-align:center; padding:48px 0; }
+#showAll { text-decoration:underline; color:var(--pine); min-height:44px; }
+footer { display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; margin:38px 0; padding-top:22px; font-size:13px; color:var(--mute); border-top:1px solid var(--line); }
+footer a { color:var(--pine); font-weight:600; }
+#storageNote,noscript { display:block; margin:15px auto; text-align:center; color:#944626; font-weight:600; }
+
+/* The postcard desk */
+.detail { display:grid; grid-template-columns:1.7fr 1fr; gap:5%; align-items:center; margin:72px 0 36px; }
+.postcard { position:relative; display:block; border-radius:5px; box-shadow:0 12px 26px #14342414,0 2px 5px #1434241a; cursor:zoom-in; overflow:hidden; }
+.postcard img,#shareSheet img { width:100%; height:auto; }
+.postcard .ic { position:absolute; right:2%; bottom:5%; background:#fff; padding:7px; width:34px; height:34px; border-radius:50%; }
+.neighbors { justify-content:space-between; margin-top:18px; color:var(--pine); font-weight:650; font-size:15px; }
+.neighbors a,.lookup { min-height:44px; gap:4px; }
+.story h1 { font-size:clamp(35px,4vw,56px); color:var(--paint); }
+.story .eyebrow { font-size:15px; line-height:1.6; letter-spacing:.02em; color:var(--mute); }
+.story > p:not(.eyebrow,#result) { font-size:17px; line-height:1.9; }
+.actions { gap:10px; margin-top:24px; }
+.actions > *,button.primary { min-height:48px; flex:1; font-size:15px; padding:0 10px; white-space:nowrap; }
+button.primary { background:var(--pine); color:white; border-color:var(--pine); }
+button.primary:hover { background:#18543d; }
+#collect span { display:flex; gap:7px; align-items:center; }
+#collect:disabled span:first-child,#collect:enabled span:last-child { display:none; }
+#collect:disabled { color:var(--pine); background:#e1efde; border-color:transparent; }
+#result,#message { color:var(--pine); font-weight:650; font-size:14px; }
+#result { margin-top:10px; min-height:1.55em; }
+.lookup { width:max-content; max-width:100%; color:var(--pine); font-weight:700; font-size:15px; }
+.back { padding:10px 22px; font-weight:750; color:var(--pine); }
+.back a { min-height:44px; }
+
+/* Stamp book, sharing and full-size picture */
+html:has(dialog[open]) { overflow:hidden; }
+dialog { color:var(--ink); border:0; background:var(--paper); padding:18px 24px 24px; width:min(448px,calc(100% - 24px)); max-width:none; border-radius:22px; max-height:92dvh; overscroll-behavior:contain; }
+dialog::backdrop { background:rgb(16 46 39 / .52); }
+dialog form { justify-content:space-between; margin-bottom:13px; }
+dialog form button { width:42px; height:42px; justify-content:center; border-radius:50%; background:#e6eee2; }
+dialog h2 { font-size:21px; }
+dialog ul { padding:0; margin:0 0 18px; }
+.badge { display:flex; align-items:center; gap:14px; padding:10px 0; border-bottom:1px solid var(--line); }
+.badge .seal { width:47px; height:47px; }
+.badge small { display:block; color:var(--mute); }
+.badge strong { margin-left:auto; color:var(--mute); font-size:14px; }
+.badge.earned strong { color:var(--pine); }
+#shareProgress { width:100%; }
+dialog > p { text-align:center; font-size:13px; margin-top:10px; color:var(--mute); }
+#shareSheet img { border-radius:6px; box-shadow:0 2px 5px #163c281a; }
+#shareText { display:block; resize:none; background:white; color:var(--ink); font-size:16px; width:100%; border:1px solid var(--line); border-radius:10px; padding:9px 12px; line-height:1.5; margin-top:18px; }
+#shareSheet .actions { margin-top:12px; }
+#shareSheet .actions > * { padding:0 9px; gap:5px; }
+#shareSheet > a { justify-content:center; font-size:15px; font-weight:650; min-height:44px; color:var(--pine); }
+#shareSheet > a:hover { text-decoration:underline; }
+#zoom { padding:6px; width:fit-content; max-width:97vw; background:transparent; border-radius:0; }
+#zoom form { justify-content:flex-end; }
+#zoom div { overflow:auto; }
+#zoom img { width:min(1200px,140dvh); height:auto; }
+
+@media(prefers-reduced-motion:no-preference) {
+  .tour .truck { animation:ride 2.5s ease-in-out infinite; }
+  .tour g:nth-last-child(3) .truck { animation-delay:-1.2s; }
+  .tour g:nth-last-child(4) .truck { animation-delay:-.6s; }
+  .truck-art .truck { transition:transform .23s; }
+  #collect:disabled span:last-child { animation:stamp .33s ease-out; }
+  @keyframes ride { 50% { transform:translateY(-3px); } }
+  @keyframes stamp { from { opacity:0; transform:scale(1.3) rotate(-8deg); } }
+}
+@media(prefers-reduced-motion:reduce) { .card { transition:none; } .card:hover,.card:hover .truck { transform:none; } }
+@media(max-width:1020px) {
+  .headline { padding:0; }
+  .headline p:last-child { font-size:14px; }
+  .passport { display:grid; grid-template-columns:1fr auto; row-gap:8px; }
+  .progress { width:100%; max-width:321px; }
+  #hint { grid-row:2; font-size:13px; }
+  .passport #achievements { grid-area:1/2/3/3; padding-left:20px; }
+  .detail { grid-template-columns:1.25fr 1fr; gap:4%; margin-top:44px; }
+  .cards { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
+@media(max-width:780px) {
+  .wrap { padding:0 18px; }
+  .bar { gap:15px; padding:10px 0; }
+  .cover { flex-direction:column; text-align:center; padding:24px 0 12px; }
+  .headline { width:100%; }
+  .headline .eyebrow { display:none; }
+  .headline h1 span { display:inline-block; }
+  .headline h1 { font-size:clamp(29px,7.8vw,44px); margin:0 0 8px; }
+  .tour { width:94%; max-width:495px; margin-top:8px; }
+  .passport { padding:15px 19px; }
+  .passport #achievements { flex-direction:column; border-left:none; padding:0; }
+  .passport #achievements > .ic { display:none; }
+  .seals { margin:0; gap:4px; }
+  .seals .seal { width:31px; height:31px; }
+  .detail { display:block; margin:26px auto; max-width:550px; }
+  .story { margin:22px auto 0; }
+  .story > p:not(.eyebrow,#result) { font-size:16px; }
+  .story h1 { margin:6px 0 10px; }
+  .actions { margin-top:17px; }
+  .filters button { padding:0 13px; font-size:14px; }
+  .cards { grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px; }
+}
+@media(max-width:560px) {
+  .wrap { padding:0 14px; }
+  .bar { font-size:13px; gap:12px; }
+  .bar .brand { font-size:16px; gap:6px; }
+  .brand img { width:26px; height:26px; }
+  #share { padding:0 10px; gap:5px; }
+  .passport { padding:10px 15px 12px; gap:0 14px; }
+  .progress h2 { font-size:15px; }
+  .progress b { font-size:19px; }
+  progress { margin:5px 0 8px; height:6px; }
+  #hint { grid-column:1/-1; }
+  .passport #achievements { grid-area:1/2/2/3; flex-direction:row; font-size:14px; }
+  .passport #achievements > .ic { display:block; width:16px; }
+  .seals { display:none; }
+  #collection { margin-top:12px; }
+  .filters { gap:0; justify-content:space-between; margin-bottom:10px; }
+  .filters button { padding:0 7px; min-height:40px; font-size:13px; }
+  .filters [data-filter="missing"] { margin-left:0; }
+  .card { border-radius:14px; }
+  .cards { gap:11px; }
+  .card-top { padding:8px 10px 0; }
+  .number { font-size:11px; letter-spacing:.03em; }
+  .stamp { font-size:11px; gap:2px; padding:1px 4px; }
+  .truck-art { width:96%; margin:-1px auto 5px; }
+  .caption { padding:9px 10px 11px; gap:3px; }
+  .caption h3 { font-size:12px; gap:6px; flex-wrap:wrap; }
+  .caption b { font-size:15px; }
+  .caption p { font-size:12px; gap:3px; }
+  .neighbors { margin-top:5px; }
+  .neighbors a { font-size:14px; }
+  .postcard .ic { padding:4px; width:25px; height:25px; bottom:2%; right:1%; }
+  .story { margin-top:12px; }
+  .story .eyebrow { font-size:14px; }
+  .back { font-size:14px; padding:7px 12px; }
+  footer { margin:25px 0; }
+  dialog { padding:12px 16px 15px; }
+  .badge { gap:9px; padding:7px 0; }
+  #shareSheet .actions { gap:6px; }
+  #shareSheet .actions > * { padding:0 6px; font-size:14px; }
+  #shareSheet .actions .ic { width:16px; }
+}
+@media(max-width:375px) {
+  .wrap { padding:0 10px; }
+  .bar { gap:7px; font-size:12px; }
+  #share { padding:0 7px; }
+  .headline p:last-child { font-size:13px; }
+  .filters button { padding:0 5px; }
+  .caption h3 { font-size:12px; gap:4px; }
+  .caption b { font-size:14px; }
+  .caption { padding-inline:7px; }
+  .caption p { font-size:11px; }
+  .cards { gap:8px; }
+  #hint { font-size:12px; }
+  .actions > * { padding:0 6px; font-size:14px; }
+  .back { padding-inline:8px; }
+}

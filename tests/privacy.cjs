@@ -56,11 +56,15 @@ async function main() {
     await page.waitForURL("http://localhost/privacy/");
     assert(await page.getByRole("heading", { name: "隱私權聲明", exact: true }).isVisible());
     assert(await page.locator("article a").count() > 4);
+    assert.equal(await page.locator('article a[href="../trucks/"]').evaluate(a => a.href), "http://localhost/trucks/");
     const settings = ["tpe-trash", "tpe-trash-cal", "tpe-trash-favs", "tpe-trash-alarm"];
     const keys = ["", "regional/taichung/", "regional/kaohsiung/", "regional/new-taipei/"]
       .flatMap(prefix => settings.map(key => prefix + key));
+    keys.push("tpe-trash-stamp/taipei", "tpe-trash-stamp/new-taipei", "tpe-trash-stamp/hsinchu-county");
     const preserved = [
       "another-app", "tpe-trash-unrelated", "tpe-trash-alarm-backup", "other/tpe-trash",
+      "tpe-trash-stamp/", "tpe-trash-stamp/taipei/backup", "other/tpe-trash-stamp/taipei",
+      "tpe-trash-stamp/-taipei", "tpe-trash-stamp/taipei-v2", "tpe-trash-stamp-backup/taipei",
       "regional/taichung/tpe-trash-cal-v2", "regional/kaohsiung/tpe-trash-favs/backup",
       "regional/new-taipei/other-tpe-trash", "regional//tpe-trash", "regional/new-taipei/tpe-trash-",
       "regional/taichung/other/tpe-trash", "outside/regional/taichung/tpe-trash-alarm",
@@ -69,12 +73,12 @@ async function main() {
       for (const name of names) localStorage.setItem(name, "keep");
     }, [...keys, ...preserved]);
     await page.locator('a[href="#settings"]').click();
-    assert.match(await page.locator("#manage summary").innerText(), /所有縣市/);
+    assert.match(await page.locator("#manage summary").innerText(), /所有縣市.*集章/);
     await page.locator("#manage summary").click();
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     assert(await page.evaluate(keys => keys.every(k => localStorage.getItem(k) === "keep"), keys));
     await page.locator("#erase").click();
-    assert.match(await page.locator("#erased").innerText(), /已清除.*所有縣市/);
+    assert.match(await page.locator("#erased").innerText(), /已清除.*所有縣市.*集章/);
     assert(await page.locator("#erase").isDisabled());
     assert(await page.evaluate(keys => keys.every(k => localStorage.getItem(k) === null), keys));
     assert(await page.evaluate(names => names.every(k => localStorage.getItem(k) === "keep"), preserved));

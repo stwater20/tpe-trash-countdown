@@ -215,8 +215,7 @@ def hero(slug):
     # The east-coast balloon is already riding on the roof.
     local = (landmark(slug, -1, 54, .84) if slug != "taitung" else
              '<path fill="#8cb594" d="M4 127 39 68 66 118 80 90 101 127Z"/><path fill="#bbd597" d="M1 128Q49 93 102 128Z"/>')
-    return f"""<aside class="hero-art" aria-hidden="true">
-    <svg class="truck-art" viewBox="0 0 260 144" focusable="false" style="{colors(t)}">
+    return f"""<svg class="truck-art" aria-hidden="true" viewBox="0 0 260 144" focusable="false" style="{colors(t)}">
       <circle cx="31" cy="64" r="17" fill="#ffdf90"/>
       <path fill="var(--light)" opacity=".72" d="M184 55q0-8 9-8a13 13 0 0 1 25 0q12-2 13 8z"/>
       {scenery}
@@ -225,8 +224,7 @@ def hero(slug):
       <path class="note" fill="#{t.body}" d="M70 30v13a5 4 0 1 0 3 4V36l8 3v-5z"/>
       <path class="note n2" fill="#{t.cab}" d="M184 23v13a4.5 3.5 0 1 0 3 4V28l9-2v8a4.5 3.5 0 1 0 3 4V20z"/>
       <g transform="translate(8 0)">{vehicle(slug)}</g>
-    </svg>
-    </aside>"""
+    </svg>"""
 
 
 # The center of this panorama is always visible, even at a 320px viewport.

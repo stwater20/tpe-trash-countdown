@@ -18,6 +18,7 @@ from urllib.parse import quote
 sys.dont_write_bytecode = True
 from guides import build_guides
 import regions
+import album
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = "https://tpe-trash-countdown.sectools.tw/"
@@ -357,6 +358,7 @@ def build_privacy():
 def main():
     refresh_shell_assets()
     regional = regions.build(ROOT, SITE, asset)
+    regional.update(album.build(ROOT, SITE, asset))
     index = json.loads((ROOT / "data/index.json").read_text("utf-8"))
     updated = index["updated"]
 

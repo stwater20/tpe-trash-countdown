@@ -1,0 +1,178 @@
+const assert = require('node:assert/strict');
+const { readFileSync } = require('node:fs');
+const { join } = require('node:path');
+const { chromium } = require('playwright');
+const { serveTaipeiStatus } = require('./health.cjs');
+
+const root = join(__dirname, '..');
+const home = 'http://localhost/';
+const album = home + 'trucks/';
+const site = 'https://tpe-trash-countdown.sectools.tw/';
+const stamp = 'tpe-trash-stamp/';
+
+async function fits(page) {
+  for (const [width, height] of [[1280, 800], [390, 844], [320, 568]]) {
+    await page.setViewportSize({ width, height });
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth &&
+      [...document.querySelectorAll('dialog[open]')].every(el => el.scrollWidth <= el.clientWidth)),
+      page.url() + ' overflows at ' + width);
+  }
+}
+
+async function badges(page, count) {
+  await page.click('#achievements');
+  await page.waitForSelector('#badges[open]');
+  assert.equal(await page.locator('#badges .badge').count(), 6);
+  assert.equal(await page.locator('#badges .badge.earned').count(), count);
+}
+
+async function share(page, slug, progress = false) {
+  const url = site + 'trucks/' + (slug === 'album' ? '' : slug + '/');
+  const image = 'assets/postcards/' + slug + '.png';
+  assert.equal(await page.getAttribute('link[rel=canonical]', 'href'), url);
+  assert.equal(await page.getAttribute('meta[property="og:image"]', 'content'), site + image);
+  await page.click(progress ? '#shareProgress' : '#share');
+  await page.waitForSelector('#shareSheet[open]');
+  await fits(page);
+  assert(await page.locator('#shareText').evaluate(el => el.readOnly));
+  const text = await page.inputValue('#shareText');
+  assert(text.includes(url));
+  assert.doesNotMatch(text, /private-query|private-stop|localhost/);
+  if (progress) {
+    assert.match(text, /\b1\b/);
+    assert.doesNotMatch(text, /taichung|[臺台]中|珍奶/);
+    const link = page.locator('#shareSheet a[download="taiwan-trucks-1.png"]');
+    await link.waitFor();
+    const png = Buffer.from((await link.getAttribute('href')).split(',')[1], 'base64');
+    assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 820]);
+  } else {
+    assert.equal(await page.locator('#shareSheet a[download]').evaluate(el => el.pathname), '/' + image);
+  }
+  const line = new URL(await page.getAttribute('#line', 'href'));
+  assert.equal(line.hostname, 'social-plugins.line.me');
+  assert.equal(line.searchParams.get('url'), url);
+  assert.equal(line.searchParams.get('text') + '\n' + url, text);
+  await page.evaluate(() => { window.copied = ''; });
+  await page.click('#copy');
+  await page.waitForFunction(() => window.copied);
+  const copied = await page.evaluate(() => window.copied);
+  assert(copied === text || (!progress && copied === url));
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('#shareSheet', { state: 'hidden' });
+}
+
+async function main() {
+  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH });
+  try {
+    const context = await browser.newContext({
+      viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true,
+      serviceWorkers: 'block', reducedMotion: 'reduce'
+    });
+    context.setDefaultTimeout(6000);
+    const errors = [];
+    context.on('page', page => page.on('pageerror', e => errors.push(page.url() + ' ' + e.message)));
+    await context.route('**/*', route => {
+      const url = new URL(route.request().url());
+      if (url.origin !== new URL(home).origin) return route.abort();
+      const path = decodeURIComponent(url.pathname).replace(/\/$/, '/index.html');
+      return route.fulfill({ path: join(root, path) });
+    });
+    await serveTaipeiStatus(context);
+    await context.addInitScript(() => Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { async writeText(text) { window.copied = text; } }
+    }));
+
+    const page = await context.newPage();
+    await page.goto(album);
+    await fits(page);
+    const cards = page.locator('.card[data-city]');
+    const cities = await cards.evaluateAll(links => links.map(a => a.dataset.city));
+    assert.equal(new Set(cities).size, 19);
+    assert.deepEqual(await cards.evaluateAll(links => links.map(a => a.href)), cities.map(s => album + s + '/'));
+    for (const slug of ['album', ...cities]) {
+      const png = readFileSync(join(root, 'assets/postcards', slug + '.png'));
+      assert.equal(png.toString('ascii', 1, 4), 'PNG');
+      assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630], slug);
+    }
+    await page.evaluate(prefix => {
+      localStorage.setItem(prefix + 'unknown', '1');
+      localStorage.setItem(prefix + 'taipei', '0');
+      localStorage.setItem(prefix + 'taichung', 'invalid');
+    }, stamp);
+    const suffix = '?q=private-query#private-stop';
+    await page.goto(album + suffix);
+    assert.equal(await page.innerText('#count'), '0');
+    await badges(page, 0);
+    await fits(page);
+    await page.keyboard.press('Escape');
+    await share(page, 'album');
+    await page.click('[data-filter="中部"]');
+    const center = await page.locator('.card:visible').evaluateAll(list => list.map(a => a.dataset.city));
+    assert.deepEqual(center.sort(), ['miaoli', 'taichung', 'yunlin']);
+    await page.click('.card[data-city="taichung"]');
+    await page.waitForURL(album + 'taichung/');
+    await page.goto(album + 'taichung/' + suffix);
+    await fits(page);
+    await share(page, 'taichung');
+    const stored = slug => page.evaluate(key => localStorage.getItem(key), stamp + slug);
+    assert.notEqual(await stored('taichung'), '1', 'previewing or sharing should not collect a stamp');
+    await page.click('#collect');
+    assert.equal(await stored('taichung'), '1');
+    await page.goto(album);
+    assert.equal(await page.innerText('#count'), '1');
+    assert.equal(await page.locator('.card.is-collected').getAttribute('data-city'), 'taichung');
+    await page.click('[data-filter="missing"]');
+    assert.equal(await page.locator('.card:visible').count(), cities.length - 1);
+    assert(await page.locator('.card.is-collected').isHidden());
+    await page.click('[data-filter="all"]');
+    assert.equal(await page.locator('.card:visible').count(), cities.length);
+    await badges(page, 1);
+    await share(page, 'album', true);
+    await share(page, 'album'); // No progress or personalized image carried over.
+
+    // Opening the album in a new tab must leave the current query intact.
+    await page.goto(home);
+    const regions = await page.locator('#cityDialog a').evaluateAll(links => links.map(a => a.pathname.slice(1, -1)));
+    assert.deepEqual([...cities].sort(), ['taipei', ...regions].sort());
+    await page.fill('#q:enabled', '復興南路');
+    const [tab] = await Promise.all([page.waitForEvent('popup'), page.locator('.album-link').first().click()]);
+    await tab.waitForURL(album);
+    assert.equal(await tab.innerText('#count'), '2');
+    assert.equal(await stored('taipei'), '1');
+    assert.equal(await page.inputValue('#q'), '復興南路');
+    await tab.close();
+    await page.goto(home + 'new-taipei/');
+    assert.equal(await stored('new-taipei'), '1');
+    assert.equal(await page.locator('.album-link').first().evaluate(a => a.href), album);
+
+    // Complete the central region, then all four regions.
+    for (const [slugs, earned] of [[center, 2], [cities, 6]]) {
+      await page.evaluate(([prefix, ids]) => {
+        for (const id of ids) localStorage.setItem(prefix + id, '1');
+      }, [stamp, slugs]);
+      await page.goto(album);
+      await badges(page, earned);
+      await page.keyboard.press('Escape');
+    }
+    assert.equal(await page.innerText('#count'), String(cities.length));
+    assert.equal(await page.locator('.card.is-collected').count(), cities.length);
+    await page.click('[data-filter="missing"]');
+    assert.equal(await page.locator('.card:visible').count(), 0);
+
+    await page.addInitScript(() => Object.defineProperty(window, 'localStorage', {
+      get() { throw new DOMException('Blocked', 'SecurityError'); }
+    }));
+    await page.goto(album + 'taipei/');
+    await page.click('#collect');
+    await page.waitForSelector('#storageNote');
+    assert(await page.locator('#collect').evaluate(el => el.disabled ||
+      el.getAttribute('aria-pressed') === 'true' || /已收[集藏]|已集章/.test(el.textContent)));
+    assert.deepEqual(errors, []);
+    console.log('PASS: truck album, stamp persistence, achievements, private sharing, postcards and blocked storage');
+  } finally {
+    await browser.close();
+  }
+}
+
+main().catch(error => { console.error(error); process.exitCode = 1; });

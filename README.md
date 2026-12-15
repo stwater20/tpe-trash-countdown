@@ -6,6 +6,13 @@
 
 台北首頁也提供 [English](https://tpe-trash-countdown.sectools.tw/en/)、[Tiếng Việt](https://tpe-trash-countdown.sectools.tw/vi/) 和 [Bahasa Indonesia](https://tpe-trash-countdown.sectools.tw/id/)。清運點地址保留市府提供的中文。
 
+## [跟著垃圾車逛台灣](https://tpe-trash-countdown.sectools.tw/trucks/)
+
+點查詢頁的小車，就能翻閱 19 張縣市明信片。從[台北小籠包號](https://tpe-trash-countdown.sectools.tw/trucks/taipei/)到[台中珍奶號](https://tpe-trash-countdown.sectools.tw/trucks/taichung/)，每張都有在地地標、故事和專屬分享網址。
+
+- 開啟縣市查詢頁會自動蓋章，也可以到明信片頁按「蓋章收集」。第一次集章、集齊各區和全套小車，合計能解鎖六枚徽章。
+- 「我的成就」可以分享數量和下載進度卡。集章不需要帳號或定位，紀錄只留在目前的瀏覽器，可從[隱私權頁面](https://tpe-trash-countdown.sectools.tw/privacy/#settings)一併清除本站設定。
+
 ## 選擇縣市
 
 | 地區 | 清運查詢 |
@@ -66,6 +73,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 | 首頁、搜尋、倒數、收藏與日曆 | [index.html](index.html) · [app.js](assets/app.js) · [app.css](assets/app.css) · [翻譯字典](scripts/i18n.json) |
 | 各縣市頁面與班表驗證 | [regions.py](scripts/regions.py) · [regions.js](assets/regions.js) · [sync_regions.py](scripts/sync_regions.py) |
 | 縣市小車與頁尾風景 | [車色、車頂與構圖](scripts/trucks.py) · [北部地標](scripts/landmarks_north.py) · [中南部地標](scripts/landmarks_west.py) · [東部和離島地標](scripts/landmarks_east.py) |
+| 小車圖鑑、集章與分享 | [車名、故事與頁面](scripts/album.py) · [集章與分享](assets/album.js) · [樣式](assets/album.css) · [明信片產生器](scripts/truck_postcards.py) |
 | 車輛回報 | [live.js](assets/live.js) · [live.css](assets/live.css) |
 | 清運地圖與新北快查 | [map.js](assets/map.js) · [ntpc.js](assets/ntpc.js) |
 | 區、里、道路時間表與語系頁 | [build-pages.py](scripts/build-pages.py) · [page.js](assets/page.js) · [page.css](assets/page.css) |
@@ -74,6 +82,8 @@ python3 -m http.server 8000 --bind 127.0.0.1
 | 離線快取與安裝設定 | [sw.js](sw.js) · [manifest.webmanifest](manifest.webmanifest) |
 
 修改來源檔或資料後，從專案根目錄執行 `python3 scripts/build-pages.py`。它會重建時刻表、指南、語系頁和 `sitemap.xml`，並更新靜態資源版本。建置時會刪除並重建根目錄下以「區」結尾的中文行政區資料夾，請把改動寫在產生器和來源檔中。
+
+小車編號由 `scripts/album.py` 的 `THEMES` 順序決定，新增時請接在最後。調整插圖、車名或地標後，使用有繁體中文字型的環境，依下方測試步驟安裝 Playwright 與 Chromium，再執行 `python3 scripts/truck_postcards.py` 更新分享圖。也可指定 `python3 scripts/truck_postcards.py taipei album` 只重畫台北和封面。請一併提交 `assets/postcards/` 內的 PNG。
 
 ### 資料更新
 
@@ -118,6 +128,7 @@ node tests/journeys.cjs
 node tests/navigation.cjs
 node tests/timetable.cjs
 node tests/privacy.cjs
+node tests/album.cjs
 node tests/map.cjs
 node tests/ntpc.cjs
 node tests/offline.cjs

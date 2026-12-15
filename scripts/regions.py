@@ -85,6 +85,13 @@ def between(src, start, end):
     return src[a:src.index(end, a)]
 
 
+def album_link(slug):
+    return f"""<a class="hero-art album-link" href="trucks/" target="_blank" rel="noopener noreferrer">
+    {trucks.hero(slug)}
+    <span><span data-i18n>小車圖鑑</span>{menu_icon('m9 5 7 7-7 7')}</span>
+    </a>"""
+
+
 def render(root, site, asset, src, slug):
     title, city, url = brand(slug), NAMES[slug], site + slug + "/"
     weekly = slug in CITY
@@ -130,7 +137,7 @@ def render(root, site, asset, src, slug):
     nav += "\n  " + with_menu(START + END, root, slug)
     saved = between(src, '<div id="offline"', "  <header>")
     saved = re.sub(r'<span data-i18n>目前離線.*?</span>', '<span>目前離線，無法重新確認班表。</span>', saved)
-    art = trucks.hero(slug)
+    art = album_link(slug)
     lookup = between(src, '<div class="workspace">', '  <div id="detail"')
     lookup = lookup.replace('<div class="workspace">', '<div class="workspace" inert>')
     live_button = f'<button type="button" id="liveBtn" data-city="{slug}">車輛即時位置</button>' if live else ""
@@ -198,7 +205,7 @@ def render(root, site, asset, src, slug):
 def build(root, site, asset):
     home = root / "index.html"
     src = with_menu(home.read_text("utf-8"), root)
-    src = src.replace(between(src, '<aside class="hero-art"', '  </header>'), trucks.hero("") + "\n")
+    src = src.replace(between(src, '<a class="hero-art', '  </header>'), album_link("") + "\n")
     src = src.replace(between(src, '<div class="skyline"', '  <footer>'), trucks.skyline("") + "\n")
     home.write_text(src, "utf-8")
     urls = {}
