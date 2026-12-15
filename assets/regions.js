@@ -8,6 +8,8 @@ window.RegionalSchedule = (() => {
   const districts = new Map();
   const path = "data/tw/" + slug;
   const hasMap = main.hasAttribute("data-map");
+  const direct = main.hasAttribute("data-direct");
+  const halfDay = 12 * 3600000;
   let expires = 0, version, checking = false, disabled = false;
   const useful = () => !disabled && Date.now() < expires;
 
@@ -35,13 +37,39 @@ window.RegionalSchedule = (() => {
         deadline - checked <= limit * 86400000) || !/^[a-f0-9]{64}$/.test(stamp.version)) {
       throw new Error("schedule expired");
     }
-    if (version && version !== stamp.version) {
-      suspend("已有新版班表，請重新載入");
-      throw new Error("schedule changed");
-    }
     return stamp;
   }
+  async function digest(bytes) {
+    const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+    return Array.from(hash, b => b.toString(16).padStart(2, "0")).join("");
+  }
+  // The two municipal servers support CORS but time out from hosted runners.
+  // Fetch the complete public file, never a selected address or the user's location.
+  async function fromCity() {
+    const feed = window.MunicipalFeed;
+    if (!feed?.urls[slug]) throw new Error("missing importer");
+    const response = await fetch(feed.urls[slug], {
+      credentials: "omit", referrerPolicy: "no-referrer", cache: "no-store",
+      signal: AbortSignal.timeout(45000)
+    });
+    if (response.status !== 200) throw new Error("schedule unavailable");
+    const bytes = await response.arrayBuffer();
+    if (!bytes.byteLength || bytes.byteLength > 30000000) throw new Error("unexpected download size");
+    const stops = feed.parse(slug, new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+    const checked = Date.now();
+    const stamp = {
+      checked: new Date(checked).toISOString(), expires: new Date(checked + 2 * halfDay).toISOString(),
+      count: stops.length, version: await digest(new TextEncoder().encode(JSON.stringify(stops)))
+    };
+    const updated = new Date(checked + 8 * 3600000).toISOString().slice(0, 10);
+    return { stamp, data: { stops, updated } };
+  }
   function confirm(stamp) {
+    if (disabled) return;
+    if (version && version !== stamp.version) {
+      suspend("已有新版班表，請重新載入");
+      return;
+    }
     version = stamp.version;
     expires = Date.parse(stamp.expires);
     const time = new Intl.DateTimeFormat("zh-TW", {
@@ -51,19 +79,24 @@ window.RegionalSchedule = (() => {
   }
   async function verify() {
     if (disabled || checking || !version) return;
+    if (!useful()) return suspend();
+    if (direct && Date.now() < expires - halfDay) return;
     checking = true;
-    try { confirm(await readStatus()); } catch { suspend(); }
+    try { confirm(direct ? (await fromCity()).stamp : await readStatus()); } catch { suspend(); }
     finally { checking = false; }
   }
-  async function load() {
+  async function fromSite() {
     const stamp = await readStatus();
     const response = await fetch(path + ".json?v=" + stamp.version.slice(0, 16), { signal: AbortSignal.timeout(30000) });
     if (!response.ok) throw new Error("schedule unavailable");
     const bytes = await response.arrayBuffer();
-    const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
-    if (Array.from(hash, b => b.toString(16).padStart(2, "0")).join("") !== stamp.version) throw new Error("digest mismatch");
+    if (await digest(bytes) !== stamp.version) throw new Error("digest mismatch");
     const data = JSON.parse(new TextDecoder().decode(bytes));
     if (data.stops.length !== stamp.count || !stamp.count) throw new Error("incomplete data");
+    return { stamp, data };
+  }
+  async function load() {
+    const { stamp, data } = await (direct ? fromCity() : fromSite());
     for (const row of data.stops) {
       const [address, district, at, lon, lat, garbage, recycling, food, route, leave, village, ref] = row;
       if (!districts.has(district)) districts.set(district, []);
@@ -83,5 +116,5 @@ window.RegionalSchedule = (() => {
   document.addEventListener("visibilitychange", () => { if (!document.hidden) verify(); });
   addEventListener("pageshow", event => { if (event.persisted) verify(); });
   addEventListener("online", verify);
-  return { slug, name, title, agency, hasMap, source, districts, useful, load, suspend };
+  return { slug, name, title, agency, hasMap, source, districts, direct, useful, load, suspend };
 })();

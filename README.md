@@ -47,7 +47,7 @@
 - **離線可看已快取的內容。** 台北可查閱已快取的時刻表，其他縣市須連線驗證後才能查詢。開啟地圖會向 OpenStreetMap 請求可見範圍的圖磚。
 - **本頁提醒需要保持頁面開啟。** 手機鎖定時通知可能延遲。若要關閉網頁，請匯入含提前提醒設定的 `.ics`，或在 Google 日曆確認帳號的預設通知時間。
 
-新北快查、附近跨市比對、地圖、導航與 Google 日曆涉及外部服務。正式站也使用 Cloudflare Web Analytics、Zaraz、Google Analytics 4 和 Google AdSense。詳見[隱私權聲明](https://tpe-trash-countdown.sectools.tw/privacy/)。
+台中與台南的班表、車輛動態、新北快查、附近跨市比對、地圖、導航與 Google 日曆涉及外部服務。正式站也使用 Cloudflare Web Analytics、Zaraz、Google Analytics 4 和 Google AdSense。詳見[隱私權聲明](https://tpe-trash-countdown.sectools.tw/privacy/)。
 
 ## 開發
 
@@ -76,20 +76,23 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 ### 資料更新
 
-GitHub Actions 依台灣時間執行以下排程。每次同步都會更新檢查狀態，班表內容有變更才替換快照。「最近同步檢查」表示本站成功讀取並驗證官方資料的時間，官方改班與臨時停收可能另行公告。
+伺服器排程採台灣時間。每次同步都會更新檢查狀態，班表內容有變更才替換快照。「最近同步檢查」表示本站成功讀取並驗證官方資料的時間，官方改班與臨時停收可能另行公告。
 
 | 官方資料 | 檢查排程 | 手動更新指令 |
 | --- | --- | --- |
 | [臺北市垃圾車點位路線資訊](https://data.gov.tw/dataset/136515) | [每週一 04:17](.github/workflows/update-data.yml) | `node scripts/sync-taipei.mjs` |
-| [新北](https://data.gov.tw/dataset/125664)、[新竹市](https://data.gov.tw/dataset/67582)、[宜蘭](https://data.gov.tw/dataset/128901)、[台中](https://data.gov.tw/dataset/84004)、[台南](https://data.tainan.gov.tw/Resource/84df8cd6-8741-41ed-919c-5105a28ecd6d) | [每日 03:17](.github/workflows/update-regions.yml) | `python3 -B scripts/sync_regions.py municipal` |
+| [新北](https://data.gov.tw/dataset/125664)、[新竹市](https://data.gov.tw/dataset/67582)、[宜蘭](https://data.gov.tw/dataset/128901) | [每日 03:17](.github/workflows/update-regions.yml) | `python3 -B scripts/sync_regions.py municipal` |
+| [台中](https://data.gov.tw/dataset/84004)、[台南](https://data.tainan.gov.tw/Resource/84df8cd6-8741-41ed-919c-5105a28ecd6d) | 每次開頁，持續使用時每 12 小時 | 由瀏覽器[直接讀取市府班表](assets/municipal.js) |
 | [環境部全國垃圾車清運路線查詢網](https://hwms.moenv.gov.tw/dispPageBox/route/routeCP.aspx?ddsPageID=ROUTE) 其餘 13 縣市 | [每週三 01:09](.github/workflows/update-regions.yml) | `python3 -B scripts/sync_regions.py national` |
 | [臺北市行人專用清潔箱](https://data.gov.tw/dataset/121355) | [每月 2 日 06:00](.github/workflows/update-bins.yml) | `node scripts/fetch-bins.mjs` |
 
 依資料來源使用 Node.js 22 或 Python 3.10 以上與 curl。全國資料採限速分頁下載，可附加 `--city kaohsiung` 單獨同步。首次新增縣市要指定 `--city`，先通過整份班表驗證，再執行建置及測試。日常排程只處理已有班表與狀態檔的縣市。可在 Actions 選擇 `check_only` 試跑，避免修改正式資料。
 
-同步失敗會發布該縣市的停用狀態並保留上次通過驗證的快照。每日、每週同步的有效期限分別是 2 天、9 天，防止排程中斷後沿用舊資料。瀏覽器載入時核對 SHA-256，頁面每 15 分鐘以及切回分頁時重查狀態。查不到狀態、已過期或檔案不相符時停用倒數與提醒。已匯入手機的行程不會自動撤回。
+台中及台南市府的下載服務從 GitHub Actions 連線時會逾時。因此開啟這兩市的頁面會分別下載該市完整 CSV 或 JSON，檢查行政區、欄位、類別、收運日與時段覆蓋。每 12 小時重查，讀取或檢查失敗、內容變更或 24 小時未成功重查都會停止倒數，須重新載入。市府會收到瀏覽器的網路請求，請求不含定位或搜尋條件。
 
-新縣市班表存放在 [data/tw/](data/tw/)，每列依序為地點、行政區、時間、經度、緯度、一般垃圾、回收、廚餘、路線、離站、里別，以及選填的官方路線識別碼。三組收運日從週日排到週六，`1` 代表收運，`0` 代表未排班，`?` 代表未確認。沒有可確認收運日的班次停用倒數。
+其他縣市由 GitHub Actions 定期更新。同步失敗會發布該縣市的停用狀態並保留上次通過驗證的快照。每日、每週同步的有效期限分別是 2 天、9 天，防止排程中斷後沿用舊資料。瀏覽器載入時核對 SHA-256，頁面每 15 分鐘以及切回分頁時重查狀態。查不到狀態、已過期或檔案不相符時停用倒數與提醒。已匯入手機的行程不會自動撤回。
+
+透過排程同步的新縣市班表存放在 [data/tw/](data/tw/)，每列依序為地點、行政區、時間、經度、緯度、一般垃圾、回收、廚餘、路線、離站、里別，以及選填的官方路線識別碼。三組收運日從週日排到週六，`1` 代表收運，`0` 代表未排班，`?` 代表未確認。沒有可確認收運日的班次停用倒數。
 
 台北市垃圾車資料按行政區存放在 [data/](data/)，[索引](data/index.json)記錄更新日期與班次數。同一地址可能有多班。匯入器會解析地點備註中的收運日和項目，遇到無法判讀的星期備註會保留原文並標記待確認。
 

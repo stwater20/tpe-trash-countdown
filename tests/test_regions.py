@@ -88,12 +88,12 @@ class RegionSyncTests(TestCase):
         self.assertNotIn("expires", status)
 
     def test_municipal_success_hashes_exact_snapshot_and_expires_in_two_days(self):
-        path = self.data / "tainan.json"
+        path = self.data / "yilan.json"
         raw = snapshot([STOP])
         with patch.object(sync_regions, "fetch", side_effect=lambda *args: path.write_bytes(raw)):
-            self.assertTrue(self.refresh("tainan"))
+            self.assertTrue(self.refresh("yilan"))
         self.assertEqual(path.read_bytes(), raw)
-        self.assertEqual(self.get_status("tainan"), {
+        self.assertEqual(self.get_status("yilan"), {
             "ok": True, "checked": NOW.isoformat(), "expires": (NOW + timedelta(days=2)).isoformat(),
             "version": hashlib.sha256(raw).hexdigest(), "count": 1,
         })
@@ -115,7 +115,7 @@ class RegionSyncTests(TestCase):
         })
 
     def test_failed_import_does_not_replace_last_valid_snapshot(self):
-        path = self.data / "tainan.json"
+        path = self.data / "yilan.json"
         stops = [STOP, ["清運點乙", "鼓山區", *STOP[2:]]]
         old = snapshot(stops)
         bad_imports = {
@@ -129,11 +129,11 @@ class RegionSyncTests(TestCase):
         for failure, raw in bad_imports.items():
             with self.subTest(failure=failure):
                 path.write_bytes(old)
-                (self.data / "tainan.status.json").write_text('{"ok":true}', encoding="utf-8")
+                (self.data / "yilan.status.json").write_text('{"ok":true}', encoding="utf-8")
                 with patch.object(sync_regions, "fetch", side_effect=lambda *args: path.write_bytes(raw)):
-                    self.assertFalse(self.refresh("tainan"))
+                    self.assertFalse(self.refresh("yilan"))
                 self.assertEqual(path.read_bytes(), old)
-                self.assert_failed_closed("tainan")
+                self.assert_failed_closed("yilan")
 
     def test_invalid_stop_fields_are_rejected(self):
         for field, value in ((0, ""), (2, "25:00"), (5, "010010"), (9, "18:60")):
@@ -146,17 +146,17 @@ class RegionSyncTests(TestCase):
             sync_regions.validate([[*STOP[:3], 0, 0, *STOP[5:]]], [])
 
     def test_failed_initial_fetch_replaces_or_creates_disabled_status(self):
-        path = self.data / "tainan.json"
-        status = self.data / "tainan.status.json"
+        path = self.data / "yilan.json"
+        status = self.data / "yilan.status.json"
         for had_status in (False, True):
             with self.subTest(had_status=had_status):
                 status.unlink(missing_ok=True)
                 if had_status:
                     status.write_text('{"ok":true}', encoding="utf-8")
                 with patch.object(sync_regions, "fetch", side_effect=lambda *args: path.write_bytes(b"{")):
-                    self.assertFalse(self.refresh("tainan"))
+                    self.assertFalse(self.refresh("yilan"))
                 self.assertFalse(path.exists())
-                self.assert_failed_closed("tainan")
+                self.assert_failed_closed("yilan")
 
     def test_missing_detail_page_disables_city_without_replacing_snapshot(self):
         old = snapshot([STOP])

@@ -14,8 +14,55 @@ const slugs = readdirSync(root).filter(slug => {
   return /^[a-z-]+$/.test(slug) && existsSync(path) && readFileSync(path, 'utf8').includes('data-region=');
 });
 
+// Supply raw municipal responses so the browser exercises parsing and coverage checks.
+function municipalFeed(slug) {
+  const taichung = slug === 'taichung';
+  // The importer checks coverage per district, including the largest districts.
+  const counts = taichung ? {
+    中區: 496, 北區: 1311, 北屯區: 4722, 南區: 2530, 南屯區: 910, 后里區: 1084, 和平區: 83, 外埔區: 1055,
+    大安區: 365, 大甲區: 814, 大肚區: 413, 大里區: 3062, 大雅區: 224, 太平區: 3401, 新社區: 502, 東勢區: 461,
+    東區: 2466, 梧棲區: 479, 沙鹿區: 2555, 清水區: 1223, 潭子區: 938, 烏日區: 1017, 石岡區: 22, 神岡區: 613,
+    西區: 1577, 西屯區: 4118, 豐原區: 353, 霧峰區: 959, 龍井區: 502
+  } : {
+    七股區: 66, 下營區: 143, 中西區: 986, 仁德區: 778, 佳里區: 313, 六甲區: 156, 北區: 1175, 北門區: 56,
+    南化區: 28, 南區: 662, 善化區: 228, 大內區: 57, 學甲區: 87, 安南區: 1608, 安定區: 640, 安平區: 692,
+    官田區: 107, 將軍區: 156, 山上區: 40, 左鎮區: 41, 後壁區: 36, 新化區: 357, 新市區: 367, 新營區: 537,
+    東區: 1024, 東山區: 160, 柳營區: 515, 楠西區: 44, 歸仁區: 298, 永康區: 1785, 玉井區: 46, 白河區: 126,
+    西港區: 270, 關廟區: 179, 鹽水區: 154, 麻豆區: 273
+  };
+  const districts = Object.keys(counts).sort();
+  const areas = districts.flatMap(name => Array(counts[name]).fill(name));
+  const address = i => '測試路' + (i + 1) + '號';
+  const fixture = { districts, scheduled: [address(0), areas[0]], geocoded: !taichung, requests: 0 };
+  if (taichung) {
+    const header = ['area', 'village', 'car_licence', 'caption', 'task_type'];
+    const windows = [];
+    for (const type of ['g', 'r']) {
+      for (let day = 1; day <= 7; day++) {
+        header.push(type + '_d' + day + '_time_s', type + '_d' + day + '_time_e');
+        windows.push(day === 7 ? '' : '08:00', day === 7 ? '' : '08:10');
+      }
+    }
+    const suffix = ',沿街,' + windows.join(',');
+    const rows = areas.map((area, i) => area + ',測試里,ABC-123,' + address(i) + suffix);
+    return { ...fixture,
+      endpoint: 'https://newdatacenter.taichung.gov.tw/api/v1/no-auth/resource.download?rid=3275290e-2375-437e-b7b1-998a4b4907b8',
+      contentType: 'text/csv; charset=utf-8', body: header.join(',') + '\r\n' + rows.join('\r\n')
+    };
+  }
+  const data = areas.map((area, i) => ({
+    AREA: area, POINTNAME: address(i), ROUTEID: '8', VILLAGE: '測試里', TIME: '08:00',
+    LONGITUDE: 120.2, LATITUDE: 23.0, WORKDAY: '一、二、四、五、六', RECYCLEDAY: '二、六'
+  }));
+  return { ...fixture,
+    endpoint: 'https://soa.tainan.gov.tw/Api/Service/Get/84df8cd6-8741-41ed-919c-5105a28ecd6d',
+    contentType: 'application/json', body: JSON.stringify({ success: true, data })
+  };
+}
+
 // Exercise the published bytes, including SHA-256 verification, even during a real outage.
 function snapshot(slug) {
+  if (slug === 'taichung' || slug === 'tainan') return municipalFeed(slug);
   const raw = readFileSync(join(root, 'data/tw', slug + '.json'));
   const published = JSON.parse(readFileSync(join(root, 'data/tw', slug + '.status.json')));
   const { stops } = JSON.parse(raw);
@@ -56,11 +103,12 @@ async function selectStop(page, [address, district]) {
   assert(decodeURIComponent(page.url()).includes(district + '~'));
 }
 
-async function checkRegion(page, slug, { scheduled, uncertain, districts, geocoded }) {
+async function checkRegion(page, slug, { scheduled, uncertain, districts, geocoded, endpoint }) {
   await page.waitForSelector('#districtChoices button');
   assert.equal(page.url(), home + slug + '/');
   assert(await page.evaluate(() => window.opener === null));
   assert.equal(await page.getAttribute('main', 'data-region'), slug);
+  assert.equal(await page.locator('main[data-direct]').count(), endpoint ? 1 : 0);
   assert.equal(await page.locator('#geoBtn').isVisible(), geocoded, slug + ' locate option');
   assert.equal(await page.locator('#mapToggle').isVisible(), geocoded, slug + ' map option');
   assert.equal(await page.locator('.fav-open').count(), 0, 'favorites leaked into ' + slug);
@@ -75,6 +123,11 @@ async function checkRegion(page, slug, { scheduled, uncertain, districts, geocod
   assert.match(await page.textContent('.countdown .big'), /\d/);
   assert(await page.locator('#alarmBtn').isVisible());
   assert(await page.locator('.wtable .wt-on').count() > 0);
+  if (endpoint) {
+    assert.equal(await page.locator('.wtable .wt-on.g').count(), slug === 'taichung' ? 6 : 5);
+    assert.equal(await page.locator('.wtable .wt-on.r').count(), slug === 'taichung' ? 6 : 2);
+    assert.match(await page.textContent('.route'), slug === 'taichung' ? /08:00.*08:10/ : /08:00/);
+  }
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), slug + ' overflows');
   await page.click('#saveStop');
   const shared = page.url();
@@ -115,6 +168,17 @@ async function main() {
       return route.fulfill({ path: join(root, path) });
     });
     await serveTaipeiStatus(context);
+    for (const slug of ['taichung', 'tainan']) {
+      const feed = fixtures.get(slug);
+      assert(feed, slug + ' is missing from the build');
+      await context.route(url => url.href === feed.endpoint, route => {
+        const headers = { 'access-control-allow-origin': '*' };
+        if (route.request().headers().referer) errors.push(slug + ' sent a referrer to the municipal feed');
+        feed.requests++;
+        if (override.ok === false) return route.fulfill({ headers, status: 503, body: 'Unavailable' });
+        return route.fulfill({ headers, contentType: feed.contentType, body: feed.body });
+      });
+    }
 
     const taipei = await context.newPage();
     await taipei.goto(home);
@@ -133,10 +197,17 @@ async function main() {
         taipei.waitForEvent('popup'),
         taipei.click('#cityDialog a[href="' + slug + '/"]')
       ]);
-      await checkRegion(city, slug, fixtures.get(slug));
+      const fixture = fixtures.get(slug);
+      await checkRegion(city, slug, fixture);
       override = { ok: false };
-      await city.evaluate(() => dispatchEvent(new Event('online')));
+      if (fixture.endpoint) {
+        assert.equal(fixture.requests, 2, slug + ' should fetch on each page load');
+        await city.reload();
+      } else {
+        await city.evaluate(() => dispatchEvent(new Event('online')));
+      }
       await paused(city);
+      if (fixture.endpoint) assert(fixture.requests >= 3, slug + ' should attempt a fresh download');
       await city.close();
       override = {};
       assert.equal(taipei.url(), original);
@@ -145,13 +216,21 @@ async function main() {
     }
     await taipei.reload();
     assert.equal(await taipei.textContent('.fav-name'), address);
+    await taipei.waitForSelector('.countdown');
+    await taipei.route('**/index.status.json*', route => route.fulfill({ json: { ok: false } }));
+    await taipei.evaluate(() => dispatchEvent(new Event('online')));
+    await taipei.waitForSelector('#scheduleWarning');
+    assert.equal(await taipei.locator('.countdown, #alarmBtn, .cal-opts').count(), 0);
+    assert(await taipei.locator('#officialSchedule').isVisible());
 
     // A saved stop must not bypass validation on an initial visit or a retry.
     const page = await context.newPage();
-    const url = home + slugs[0] + '/';
+    const first = slugs.find(slug => fixtures.get(slug).status);
+    const { status } = fixtures.get(first);
+    const url = home + first + '/';
     for (override of [
       { ok: false }, { checked: iso(-3600000), expires: iso(-1) },
-      { version: '0'.repeat(64) }, { count: 1 + fixtures.get(slugs[0]).status.count }
+      { version: '0'.repeat(64) }, { count: 1 + status.count }
     ]) {
       await page.goto(url);
       await paused(page);
@@ -166,7 +245,15 @@ async function main() {
     override = {};
     await page.click('#retrySync');
     await page.waitForSelector('.countdown');
-    await context.clock.setFixedTime(new Date(fixtures.get(slugs[0]).status.expires));
+    await context.clock.setFixedTime(new Date(status.expires));
+    await paused(page);
+
+    // Leaving a municipal tab open must not keep an unverified countdown alive.
+    await page.goto(home + 'tainan/');
+    await page.waitForSelector('.countdown');
+    override = { ok: false };
+    await context.clock.setFixedTime(new Date(Date.parse(status.expires) + 12 * 3600000));
+    await page.evaluate(() => dispatchEvent(new Event('online')));
     await paused(page);
     assert.deepEqual(errors, []);
     console.log('PASS: ' + slugs.length + ' city pages, district search, separate favorites, invalid and changed schedules');

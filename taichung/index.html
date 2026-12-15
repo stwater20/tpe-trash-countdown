@@ -19,7 +19,7 @@
 <link rel="stylesheet" href="assets/live.css?v=4e0bb169b722">
 </head>
 <body>
-<main class="wrap pending" data-region="taichung" data-name="台中市" data-agency="台中市政府環境保護局">
+<main class="wrap pending" data-region="taichung" data-name="台中市" data-agency="台中市政府環境保護局" data-direct>
   <nav class="topbar" aria-label="網站導覽"><button type="button" class="brand" id="cityPicker" aria-haspopup="dialog" aria-controls="cityDialog"><img class="brand-mark" src="assets/icon.svg" alt="" width="34" height="34"> <span data-i18n>台中倒垃圾</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><a class="top-meta" href="https://sectools.tw/" target="_blank" rel="noopener noreferrer" data-i18n>sectools.tw 生活小工具</a><button class="swap-city" type="button" onclick="document.getElementById('cityDialog').showModal()">切換縣市</button></nav>
   <!-- city-menu -->
   <dialog id="cityDialog" aria-labelledby="cityTitle">
@@ -65,7 +65,7 @@
 
   </header>
   <div class="sync-state" role="status">
-    <span id="syncNote">正在核對最新班表…</span>
+    <span id="syncNote">正在向市府下載並核對班表…</span>
     <a id="officialSource" href="https://data.gov.tw/dataset/84004" target="_blank" rel="noopener noreferrer">官方班表 ↗</a>
     <button type="button" id="retrySync" hidden>重新檢查</button>
   </div>
@@ -133,7 +133,7 @@
 
   <footer>
     資料由台中市政府環境保護局提供 · <a href="https://data.gov.tw/license" rel="noopener noreferrer" target="_blank">資料開放授權</a> · <span id="updated"></span><br>
-    本站每日自動檢查班表。若檢查失敗或逾期，暫停倒數和提醒。已匯入的日曆行程須自行更新。
+    本站開啟時直接向市府同步，使用期間每 12 小時自動檢查班表。若檢查失敗或逾期，暫停倒數和提醒。已匯入的日曆行程須自行更新。
     <div class="footer-links">
       <a href="privacy/" data-i18n>隱私權聲明</a>
       <a href="https://github.com/stwater20/tpe-trash-countdown#授權與署名" target="_blank" rel="noopener noreferrer" data-i18n>資料與授權</a>
@@ -144,8 +144,9 @@
 <div id="toast" class="toast" role="status" hidden><span></span><button type="button" aria-label="關閉通知"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 
 
-<script src="assets/regions.js?v=d4f1a1f6f58c"></script>
-<script src="assets/app.js?v=8e9aef99a6e1"></script>
+<script src="assets/municipal.js?v=3f405a8b01a5"></script>
+<script src="assets/regions.js?v=987dfc7cb06f"></script>
+<script src="assets/app.js?v=82b649eee8d3"></script>
 <script src="assets/live.js?v=094d0a0205b0" defer></script>
 </body>
 </html>

@@ -18,6 +18,10 @@ GROUPS = {
 }
 LIVE = {"new-taipei", "taichung", "tainan", "kaohsiung"}
 GEO = {"new-taipei", "tainan", "yilan"}
+DIRECT = {
+    "taichung": "https://data.gov.tw/dataset/84004",
+    "tainan": "https://data.tainan.gov.tw/Resource/84df8cd6-8741-41ed-919c-5105a28ecd6d",
+}
 LABELS = {
     "zh": ("切換縣市", "在新分頁開啟，保留目前的查詢。", "關閉"),
     "en": ("Choose a city", "City pages open in Chinese in a new tab.", "Close"),
@@ -35,7 +39,7 @@ def brand(slug):
 
 def published(root, slug):
     data = root / "data/tw"
-    return not slug or ((data / f"{slug}.json").is_file() and (data / f"{slug}.status.json").is_file())
+    return not slug or slug in DIRECT or ((data / f"{slug}.json").is_file() and (data / f"{slug}.status.json").is_file())
 
 
 def strip_menu(src):
@@ -77,7 +81,7 @@ def render(root, site, asset, src, slug):
     title, city, url = brand(slug), NAMES[slug], site + slug + "/"
     weekly = slug in CITY
     agency = "環境部環境管理署" if weekly else city + "政府環境保護局"
-    source = INDEX if weekly else json.loads((root / f"data/tw/{slug}.json").read_bytes())["source"]
+    source = INDEX if weekly else DIRECT.get(slug) or json.loads((root / f"data/tw/{slug}.json").read_bytes())["source"]
     live = slug in LIVE
     geo = slug in GEO
     desc = f"查詢{city}垃圾車清運時間與收運日，按路名或行政區找清運點，查看下一班倒數、收藏地點與設定每週提醒。"
@@ -108,6 +112,11 @@ def render(root, site, asset, src, slug):
     if live:
         head += f'\n<link rel="stylesheet" href="{asset("assets/live.css")}">'
     flags = (" data-map" if geo else "") + (" data-weekly" if weekly else "")
+    if slug in DIRECT:
+        flags += " data-direct"
+    schedule_script = f'<script src="{asset("assets/municipal.js")}"></script>' if slug in DIRECT else ""
+    frequency = "開啟時直接向市府同步，使用期間每 12 小時" if slug in DIRECT else ("每週" if weekly else "每日")
+    progress = "正在向市府下載並核對班表…" if slug in DIRECT else "正在核對最新班表…"
     nav = between(src, '<nav class="topbar"', '<span class="langs">').replace("台北倒垃圾", title)
     nav += '<button class="swap-city" type="button" onclick="document.getElementById(\'cityDialog\').showModal()">切換縣市</button></nav>'
     nav += "\n  " + with_menu(START + END, root, slug)
@@ -155,7 +164,7 @@ def render(root, site, asset, src, slug):
     {art}
   </header>
   <div class="sync-state" role="status">
-    <span id="syncNote">正在核對最新班表…</span>
+    <span id="syncNote">{progress}</span>
     <a id="officialSource" href="{escape(source)}" target="_blank" rel="noopener noreferrer">官方班表 ↗</a>
     <button type="button" id="retrySync" hidden>重新檢查</button>
   </div>
@@ -167,8 +176,9 @@ def render(root, site, asset, src, slug):
   {share}
   <footer>
     資料由{agency}提供 · <a href="{license_url}" rel="noopener noreferrer" target="_blank">資料開放授權</a> · <span id="updated"></span><br>
-    本站{"每週" if weekly else "每日"}自動檢查班表。若檢查失敗或逾期，暫停倒數和提醒。已匯入的日曆行程須自行更新。
+    本站{frequency}自動檢查班表。若檢查失敗或逾期，暫停倒數和提醒。已匯入的日曆行程須自行更新。
     {footer}
+{schedule_script}
 <script src="{asset('assets/regions.js')}"></script>
 <script src="{asset('assets/app.js')}"></script>
 {live_script}

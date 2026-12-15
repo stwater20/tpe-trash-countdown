@@ -15,10 +15,7 @@ import hwms
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data" / "tw"
-MUNICIPAL = {
-    "new-taipei": "north", "hsinchu-city": "north", "yilan": "north",
-    "tainan": "south", "taichung": "south",
-}
+MUNICIPAL = ("new-taipei", "hsinchu-city", "yilan")
 
 
 def write(path, value):
@@ -60,7 +57,7 @@ def validate(stops, previous):
 
 def fetch(slug, path, cache, catalog):
     if slug in MUNICIPAL:
-        script = ROOT / "scripts" / f"fetch-{MUNICIPAL[slug]}.py"
+        script = ROOT / "scripts" / "fetch-north.py"
         subprocess.run([sys.executable, "-B", str(script), "--city", slug], check=True, timeout=360)
         return
     if not catalog:

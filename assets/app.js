@@ -238,7 +238,7 @@ async function init() {
   const idx = region ? await region.load() : await fetchJSON("data/index.json", "index");
   renderedDay = "";
   updateGreeting();
-  $("updated").textContent = region ? "班表整理日 " + idx.updated : t("資料更新日：{date}・共 {n} 班｜", { date: idx.updated, n: idx.total.toLocaleString() });
+  $("updated").textContent = region ? (region.direct ? "班表檢查日 " : "班表整理日 ") + idx.updated : t("資料更新日：{date}・共 {n} 班｜", { date: idx.updated, n: idx.total.toLocaleString() });
   cityNames = idx.cities.map(c => c.name);
   if (region) {
     for (const name of cityNames) {
