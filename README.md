@@ -37,6 +37,7 @@
 | 哪天停收、這件東西哪天回收 | [停收日曆](https://tpe-trash-countdown.sectools.tw/停收日曆/) · [資源回收分類](https://tpe-trash-countdown.sectools.tw/資源回收/) |
 | 如何設定提前 5、10、15 或 30 分鐘提醒 | [垃圾車提醒指南](https://tpe-trash-countdown.sectools.tw/垃圾車提醒/) |
 | 路邊哪裡能丟隨手小垃圾 | [行人專用清潔箱](https://tpe-trash-countdown.sectools.tw/行人清潔箱/) |
+| 附近哪裡有舊衣回收箱 | [舊衣回收箱](https://tpe-trash-countdown.sectools.tw/舊衣回收箱/) |
 
 ### 倒數怎麼看
 
@@ -97,6 +98,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 | [台中](https://data.gov.tw/dataset/84004)、[台南](https://data.tainan.gov.tw/Resource/84df8cd6-8741-41ed-919c-5105a28ecd6d) | 每次開頁，持續使用時每 12 小時 | 由瀏覽器[直接讀取市府班表](assets/municipal.js) |
 | [環境部全國垃圾車清運路線查詢網](https://hwms.moenv.gov.tw/dispPageBox/route/routeCP.aspx?ddsPageID=ROUTE) 其餘 13 縣市 | [每週三 01:09](.github/workflows/update-regions.yml) | `python3 -B scripts/sync_regions.py national` |
 | [臺北市行人專用清潔箱](https://data.gov.tw/dataset/121355) | [每月 2 日 06:00](.github/workflows/update-bins.yml) | `node scripts/fetch-bins.mjs` |
+| [臺北市社會福利團體(機構)設置舊衣回收設施據點](https://data.gov.tw/dataset/147163) | [每月 2 日 07:00](.github/workflows/update-clothes.yml) | `node scripts/fetch-clothes.mjs` |
 
 依資料來源使用 Node.js 22 或 Python 3.10 以上與 curl。全國資料採限速分頁下載，可附加 `--city kaohsiung` 單獨同步。首次新增縣市要指定 `--city`，先通過整份班表驗證，再執行建置及測試。日常排程只處理已有班表與狀態檔的縣市。可在 Actions 選擇 `check_only` 試跑，避免修改正式資料。
 
@@ -160,6 +162,7 @@ node tests/offline.cjs
 臺北市政府環境保護局提供下列開放資料，遵守[政府資料開放授權條款第 1 版](https://data.gov.tw/license)即可利用。
 - [臺北市垃圾車點位路線資訊](https://data.gov.tw/dataset/136515)（2026-12-03 版）
 - [臺北市行人專用清潔箱](https://data.gov.tw/dataset/121355)（2026-12-03 版）
+- [臺北市社會福利團體(機構)設置舊衣回收設施據點](https://data.gov.tw/dataset/147163)（2026-11-26 版）
 ```
 
 由 [sectools.tw 生活小工具](https://sectools.tw/tools) 製作。

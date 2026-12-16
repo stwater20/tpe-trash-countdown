@@ -1,10 +1,12 @@
-// 「行人專用清潔箱」頁：依行政區／關鍵字篩選，定位找最近的清潔箱（全部在本機計算，不上傳位置）
+// 「行人專用清潔箱」「舊衣回收箱」頁共用：依行政區／關鍵字篩選，定位找最近的據點（全部在本機計算，不上傳位置）
 (function () {
   const $ = id => document.getElementById(id);
   if (!$("binTool")) return;
+  const noun = $("binTool").dataset.noun || "清潔箱";
+  // 有座標的列才參與「找最近的」；篩選則涵蓋所有列（官方座標錯誤的據點仍可依地址查到）
   const rows = [...document.querySelectorAll("tr[data-lon]")];
   const sections = [...document.querySelectorAll(".bin-district")];
-  const binRows = rows.filter(r => r.dataset.k === "bin");
+  const binRows = [...document.querySelectorAll('tr[data-k="bin"]')];
   const esc = v => String(v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
   // ---- 篩選（國字數字、臺/台、全形半形皆可）----
@@ -46,16 +48,17 @@
       const dist = r => Math.hypot((+r.dataset.lon - lo) * 111320 * Math.cos(la * Math.PI / 180), (+r.dataset.lat - la) * 110600);
       const near = rows.map(r => [dist(r), r]).sort((a, b) => a[0] - b[0]).slice(0, 10);
       if (!near.length || near[0][0] > 5000) {
-        status(`最近的清潔箱在 ${near.length ? fmt(near[0][0]) : "很遠的地方"}，你可能不在台北市。`);
+        status(`最近的${noun}在 ${near.length ? fmt(near[0][0]) : "很遠的地方"}，你可能不在台北市。`);
         $("binNearest").hidden = true;
         return;
       }
-      status(`離你最近的 ${near.length} 個清潔箱（直線距離）：`);
+      status(`離你最近的 ${near.length} 個${noun}（直線距離）：`);
       $("binNearest").innerHTML = near.map(([d, r]) => {
         const cells = r.querySelectorAll("td");
         const venue = r.dataset.k === "venue";
         const nav = r.querySelector("a").getAttribute("href");
-        return `<li><span><b>${esc(cells[0].textContent)}</b><small>${esc(r.dataset.d)}${venue ? `・場域自設 ${esc(cells[1].textContent)}` : ""}</small></span>
+        const sub = r.dataset.sub ? `・${esc(r.dataset.sub)}` : venue ? `・場域自設 ${esc(cells[1].textContent)}` : "";
+        return `<li><span><b>${esc(r.dataset.name || cells[0].textContent)}</b><small>${esc(r.dataset.d)}${sub}</small></span>
           <span class="bin-d">${fmt(d)}<a href="${esc(nav)}" target="_blank" rel="noopener">導航</a></span></li>`;
       }).join("");
       $("binNearest").hidden = false;

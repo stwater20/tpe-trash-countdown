@@ -113,3 +113,5 @@ table.week{margin-top:12px}
   .stops .badge{padding:3px 4px}
   .result-bar{font-size:13px}
 }
+table.bins td small{display:block;color:var(--muted);font-size:12px}table.clothes td.r{white-space:normal;font-size:13px}
+.warn.tip{background:var(--card2);border-color:var(--line)}.warn.tip .ic{color:var(--green)}

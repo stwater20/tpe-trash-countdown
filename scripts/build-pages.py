@@ -29,6 +29,8 @@ BINS_DIR = "行人清潔箱"
 PRIVACY_URL = SITE + "privacy/"
 PRIVACY_UPDATED = "2026-12-15"
 BINS_DATASET = "https://data.gov.tw/dataset/121355"
+CLOTHES_DIR = "舊衣回收箱"
+CLOTHES_DATASET = "https://data.gov.tw/dataset/147163"
 # 官方將瑞光路 112 巷的清運點從舊資料的「瑞元里」更正為湖元里。
 VILLAGE_REDIRECTS = {"內湖區": {"瑞元里": "湖元里"}}
 ROMAN = {"中正區": "Zhongzheng", "大同區": "Datong", "中山區": "Zhongshan", "松山區": "Songshan", "大安區": "Da'an", "萬華區": "Wanhua",
@@ -44,6 +46,7 @@ _ICONS = {
     "recycle": '<path d="M19.5 12a7.5 7.5 0 0 1-13.4 4.6M4.5 12a7.5 7.5 0 0 1 13.4-4.6"/><path d="M18.4 3.5v4.3h-4.3M5.6 20.5v-4.3h4.3"/>',
     "leaf": '<path d="M5 19.5C5 11 10 5 20 4.5c0 10-6 15-14 15"/><path d="M5 19.5c3-4.5 6.5-7.5 10.5-9.5"/>',
     "bin": '<path d="M5 8h14l-1.3 12h-11.4zM3.5 8h17M9 8V5.5h6V8M10 11.5v5M14 11.5v5"/>',
+    "shirt": '<path d="M8.5 3.5 4 6l-1.5 4.5 3 1.2V20.5h13v-8.8l3-1.2L20 6l-4.5-2.5c-.6 1.6-2 2.5-3.5 2.5s-2.9-.9-3.5-2.5z"/>',
     "locate": '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',
     "search": '<circle cx="10" cy="10" r="6.5"/><path d="m15 15 5 5"/>',
     "clear": '<path d="M6 6l12 12M18 6 6 18"/>',
@@ -440,6 +443,9 @@ def main():
     bins_url = build_bins()
     if bins_url:
         urls.append(bins_url)
+    clothes_url = build_clothes()
+    if clothes_url:
+        urls.append(clothes_url)
     urls.extend(build_lang_pages())
     urls.append(build_privacy())
     urls.extend(regional)
@@ -593,6 +599,88 @@ def build_bins():
     ld = [breadcrumbs([("台北市垃圾車時間查詢", SITE), ("行人專用清潔箱", url)]), faq,
           {**webpage_ld(title, url, updated), "isBasedOn": BINS_DATASET}]
     out = ROOT / BINS_DIR / "index.html"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(page(title, desc, url, 1, body, ld), "utf-8")
+    return url
+
+
+def build_clothes():
+    """「舊衣回收箱」：臺北市環保局核准社會福利團體（機構）設置的舊衣回收據點。
+    座標寫在列上，定位找最近的由 assets/bins.js 在本機計算；官方座標錯誤的據點不參與「找最近的」，導航改用地址搜尋。"""
+    src = ROOT / "data/clothes.json"
+    if not src.exists():
+        return None
+    data = json.loads(src.read_text("utf-8"))
+    spots, updated = data["spots"], data["updated"]
+    url = f"{SITE}{quote(CLOTHES_DIR)}/"
+    order = ["中正區", "大同區", "中山區", "松山區", "大安區", "萬華區", "信義區", "士林區", "北投區", "內湖區", "南港區", "文山區"]
+    by_d = {}
+    for s in spots:
+        by_d.setdefault(s[0], []).append(s)
+    missing = [d for d in order if d not in by_d]
+
+    def nav(s):
+        if s[5] is not None:
+            return f"https://www.google.com/maps/dir/?api=1&amp;destination={s[6]},{s[5]}&amp;travelmode=walking"
+        return "https://www.google.com/maps/search/?api=1&amp;query=" + quote(f"臺北市{s[0]}{s[2]}")
+
+    def row(s):
+        district, village, address, group, phone = s[:5]
+        where = f' data-lon="{s[5]}" data-lat="{s[6]}"' if s[5] is not None else ""
+        tel = re.sub(r"[^\d#]", "", phone)
+        phone_html = f'<a href="tel:{tel}">{esc(phone)}</a>' if tel else esc(phone)
+        return (f'<tr data-k="bin" data-d="{esc(district)}"{where} data-name="{esc(address)}" data-sub="{esc(group)}">'
+                f'<td>{esc(address)}<small>{esc(village)}</small></td>'
+                f'<td class="r">{esc(group)}<small>{phone_html}</small></td>'
+                f'<td><a href="{nav(s)}" rel="noopener" target="_blank">導航</a></td></tr>')
+
+    sections = "".join(
+        f'<section class="bin-district" data-d="{esc(d)}"><h3>{esc(d)}<span>{len(by_d[d])} 處</span></h3>'
+        f'<table class="bins clothes"><thead><tr><th>位置</th><th class="r">設置團體</th><th>地圖</th></tr></thead>'
+        f'<tbody>{"".join(row(s) for s in by_d[d])}</tbody></table></section>'
+        for d in order if d in by_d)
+    options = "".join(f'<option value="{esc(d)}">{esc(d)}（{len(by_d[d])}）</option>' for d in order if d in by_d)
+    groups = len({s[3] for s in spots if s[3]})
+    title = f"台北市舊衣回收箱位置｜{len(spots):,} 處舊衣回收據點地圖查詢"
+    desc = (f"台北市舊衣回收箱在哪？臺北市環保局核准 {groups} 個社會福利團體（機構）設置的 {len(spots):,} 處舊衣回收據點，"
+            f"依行政區、路名查詢或定位找最近的，一鍵導航。資料更新：{updated}。")
+    missing_note = f"<p class=\"lead\">目前官方資料沒有{'、'.join(missing)}的舊衣回收據點。</p>" if missing else ""
+    body = f"""<p class="crumb"><a href="../">台北市</a> › 舊衣回收箱</p>
+<h1>台北市舊衣回收箱在哪？</h1>
+<p class="lead">臺北市環保局核准 {groups} 個社會福利團體（機構）設置的 {len(spots):,} 處舊衣回收據點。按定位找最近的，一鍵步行導航。資料更新：{esc(updated)}</p>
+<div class="warn tip" role="note">{icon("shirt")}<div><b>把衣物裝袋放進箱內</b>，箱子滿了請改投附近其他據點，或聯絡清單上的設置團體，不要堆在箱外。<br>舊衣也可以在<b>週一、五</b>交給資源回收車（平面類）。<a href="../">查附近回收車的下一班 →</a></div></div>
+<div class="bin-tool" id="binTool" data-noun="舊衣回收箱">
+<button type="button" class="cta" id="binGeo">{icon("locate")}找離我最近的舊衣回收箱</button>
+<p id="binStatus" class="lead" role="status"></p>
+<ol id="binNearest" class="bin-nearest" hidden></ol>
+</div>
+<h2>{icon("shirt")}依行政區查看</h2>
+<div class="bin-filters"><select id="binDistrict" aria-label="行政區"><option value="">全部行政區（{len(spots):,}）</option>{options}</select>
+<input type="search" id="binFilter" class="filter" placeholder="篩選路名、里名或團體，例如：忠孝東路、福德里" aria-label="篩選路名、里名或團體"></div>
+<p id="binEmpty" class="lead" hidden>沒有符合的據點，試試只輸入路名。</p>
+{missing_note}
+{sections}
+<h2>常見問題</h2>
+<div class="rules">
+<div><b>舊衣回收箱是誰設的？</b>清單上的回收箱由臺北市環保局核准的社會福利團體（機構）設置，每一筆都列出團體名稱與電話。</div>
+<div><b>回收箱滿了怎麼辦？</b>請改投附近其他據點，或打電話給設置團體；舊衣也可以在週一、五交給資源回收車。</div>
+<div><b>資料多久更新？</b>本頁每月自動同步臺北市環保局的開放資料；官方資料最後更新為 {esc(updated)}。</div>
+</div>
+<p class="source">資料來源：<a href="{CLOTHES_DATASET}" rel="noopener">政府資料開放平臺「臺北市社會福利團體(機構)設置舊衣回收設施據點」</a>（臺北市政府環境保護局提供）・<a href="https://data.gov.tw/license">政府資料開放授權條款第 1 版</a>・資料更新：{esc(updated)}・本站每月自動同步</p>
+<script src="../{asset('assets/bins.js')}" defer></script>"""
+    faq = {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+            {"@type": "Question", "name": "台北市舊衣回收箱在哪裡？",
+             "acceptedAnswer": {"@type": "Answer", "text": f"臺北市環保局核准社會福利團體（機構）設置 {len(spots):,} 處舊衣回收據點，本頁可依行政區、路名查看或定位找最近的。"}},
+            {"@type": "Question", "name": "舊衣回收箱滿了怎麼辦？",
+             "acceptedAnswer": {"@type": "Answer", "text": "請改投附近其他據點，或聯絡設置團體；舊衣也可以在週一、五交給資源回收車（平面類）。"}},
+        ],
+    }
+    ld = [breadcrumbs([("台北市垃圾車時間查詢", SITE), ("舊衣回收箱", url)]), faq,
+          {**webpage_ld(title, url, updated), "isBasedOn": CLOTHES_DATASET}]
+    out = ROOT / CLOTHES_DIR / "index.html"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(page(title, desc, url, 1, body, ld), "utf-8")
     return url
