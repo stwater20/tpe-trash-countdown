@@ -65,14 +65,14 @@
   dialog.innerHTML = `
     <div class="ntpc-panel">
       <div class="ntpc-title"><h2 id="ntpcTitle">${copy.title}</h2><button type="button" id="ntpcClose" class="ntpc-close" aria-label="${copy.close}">×</button></div>
-      <a id="ntpcLive" class="ntpc-live" href="${liveMap}" target="_blank" rel="noopener noreferrer">${copy.live} ↗</a>
+      <a id="ntpcLive" class="ntpc-live" href="${liveMap}" target="_blank" rel="noopener noreferrer">${copy.live}</a>
       <div class="ntpc-fields">
         <label>${copy.district}<select id="ntpcDistrict" disabled></select></label>
         <label>${copy.keyword}<input type="search" id="ntpcQuery" placeholder="${copy.placeholder}" disabled></label>
       </div>
       <p id="ntpcStatus" class="ntpc-status" role="status"></p>
       <ul id="ntpcResults" class="ntpc-results"></ul>
-      <div class="ntpc-footer"><button type="button" id="ntpcRetry" hidden>${copy.retry}</button><a id="ntpcSource" href="${site}">${copy.source} ↗</a></div>
+      <div class="ntpc-footer"><button type="button" id="ntpcRetry" hidden>${copy.retry}</button><a id="ntpcSource" href="${site}">${copy.source}</a></div>
     </div>`;
   document.body.append(dialog);
 

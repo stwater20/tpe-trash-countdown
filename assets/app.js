@@ -388,7 +388,7 @@ function showGeoMessage(message, openSite = false) {
   if (openSite) {
     const link = document.createElement("a");
     link.href = "https://tpe-trash-countdown.sectools.tw" + location.pathname + location.hash;
-    link.target = "_blank"; link.rel = "noopener"; link.textContent = t("獨立開啟網站 ↗");
+    link.target = "_blank"; link.rel = "noopener"; link.textContent = t("獨立開啟網站");
     box.append(link);
   }
   const manual = document.createElement("button");
@@ -1090,7 +1090,7 @@ function renderDetail() {
   const prefs = getCalPrefs();
   if (region) prefs.types = prefs.types.filter(id => TYPES.some(type => type.id === id && s[type.idx].includes("1")));
   const inAppNote = IN_APP === "line"
-    ? icon("alert") + t("LINE 內建瀏覽器可能無法下載日曆檔。<a href=\"{url}\">改用手機瀏覽器開啟 ↗</a>，或使用 Google 日曆按鈕。", { url: esc(externalUrl()) })
+    ? icon("alert") + t("LINE 內建瀏覽器可能無法下載日曆檔。<a href=\"{url}\">改用手機瀏覽器開啟</a>，或使用 Google 日曆按鈕。", { url: esc(externalUrl()) })
     : IN_APP === "app" ? icon("alert") + esc(t("App 內建瀏覽器可能無法下載日曆檔。請點右上角「⋯」選「在瀏覽器中開啟」，或使用 Google 日曆按鈕。")) : "";
   $("detail").innerHTML = `
     <div class="result">
@@ -1113,7 +1113,7 @@ function renderDetail() {
       <div class="quick-actions">
         <button type="button" class="btn map" onclick="openMap()">${icon("nav")}${region && !s[3] ? "搜尋地址" : esc(t("導航"))}</button>
         <button type="button" class="btn map" onclick="shareLink()">${icon("share")}${esc(t("分享"))}</button>
-        ${uncertain ? `<a class="btn map" id="officialSchedule" href="${esc(official)}" target="_blank" rel="noopener noreferrer">${esc(t("查看官方清運路線"))} ↗</a>` : `<button type="button" class="btn map" id="alarmBtn" onclick="toggleAlarm()"></button>`}
+        ${uncertain ? `<a class="btn map" id="officialSchedule" href="${esc(official)}" target="_blank" rel="noopener noreferrer">${esc(t("查看官方清運路線"))}</a>` : `<button type="button" class="btn map" id="alarmBtn" onclick="toggleAlarm()"></button>`}
       </div>
       ${uncertain ? "" : `
       <details class="cal-opts">

@@ -57,7 +57,7 @@ const { serveTaipeiStatus } = require('./health.cjs');
     assert(await modal.evaluate(el => el.scrollWidth <= innerWidth));
     assert.equal(await modal.evaluate(el => getComputedStyle(el).colorScheme), 'dark');
 
-    const liveLink = modal.getByRole('link', { name: '新北垃圾車即時位置 ↗', exact: true });
+    const liveLink = modal.getByRole('link', { name: '新北垃圾車即時位置', exact: true });
     assert.equal(await liveLink.getAttribute('href'), officialMap);
     await modal.getByRole('button', { name: '關閉' }).focus();
     await page.keyboard.press('Tab');
@@ -113,7 +113,7 @@ const { serveTaipeiStatus } = require('./health.cjs');
     ]) {
       await page.goto(`http://localhost/${lang}/`);
       await page.click('#ntpcBtn');
-      assert(await page.getByRole('link', { name: `${label} ↗`, exact: true }).isVisible());
+      assert(await page.getByRole('link', { name: label, exact: true }).isVisible());
     }
     assert.deepEqual(errors, []);
     console.log('PASS New Taipei pickup dialog search, official map, keyboard focus, layout, recovery and translations');

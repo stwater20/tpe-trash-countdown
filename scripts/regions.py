@@ -180,7 +180,7 @@ def render(root, site, asset, src, slug):
   </header>
   <div class="sync-state" role="status">
     <span id="syncNote">{progress}</span>
-    <a id="officialSource" href="{escape(source)}" target="_blank" rel="noopener noreferrer">官方班表 ↗</a>
+    <a id="officialSource" href="{escape(source)}" target="_blank" rel="noopener noreferrer">官方班表</a>
     <button type="button" id="retrySync" hidden>重新檢查</button>
   </div>
   {lookup}
