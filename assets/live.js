@@ -31,7 +31,7 @@
 
   // 新北的資料端點未提供跨來源讀取，直接前往市府即時地圖。
   if (!city.api || typeof HTMLDialogElement === "undefined" || !HTMLDialogElement.prototype.showModal) {
-    opener.textContent = (city.label || city.name + "官方即時地圖") + " ↗";
+    opener.textContent = city.label || city.name + "官方即時地圖";
     opener.addEventListener("click", () => window.open(city.official, "_blank", "noopener,noreferrer"));
     return;
   }
@@ -110,7 +110,7 @@
       '<div id="liveMap" aria-label="車輛回報地圖" role="region" hidden></div>',
       '<p id="liveMapError" hidden>地圖暫時無法載入，仍可查看下方的回報清單。</p>',
       '<div id="liveList" role="region" aria-label="車輛回報清單"></div>',
-      '<div class="live-links"><a target="_blank" rel="noopener noreferrer">市府開放資料 ↗</a>',
+      '<div class="live-links"><a target="_blank" rel="noopener noreferrer">市府開放資料</a>',
       '<a target="_blank" rel="noopener noreferrer"></a></div>'
     ].join("");
     const get = id => dialog.querySelector("#" + id);
@@ -121,7 +121,7 @@
     const [source, official] = dialog.querySelectorAll(".live-links a");
     source.href = city.source;
     official.href = city.official;
-    official.textContent = city.label + " ↗";
+    official.textContent = city.label;
     document.body.append(dialog);
     dialog.showModal();
 

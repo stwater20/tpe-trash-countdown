@@ -119,7 +119,7 @@ def page(title, description, canonical, depth, body, ld, attrs=""):
 {body}
 <footer>表定時間僅供參考，實際以現場為準。颱風、節慶停收請看<a href="https://www.dep.gov.taipei/" rel="noopener">環保局公告</a>。
 <div class="footer-links">{privacy}<a href="https://github.com/stwater20/tpe-trash-countdown#授權與署名" target="_blank" rel="noopener noreferrer">資料與授權</a>
-<a href="{up}new-taipei/">新北倒垃圾</a><a href="https://sectools.tw/tools" target="_blank" rel="noopener noreferrer">更多 SecTools 生活工具 ↗</a></div></footer>
+<a href="{up}new-taipei/">新北倒垃圾</a><a href="https://sectools.tw/tools" target="_blank" rel="noopener noreferrer">更多 SecTools 生活工具</a></div></footer>
 </main>
 </body>
 </html>
@@ -160,7 +160,7 @@ def schedule_note(stop):
     """只對偏離一般時刻表的班次逐項說明，包含只收資源回收的清運點。"""
     if unconfirmed_schedule(stop):
         return ('<small>收運項目待確認。<a href="https://www.dep-trash-can.gov.taipei/tcr/" '
-                'target="_blank" rel="noopener noreferrer">查看官方清運路線 ↗</a></small>')
+                'target="_blank" rel="noopener noreferrer">查看官方清運路線</a></small>')
     flags = stop[5:8]
     if all(f == REGULAR for f in flags):
         return ""

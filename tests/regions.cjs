@@ -86,6 +86,9 @@ function snapshot(slug) {
   return { status, districts, scheduled, uncertain, geocoded };
 }
 
+// HTML parsing converts CRLF and lone CR in official addresses to LF, including data-addr.
+const htmlAddress = address => address.replace(/\r\n?/g, '\n');
+
 async function selectStop(page, [address, district]) {
   await page.locator('#districtChoices').getByRole('button', { name: district, exact: true }).click();
   await page.waitForSelector('#q:enabled');
@@ -94,12 +97,13 @@ async function selectStop(page, [address, district]) {
   assert.equal(await page.locator('.stop-item').count(), 0);
   await page.fill('#q', address.replace(/\s+/g, ' '));
   const items = page.locator('.stop-item');
-  const index = await items.evaluateAll((rows, text) => rows.findIndex(row => row.dataset.addr === text), address);
+  const expected = htmlAddress(address);
+  const index = await items.evaluateAll((rows, text) => rows.findIndex(row => row.dataset.addr === text), expected);
   assert(index >= 0, district + ' cannot find ' + address);
   const result = items.nth(index);
   assert.equal(await result.getAttribute('data-city'), district);
   await result.click();
-  assert.equal(await page.textContent('.sname'), address);
+  assert.equal(await page.textContent('.sname'), expected);
   assert(decodeURIComponent(page.url()).includes(district + '~'));
 }
 
@@ -134,7 +138,7 @@ async function checkRegion(page, slug, { scheduled, uncertain, districts, geocod
   await page.reload();
   await page.waitForSelector('.countdown');
   assert.equal(page.url(), shared);
-  assert.equal(await page.textContent('.fav-name'), scheduled[0]);
+  assert.equal(await page.textContent('.fav-name'), htmlAddress(scheduled[0]));
   assert.equal(await page.getAttribute('#saveStop', 'aria-pressed'), 'true');
 }
 

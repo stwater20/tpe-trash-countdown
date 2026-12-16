@@ -31,6 +31,10 @@ async function main() {
       assert(await tools.isVisible());
       assert(await tools.evaluate(a => a.target === "_blank" && a.relList.contains("noreferrer")));
       if (await page.locator("#q").count()) {
+        const coffee = page.locator('a[href="https://buymeacoffee.com/stwater20"]');
+        assert(await coffee.isVisible(), path);
+        assert(await coffee.evaluate(a => a.target === "_blank" && a.relList.contains("noreferrer")));
+        assert((await coffee.boundingBox()).height >= 44, path);
         assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), path);
       }
       // The production mobile anchor can be taller than the padding supplied by the ad script.
