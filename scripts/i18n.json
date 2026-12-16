@@ -203,9 +203,7 @@
    "{day} {time} 這班可能還在路上，可以丟": "{day} {time} — the truck may still be coming, you can put out:",
    "{day} {time} 可以丟": "{day} {time} you can put out:",
    "正在確認你在台北市還是新北市…": "Checking whether you're in Taipei or New Taipei…",
-   "改用新北倒垃圾查看 →": "Open New Taipei Trash Truck →",
    "繼續看台北的清運點": "Stay with Taipei stops",
-   "路邊的行人清潔箱在哪？（只收隨手小垃圾）→": "Where are the street litter bins? (small litter only, in Chinese) →",
    "用路名搜尋": "Search by street",
    "查新北市": "New Taipei",
    "定位找附近": "Use my location",
@@ -257,8 +255,9 @@
    "臺北市政府環境保護局": "Taipei City Department of Environmental Protection",
    "政府資料開放授權條款第 1 版": "Open Government Data License, version 1.0",
    "無法確認最新班表，暫停倒數與提醒。可查閱上次的時刻表，連線後請重新載入。": "Could not verify the latest schedule. Countdowns and reminders are paused. You can still view the last timetable. Reload when online.",
-   "到新北市頁查看這個清運點 →": "See this stop on the New Taipei page →",
-   "附近的舊衣回收箱在哪？→": "Where are the clothing donation bins nearby? (in Chinese) →"
+   "路邊的行人清潔箱在哪？（只收隨手小垃圾）": "Where are the street litter bins? (small litter only, in Chinese)",
+   "附近的舊衣回收箱在哪？": "Where are the clothing donation bins nearby? (in Chinese)",
+   "到新北市頁查看這個清運點": "See this stop on the New Taipei page"
   },
   "vi": {
    "台北倒垃圾": "Xe rác Đài Bắc",
@@ -437,9 +436,7 @@
    "{day} {time} 這班可能還在路上，可以丟": "{day} {time} — xe có thể vẫn đang đến, bạn có thể đổ:",
    "{day} {time} 可以丟": "{day} {time} bạn có thể đổ:",
    "正在確認你在台北市還是新北市…": "Đang kiểm tra bạn ở Đài Bắc hay Tân Bắc…",
-   "改用新北倒垃圾查看 →": "Mở Xe rác Tân Bắc →",
    "繼續看台北的清運點": "Tiếp tục xem điểm ở Đài Bắc",
-   "路邊的行人清潔箱在哪？（只收隨手小垃圾）→": "Thùng rác công cộng ở đâu? (chỉ rác nhỏ, tiếng Trung) →",
    "用路名搜尋": "Tìm theo đường",
    "查新北市": "Tân Bắc",
    "定位找附近": "Vị trí của tôi",
@@ -491,8 +488,9 @@
    "臺北市政府環境保護局": "Sở Bảo vệ Môi trường Thành phố Đài Bắc",
    "政府資料開放授權條款第 1 版": "Giấy phép Dữ liệu Mở của Chính phủ phiên bản 1.0",
    "無法確認最新班表，暫停倒數與提醒。可查閱上次的時刻表，連線後請重新載入。": "Chưa xác minh được lịch mới nhất. Đã tạm dừng đếm ngược và nhắc nhở. Bạn vẫn có thể xem lịch cũ. Hãy tải lại khi có mạng.",
-   "到新北市頁查看這個清運點 →": "Xem điểm này trên trang Tân Bắc →",
-   "附近的舊衣回收箱在哪？→": "Thùng thu gom quần áo cũ ở đâu gần đây? (tiếng Trung) →"
+   "路邊的行人清潔箱在哪？（只收隨手小垃圾）": "Thùng rác công cộng ở đâu? (chỉ rác nhỏ, tiếng Trung)",
+   "附近的舊衣回收箱在哪？": "Thùng thu gom quần áo cũ ở đâu gần đây? (tiếng Trung)",
+   "到新北市頁查看這個清運點": "Xem điểm này trên trang Tân Bắc"
   },
   "id": {
    "台北倒垃圾": "Truk Sampah Taipei",
@@ -671,9 +669,7 @@
    "{day} {time} 這班可能還在路上，可以丟": "{day} {time} — truk mungkin masih di jalan, Anda bisa membuang:",
    "{day} {time} 可以丟": "{day} {time} Anda bisa membuang:",
    "正在確認你在台北市還是新北市…": "Memeriksa apakah Anda di Taipei atau New Taipei…",
-   "改用新北倒垃圾查看 →": "Buka Truk Sampah New Taipei →",
    "繼續看台北的清運點": "Tetap lihat titik Taipei",
-   "路邊的行人清潔箱在哪？（只收隨手小垃圾）→": "Di mana tempat sampah pinggir jalan? (sampah kecil saja, bahasa Mandarin) →",
    "用路名搜尋": "Cari jalan",
    "查新北市": "New Taipei",
    "定位找附近": "Lokasi saya",
@@ -725,8 +721,9 @@
    "臺北市政府環境保護局": "Dinas Perlindungan Lingkungan Kota Taipei",
    "政府資料開放授權條款第 1 版": "Lisensi Data Terbuka Pemerintah versi 1.0",
    "無法確認最新班表，暫停倒數與提醒。可查閱上次的時刻表，連線後請重新載入。": "Jadwal terbaru belum dapat diverifikasi. Hitung mundur dan pengingat dijeda. Jadwal terakhir masih bisa dilihat. Muat ulang saat online.",
-   "到新北市頁查看這個清運點 →": "Lihat titik ini di halaman New Taipei →",
-   "附近的舊衣回收箱在哪？→": "Di mana kotak donasi pakaian bekas terdekat? (bahasa Mandarin) →"
+   "路邊的行人清潔箱在哪？（只收隨手小垃圾）": "Di mana tempat sampah pinggir jalan? (sampah kecil saja, bahasa Mandarin)",
+   "附近的舊衣回收箱在哪？": "Di mana kotak donasi pakaian bekas terdekat? (bahasa Mandarin)",
+   "到新北市頁查看這個清運點": "Lihat titik ini di halaman New Taipei"
   }
  }
 }

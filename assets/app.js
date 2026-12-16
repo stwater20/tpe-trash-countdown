@@ -600,7 +600,7 @@ function showNtpcSuggestion(n) {
   const jump = document.createElement("a");
   jump.className = "jump";
   jump.href = "new-taipei/#" + encodeURIComponent(`${n.city}~${n.s[10] || ""}~${ntpcStopKey(n.s)}`);
-  jump.textContent = t("到新北市頁查看這個清運點 →");
+  jump.textContent = t("到新北市頁查看這個清運點");
   const stay = document.createElement("button");
   stay.type = "button"; stay.textContent = t("繼續看台北的清運點");
   stay.onclick = () => { box.hidden = true; reveal($("resultsTop"), $("resultsTop")); };

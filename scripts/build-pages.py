@@ -563,7 +563,7 @@ def build_bins():
     body = f"""<p class="crumb"><a href="../">台北市</a> › 行人專用清潔箱</p>
 <h1>台北市行人專用清潔箱在哪？</h1>
 <p class="lead">全市 {len(bins)} 個行人專用清潔箱（路邊垃圾桶），加上捷運站、公園、商圈等 {len(venues)} 個地點自行設置的清潔箱。按定位找最近的，一鍵步行導航。資料更新：{esc(updated)}</p>
-<div class="warn" role="note">{icon("alert")}<div><b>清潔箱只能丟隨手小垃圾</b>，例如飲料杯、面紙、包裝紙。家用垃圾、垃圾袋請交給垃圾車，丟進清潔箱依規定可處新臺幣 6,000 元罰鍰。<br><a href="../">錯過垃圾車？查附近清運點的下一班 →</a></div></div>
+<div class="warn" role="note">{icon("alert")}<div><b>清潔箱只能丟隨手小垃圾</b>，例如飲料杯、面紙、包裝紙。家用垃圾、垃圾袋請交給垃圾車，丟進清潔箱依規定可處新臺幣 6,000 元罰鍰。<br><a href="../">錯過垃圾車？查附近清運點的下一班</a></div></div>
 <div class="bin-tool" id="binTool">
 <button type="button" class="cta" id="binGeo">{icon("locate")}找離我最近的清潔箱</button>
 <p id="binStatus" class="lead" role="status"></p>
@@ -648,7 +648,7 @@ def build_clothes():
     body = f"""<p class="crumb"><a href="../">台北市</a> › 舊衣回收箱</p>
 <h1>台北市舊衣回收箱在哪？</h1>
 <p class="lead">臺北市環保局核准 {groups} 個社會福利團體（機構）設置的 {len(spots):,} 處舊衣回收據點。按定位找最近的，一鍵步行導航。資料更新：{esc(updated)}</p>
-<div class="warn tip" role="note">{icon("shirt")}<div><b>把衣物裝袋放進箱內</b>，箱子滿了請改投附近其他據點，或聯絡清單上的設置團體，不要堆在箱外。<br>舊衣也可以在<b>週一、五</b>交給資源回收車（平面類）。<a href="../">查附近回收車的下一班 →</a></div></div>
+<div class="warn tip" role="note">{icon("shirt")}<div><b>把衣物裝袋放進箱內</b>，箱子滿了請改投附近其他據點，或聯絡清單上的設置團體，不要堆在箱外。<br>舊衣也可以在<b>週一、五</b>交給資源回收車（平面類）。<a href="../">查附近回收車的下一班</a></div></div>
 <div class="bin-tool" id="binTool" data-noun="舊衣回收箱">
 <button type="button" class="cta" id="binGeo">{icon("locate")}找離我最近的舊衣回收箱</button>
 <p id="binStatus" class="lead" role="status"></p>
