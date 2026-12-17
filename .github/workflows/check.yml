@@ -13,7 +13,7 @@ jobs:
       - run: npm install --no-save playwright@1.58.2
       - run: node --check scripts/fetch-data.mjs
       - run: node --test tests/*.test.mjs
-      - run: for file in assets/{app,album,regions,live,map,municipal}.js; do node --check "$file"; done
+      - run: for file in assets/{app,album,regions,live,map,streets,municipal}.js; do node --check "$file"; done
       - run: python3 -B -m unittest discover -s tests -p 'test_*.py'
       - run: python3 scripts/build-pages.py && test -z "$(git status --porcelain)"
       - run: python3 tests/links.py

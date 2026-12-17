@@ -140,6 +140,15 @@ async function checkRegion(page, slug, { scheduled, uncertain, districts, geocod
   assert.equal(page.url(), shared);
   assert.equal(await page.textContent('.fav-name'), htmlAddress(scheduled[0]));
   assert.equal(await page.getAttribute('#saveStop', 'aria-pressed'), 'true');
+  if (geocoded) {
+    await page.click('#mapToggle');
+    await page.waitForSelector('.map-picked');
+    assert.equal((await page.locator('.map-title').textContent()).trim(), (await page.locator('#cityPicker').textContent()).trim());
+    assert(await page.locator('.map-info .truck-art').isVisible());
+    assert.doesNotMatch(await page.locator('.map-later').textContent(), /同車/);
+    await page.keyboard.press('Escape');
+    await page.locator('dialog.stop-map-dialog').waitFor({ state: 'detached' });
+  }
 }
 
 async function paused(page) {
@@ -272,10 +281,13 @@ async function main() {
     // Leaving a municipal tab open must not keep an unverified countdown alive.
     await page.goto(home + 'tainan/');
     await page.waitForSelector('.countdown');
+    await page.click('#mapToggle');
+    await page.waitForSelector('dialog.stop-map-dialog[open]');
     override = { ok: false };
     await context.clock.setFixedTime(new Date(Date.parse(status.expires) + 12 * 3600000));
     await page.evaluate(() => dispatchEvent(new Event('online')));
     await paused(page);
+    assert.equal(await page.locator('dialog.stop-map-dialog').count(), 0, 'an expired map must close');
     assert.deepEqual(errors, []);
     console.log('PASS: ' + slugs.length + ' city pages, district search, separate favorites, invalid and changed schedules');
   } finally {

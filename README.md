@@ -44,7 +44,15 @@
 
 所有時間都以台北時間計算。班表上的週二 `24:11` 代表週三凌晨 `00:11`。日曆會排在週三凌晨，收運項目仍依週二的班次判斷。
 
-台中、台南及高雄的「車輛即時位置」會在開啟或手動更新時讀取市府 GPS 回報，逾時就隱藏。車輛位置不會改動班表倒數。
+### 清運點地圖與車輛位置
+
+在[台北](https://tpe-trash-countdown.sectools.tw/?map=1)、[新北](https://tpe-trash-countdown.sectools.tw/new-taipei/?map=1)、[宜蘭](https://tpe-trash-countdown.sectools.tw/yilan/?map=1)和[台南](https://tpe-trash-countdown.sectools.tw/tainan/?map=1)可開啟全螢幕地圖。拖到想查的街區按「搜尋這一帶」，或用定位找最近的 20 個地點。距離為直線估算，過橋、繞路和等紅燈都要另外留時間。
+
+- 點「幾站」放大，點站牌比較表定時間。可篩選 15、30 或 60 分鐘內的班次，也可切換表定時刻。按「完整班表」才進入詳情，返回地圖會保留視角。
+- 「同車下一站」依台北同一行政區、服務日、路線與車次的表定順序判斷。其他縣市顯示「同線下一站」。無法確認下一站時，會在同區找一小時內、直線一公里內且能收相同項目的其他班次。沒有符合的資料就不推薦。
+- 地圖上的倒數依據已核對的班表。資料過期、檢查失敗或收運項目不明時，暫停相關倒數和推薦。
+
+台中、台南及高雄的「車輛即時位置」會用各地小車標出市府最近的 GPS 回報。預設在開啟或手動更新時讀取。可勾選「每分鐘更新」，切換分頁時暫停，關閉視窗即停止。超過有效時間的回報會隱藏，兩次回報之間不推算位置。車輛位置不會改動班表倒數。
 
 在新北市可按首頁的「查新北市」搜尋[新北倒垃圾](https://ntpc-trash-countdown.sectools.tw/)的表定班次。若要確認新北垃圾車目前的位置，請開啟[新北市環保局即時動態地圖](https://crd-rubbish.epd.ntpc.gov.tw/dispPageBox/Ntpcepd/NtpMP.aspx?ddsPageID=MAP)。
 
@@ -76,7 +84,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 | 縣市小車與頁尾風景 | [車色、車頂與構圖](scripts/trucks.py) · [北部地標](scripts/landmarks_north.py) · [中南部地標](scripts/landmarks_west.py) · [東部和離島地標](scripts/landmarks_east.py) |
 | 小車圖鑑、集章與分享 | [車名、故事與頁面](scripts/album.py) · [集章與分享](assets/album.js) · [樣式](assets/album.css) · [明信片產生器](scripts/truck_postcards.py) |
 | 車輛回報 | [live.js](assets/live.js) · [live.css](assets/live.css) |
-| 清運地圖與新北快查 | [map.js](assets/map.js) · [ntpc.js](assets/ntpc.js) |
+| 清運點地圖、共用街景與新北快查 | [map.js](assets/map.js) · [streets.js](assets/streets.js) · [ntpc.js](assets/ntpc.js) |
 | 區、里、道路時間表與語系頁 | [build-pages.py](scripts/build-pages.py) · [page.js](assets/page.js) · [page.css](assets/page.css) |
 | 停收、分類及提醒指南 | [guides.py](scripts/guides.py) · [guides.js](assets/guides.js) |
 | 隱私權聲明與本機設定清除 | [privacy.html](scripts/privacy.html) · [建置與更新日期](scripts/build-pages.py) |
@@ -147,7 +155,7 @@ node tests/offline.cjs
 - **網站原創說明文字與原創插圖**採用[姓名標示 4.0 國際授權（CC BY 4.0）](https://creativecommons.org/licenses/by/4.0/deed.zh-hant)，可商用、分享與改作。請標示 Sheng-Shan Chen／SecTools.tw「台北倒垃圾」，附上作品來源與授權連結，改作時註明變更。此授權僅涵蓋上述文字與插圖，程式碼、市府資料及第三方內容各依其授權條款使用。
 - **環境部路線資料**取自環境部環境管理署「全國垃圾車清運路線查詢網」，使用時請參閱[環境部政府網站資料開放宣告](https://www.moenv.gov.tw/announcement/publicdeclare/913.html)。
 - **地方政府資料**另依[政府資料開放授權條款第 1 版](https://data.gov.tw/license)提供。使用原始資料或衍生資料時，請依條款標示提供機關、資料集名稱、版本與授權來源。
-- **地圖**使用 [Leaflet（BSD 2-Clause）](assets/vendor/leaflet/LICENSE) 及 [OpenStreetMap 貢獻者](https://www.openstreetmap.org/copyright)提供的資料。使用圖磚服務請遵守[圖磚使用政策](https://operations.osmfoundation.org/policies/tiles/)。
+- **地圖**使用 [Leaflet（BSD 2-Clause）](assets/vendor/leaflet/LICENSE)、[Protomaps Leaflet 5.1.0（BSD 3-Clause）](assets/vendor/protomaps-leaflet/LICENSE) 及 [OpenStreetMap 貢獻者](https://www.openstreetmap.org/copyright)提供的資料。使用圖磚服務請遵守[向量圖磚使用政策](https://operations.osmfoundation.org/policies/vector/)和[一般圖磚使用政策](https://operations.osmfoundation.org/policies/tiles/)。底圖僅按需載入，請勿預先批次下載。
 
 以下提供可複製的署名範例。請保留適用的段落，依實際改作內容和資料版本調整，並隨程式碼附上完整授權聲明。
 
