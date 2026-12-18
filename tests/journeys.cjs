@@ -61,6 +61,20 @@ async function main() {
     await page.click(".map-collapse");
     assert.equal(await page.locator("#mapToggle").getAttribute("aria-expanded"), "false");
     assert.equal(await page.locator(".leaflet-container").count(), 0);
+    assert.match(await page.locator("#dayGuide").innerText(), /立體類/);
+    await page.click("#dayGuide");
+    await page.locator("#today").waitFor();
+    assert.match(await page.locator("#today").innerText(), /今天表定收運[\s\S]*立體類/);
+    assert.match(await page.locator("#tomorrow").innerText(), /週三[\s\S]*停收/);
+    assert(await page.locator("#unavailable").isHidden());
+    await page.selectOption("#area", "信義區");
+    assert.equal(decodeURIComponent(await page.locator("#timetable").getAttribute("href")), "../信義區/");
+    assert.match(await page.locator("#serviceHours").innerText(), /\d{2}:\d{2}/);
+    await fits();
+    await page.click("#areaMap");
+    await page.locator(".stop-map-dialog[open]").waitFor();
+    assert.equal(await page.inputValue("#city"), "信義區");
+    await page.click(".map-collapse");
     await go("行人清潔箱/?blocked");
     await page.click("#binGeo");
     assert.match(await page.locator("#binStatus").innerText(), /安全設定/);
@@ -141,6 +155,31 @@ async function main() {
     await page.evaluate(() => localStorage.removeItem("tpe-trash"));
     await page.reload();
     assert.match(await page.locator(".sname").innerText(), /17~1號/);
+    // Taipei midnight can still belong to a Tuesday run even though Wednesday is off.
+    await page.clock.setFixedTime(new Date("2026-12-08T16:01:00Z"));
+    await page.evaluate(() => localStorage.clear());
+    await go("");
+    assert.equal(await page.locator("#dayGuide").getAttribute("href"), "今天有垃圾車嗎/#dropoff");
+    await page.click("#dayGuide");
+    await page.locator("#today").waitFor();
+    assert.match(await page.locator("#today").innerText(), /12\/9（週三）[\s\S]*例行停收[\s\S]*前一晚/);
+    assert.match(await page.locator("#tomorrow").innerText(), /週四[\s\S]*立體類/);
+    await page.clock.setFixedTime(new Date("2026-12-08T17:00:00Z"));
+    await page.locator("#overnight").waitFor({ state: "hidden" });
+    await fits();
+    await page.clock.setFixedTime(new Date("2026-12-09T16:00:00Z"));
+    await page.locator("#serviceState", { hasText: "表定收運" }).waitFor();
+    assert.match(await page.locator("#tomorrow").innerText(), /週五[\s\S]*平面類/);
+    await page.clock.setFixedTime(new Date("2026-12-19T00:00:00Z"));
+    await page.locator("#unavailable").waitFor();
+    assert(await page.locator("#dayPlan").isHidden());
+    await page.route("**/index.status.json*", route => route.fulfill({ json: {
+      ok: true, checked: "2026-12-18T00:00:00Z", expires: "2026-12-21T00:00:00Z", files: { "信義區": "other-version" }
+    } }));
+    await page.reload();
+    await page.locator("#unavailable").waitFor();
+    assert(await page.locator("#dayPlan").isHidden());
+    assert(await page.locator("table.week").isVisible());
     assert.deepEqual(errors, []);
     console.log("PASS: district → road → map, scheduled departures, blocked location, guides and reminders, recycling-only and shared links");
   } finally {

@@ -1087,6 +1087,8 @@ function updateGreeting() {
   const state = kind ? t("今日例行收運") : t("今日例行停收");
   $("dayLead").textContent = date + " · " + state;
   $("dayLead").classList.toggle("rest", !kind);
+  $("dayGuideText").textContent = kind ? t("今天回收{kind}", { kind }) : t("停收日哪裡可以倒垃圾？");
+  $("dayGuide").href = kind ? "今天有垃圾車嗎/" : "今天有垃圾車嗎/#dropoff";
   if (!$("weekStrip")) return;
   $("weekStrip").replaceChildren(...[1,2,3,4,5,6,0].map(i => {
     const cell = document.createElement("div");

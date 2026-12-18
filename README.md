@@ -33,6 +33,7 @@
 
 | 想查什麼 | 直接開啟 |
 | --- | --- |
+| 今天和明天收什麼、錯過垃圾車可以去哪裡 | [台北市 12 區收運時間](https://tpe-trash-countdown.sectools.tw/今天有垃圾車嗎/) · [限時收受點](https://tpe-trash-countdown.sectools.tw/今天有垃圾車嗎/#dropoff) |
 | 我家附近各站的到站與離站時間 | [大安區](https://tpe-trash-countdown.sectools.tw/大安區/) · [民輝里](https://tpe-trash-countdown.sectools.tw/大安區/民輝里/) · [復興南路沿線](https://tpe-trash-countdown.sectools.tw/大安區/復興南路/) |
 | 哪天停收、這件東西哪天回收 | [停收日曆](https://tpe-trash-countdown.sectools.tw/停收日曆/) · [資源回收分類](https://tpe-trash-countdown.sectools.tw/資源回收/) |
 | 如何設定提前 5、10、15 或 30 分鐘提醒 | [垃圾車提醒指南](https://tpe-trash-countdown.sectools.tw/垃圾車提醒/) |
@@ -87,6 +88,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 | 車輛回報 | [live.js](assets/live.js) · [live.css](assets/live.css) |
 | 清運點地圖、共用街景與新北快查 | [map.js](assets/map.js) · [streets.js](assets/streets.js) · [ntpc.js](assets/ntpc.js) |
 | 區、里、道路時間表與語系頁 | [build-pages.py](scripts/build-pages.py) · [page.js](assets/page.js) · [page.css](assets/page.css) |
+| 今天與明天的班表、跨日班次與版本檢查 | [班表彙整](scripts/build-pages.py) · [today.js](assets/today.js) · [today.css](assets/today.css) |
 | 停收、分類及提醒指南 | [guides.py](scripts/guides.py) · [guides.js](assets/guides.js) |
 | 隱私權聲明與本機設定清除 | [privacy.html](scripts/privacy.html) · [建置與更新日期](scripts/build-pages.py) |
 | 離線快取與安裝設定 | [sw.js](sw.js) · [manifest.webmanifest](manifest.webmanifest) |

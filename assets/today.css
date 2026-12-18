@@ -1,0 +1,51 @@
+#daily { max-width:760px; }
+#daily [hidden] { display:none; }
+#unavailable { display:block; }
+#daily .ic { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; flex:none; }
+#daily .lead { color:#52695f; text-wrap:pretty; }
+#dayPlan {
+  --ink:#165a40; --tint:#eaf3e6; --edge:#ccdfca;
+  margin-top:20px; border:1px solid var(--edge); border-radius:22px; overflow:hidden;
+  background:var(--tint); padding:18px 24px 0; color:var(--ink);
+}
+#dayPlan.no-service { --ink:#76491d; --tint:#fdf2db; --edge:#ead9b4; }
+.area-choice { display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:14px; font-weight:650; }
+.area-choice select {
+  min-height:44px; min-width:132px; max-width:65%; font:inherit; color:inherit; cursor:pointer;
+  border:1px solid var(--edge); background:#fffef9; padding:0 8px; border-radius:11px;
+}
+.answer { position:relative; margin:10px 0; padding:3px 0; }
+.answer div { display:flex; gap:7px; align-items:center; font-weight:650; font-size:15px; }
+.answer h2 { margin:5px 0; font-size:clamp(24px,5vw,36px); line-height:1.35; letter-spacing:-.03em; }
+.answer .truck-art { position:absolute; right:0; bottom:0; width:37%; max-width:213px; }
+#serviceHours { font-weight:660; font-size:17px; font-variant-numeric:tabular-nums; }
+#materials,#overnight { color:var(--text); font-size:15px; text-wrap:pretty; }
+#overnight { margin-top:8px; font-weight:650; }
+#tomorrow { display:flex; align-items:baseline; flex-wrap:wrap; gap:2px 8px; padding:13px 24px; margin:16px -24px 0; background:#fff; border-top:1px solid var(--edge); color:var(--text); font-size:15px; font-weight:650; }
+#nextItems { font-weight:500; color:#52695f; }
+.find-stop { display:grid; grid-template-columns:1.3fr 1fr; gap:10px; margin:15px 0; }
+.find-stop a { display:flex; align-items:center; justify-content:center; gap:7px; min-height:50px; padding:10px 6px; font-size:15px; text-decoration:none; font-weight:700; line-height:1.4; background:#e1ecde; border-radius:13px; }
+.find-stop a:first-child { background:var(--green); color:white; }
+.find-stop a:hover { background:#184e38; color:white; }
+#dropoff { scroll-margin-top:16px; border-top:1px solid var(--line); padding-top:18px; margin-top:22px; }
+#dropoff h2 { margin:0 0 5px; }
+#dropoff p { color:#52695f; font-size:15px; }
+#dropoff a { display:inline-block; padding:10px 0; font-weight:650; font-size:15px; text-underline-offset:4px; }
+#dropoff + .guide-links { margin-top:5px; }
+@media(max-width:540px) {
+  #daily .crumb { margin-top:12px; }
+  #dayPlan { padding:14px 16px 0; margin-top:14px; }
+  .answer .truck-art { width:34%; top:0; bottom:auto; }
+  #tomorrow { font-size:14px; margin:12px -16px 0; padding:12px 16px; }
+  #materials,#overnight { font-size:14px; }
+  #serviceHours { font-size:16px; }
+}
+@media(max-width:370px) {
+  #daily h1 { font-size:23px; }
+  #daily .find-stop a { font-size:14px; gap:4px; }
+  #daily .find-stop .ic { width:16px; height:16px; }
+  #dayPlan { padding-inline:13px; }
+  #tomorrow { margin-inline:-13px; padding-inline:13px; }
+  .answer .truck-art { width:31%; }
+  .answer h2 { font-size:22px; }
+}

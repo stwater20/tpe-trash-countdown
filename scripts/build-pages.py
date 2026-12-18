@@ -19,17 +19,20 @@ sys.dont_write_bytecode = True
 from guides import build_guides
 import regions
 import album
+import trucks
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = "https://tpe-trash-countdown.sectools.tw/"
 DISTRICT_DIR = re.compile(r"^[一-鿿]+區$")
 DATASET = "https://data.taipei/dataset/detail?id=6bb3304b-4f46-4bb0-8cd1-60c66dcd1cae"
 TODAY_DIR = "今天有垃圾車嗎"
+TODAY_UPDATED = "2026-12-18"
 BINS_DIR = "行人清潔箱"
 PRIVACY_URL = SITE + "privacy/"
 PRIVACY_UPDATED = "2026-12-17"
 BINS_DATASET = "https://data.gov.tw/dataset/121355"
 CLOTHES_DIR = "舊衣回收箱"
+CLOTHES_PUBLISHED = "2026-12-18"
 CLOTHES_DATASET = "https://data.gov.tw/dataset/147163"
 # 官方將瑞光路 112 巷的清運點從舊資料的「瑞元里」更正為湖元里。
 VILLAGE_REDIRECTS = {"內湖區": {"瑞元里": "湖元里"}}
@@ -88,8 +91,9 @@ def refresh_shell_assets():
             path.write_text(updated, "utf-8")
 
 
-def page(title, description, canonical, depth, body, ld, attrs=""):
+def page(title, description, canonical, depth, body, ld, attrs="", script="assets/page.js", style=None):
     up = "../" * depth
+    extra_css = f'\n<link rel="stylesheet" href="{up}{asset(style)}">' if style else ""
     metadata = json.dumps(ld, ensure_ascii=False).replace("<", "\\u003c")
     privacy = f'<a href="{up}privacy/">隱私權聲明</a>' if canonical != PRIVACY_URL else f'<a href="{up}">回到查詢</a>'
     return f"""<!DOCTYPE html>
@@ -112,9 +116,9 @@ def page(title, description, canonical, depth, body, ld, attrs=""):
 <link rel="icon" href="{up}assets/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="{up}assets/icon-180.png">
 <link rel="manifest" href="{up}manifest.webmanifest">
-<link rel="stylesheet" href="{up}{asset('assets/page.css')}">
+<link rel="stylesheet" href="{up}{asset('assets/page.css')}">{extra_css}
 <script type="application/ld+json">{metadata}</script>
-<script src="{up}{asset('assets/page.js')}" defer></script>
+<script src="{up}{asset(script)}" defer></script>
 </head>
 <body>
 <main class="wrap"{attrs}>
@@ -438,7 +442,8 @@ def main():
             if old not in villages and new in villages:
                 write_village_redirect(city, old, new)
 
-    urls.append(build_today(index, updated))
+    today_url = build_today(index, updated)
+    urls.append(today_url)
     urls.extend(build_guides(ROOT, SITE, page, updated, asset))
     bins_url = build_bins()
     if bins_url:
@@ -454,8 +459,12 @@ def main():
     lastmod = iso_date(updated)
     sitemap = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for u in urls:
-        # 清潔箱的上游資料與垃圾車不同步。
+        # 清潔箱、舊衣回收箱的上游資料與垃圾車不同步。
         stamp = iso_date(json.loads((ROOT / "data/bins.json").read_text("utf-8"))["updated"]) if u == bins_url else lastmod
+        if u == clothes_url:
+            stamp = max(CLOTHES_PUBLISHED, iso_date(json.loads((ROOT / "data/clothes.json").read_bytes())["updated"]))
+        if u == today_url:
+            stamp = max(stamp, TODAY_UPDATED)
         if u == SITE or u in languages:
             stamp = max(stamp, regions.LOOKUP_UPDATED)
         if u == PRIVACY_URL:
@@ -469,14 +478,18 @@ def main():
 
 
 def build_today(index, updated):
-    """週表反映各班次實際收運項目，今天／明天的狀態由 page.js 依台北時間計算。"""
+    """Generate daily service windows from verified items, separately for every district."""
     all_stops, per_city = [], []
+    digests = {}
     for c in index["cities"]:
-        stops = json.loads((ROOT / f"data/{c['name']}.json").read_text("utf-8"))["stops"]
+        raw = (ROOT / f"data/{c['name']}.json").read_bytes()
+        digests[c["name"]] = hashlib.sha256(raw).hexdigest()
+        stops = json.loads(raw)["stops"]
         all_stops.extend(stops)
         per_city.append((c["name"], stops))
-    first, last = time_range(all_stops)
     week = week_summary(all_stops)
+    plans = {"": week, **{name: week_summary(stops) for name, stops in per_city}}
+    options = "".join(f'<option>{esc(name)}</option>' for name, _ in per_city)
     rows = []
     for d in WEEK:
         counts = week[d]["counts"]
@@ -491,43 +504,68 @@ def build_today(index, updated):
         for name, stops in per_city
     )
     url = f"{SITE}{quote(TODAY_DIR)}/"
-    title = "台北市今天有垃圾車嗎？今天、明天收運狀態與時間｜台北倒垃圾"
-    desc = (f"台北市今天有垃圾車嗎？依台北時間顯示今天、明天一般垃圾、廚餘與資源回收的表定班次，"
-            f"可查全市 12 區 {len(all_stops):,} 班垃圾車與各清運點時間。")
-    regular = "一般班次每週一、二、四、五、六收運，週三、週日停收。部分班次的收運日與項目不同，請查各清運點。"
+    title = "台北市今天有垃圾車嗎？收運時間、回收分類與停收日"
+    regular = "台北市垃圾車每週三、週日例行停收，週一、二、四、五、六收運。"
+    desc = regular + "選擇行政區，查今天和明天的表定時間、資源回收種類，以及停收日可用的限時收受點。"
     recycling = "例行資源回收每週一、五收平面類，週二、四、六收立體類。"
     body = f"""<p class="crumb"><a href="../">台北市</a> › 今天有垃圾車嗎</p>
 <h1>台北市今天有垃圾車嗎？</h1>
-<p class="lead">{regular}全市表定 {esc(first)}～{esc(last)} 抵達。</p>
-{TODAY}
-<p id="tomorrow" class="today" role="status" hidden></p>
-{overnight_note(all_stops)}
-<a class="cta" href="../">{icon("truck")}查我家清運點的下一班倒數</a>
+<p class="lead">{regular}</p>
+<section id="dayPlan" aria-label="今天與明天的班表" data-nosnippet hidden>
+  <div class="area-choice">
+    <label for="area">查詢範圍</label>
+    <select id="area"><option value="">台北市全區</option>{options}</select>
+  </div>
+  <div id="today" role="status" aria-atomic="true">
+    <div class="answer">
+      <div>{icon("calendar")}<span id="dateLabel"></span></div>
+      <h2 id="serviceState"></h2>
+      <p id="serviceHours"></p>
+      {trucks.hero("")}
+    </div>
+    <p id="materials"></p>
+    <p id="overnight" hidden></p>
+  </div>
+  <p id="tomorrow" role="status"><span id="nextDay"></span> <span id="nextHours"></span> <span id="nextItems"></span></p>
+</section>
+<div id="unavailable" class="warn" data-nosnippet hidden>暫時無法核對最新班表。下方僅列例行週表，出門前請查<a href="https://www.dep-trash-can.gov.taipei/tcr/" rel="noopener">環保局清運路線</a>。</div>
+<p class="lead">各站的時間與收運項目不同。春節、颱風與臨時調整請查<a href="https://www.dep.gov.taipei/" rel="noopener">環保局公告</a>。</p>
+<nav class="find-stop" aria-label="查看清運點">
+  <a id="timetable" href="../">{icon("truck")}<span>查我家垃圾車時間</span></a>
+  <a id="areaMap" href="../?map=1">{icon("locate")}清運點地圖</a>
+</nav>
+<section id="dropoff" tabindex="-1">
+  <h2>停收日或錯過垃圾車怎麼辦？</h2>
+  <p>台北市各區設有限時收受點。先確認開放時間和收受項目，再帶垃圾或回收物前往。</p>
+  <a href="https://www.dep.gov.taipei/News.aspx?n=00CB5204D6AA86C0&amp;sms=1F1277311DE8F7A5" rel="noopener">查環保局限時收受點與開放時間</a>
+</section>
 {guide_links(1)}
-<h2>一週收運表</h2>
+<h2>台北市一週收運表</h2>
 <p class="lead">{recycling}數字為各類別的表定清運班次，同一班車可收多種項目。</p>
 <table class="week"><thead><tr><th>星期</th><th>一般垃圾</th><th>廚餘</th><th>資源回收</th></tr></thead><tbody>{"".join(rows)}</tbody></table>
-<h2>各區表定收運時間</h2>
+<h2>各區全週表定收運時間</h2>
+{overnight_note(all_stops)}
 <table><thead><tr><th>行政區</th><th>班次</th><th>表定抵達</th></tr></thead><tbody>{city_rows}</tbody></table>
-<h2>颱風、連假也會收嗎？</h2>
-<p class="lead">颱風、春節、國定假日等特殊情況可能調整收運，請以<a href="https://www.dep.gov.taipei/" rel="noopener">臺北市政府環境保護局公告</a>為準。本站顯示的是表定時間，不是車輛即時位置。</p>
 {source_line(updated)}"""
     faq = {
         "@context": "https://schema.org",
         "@type": "FAQPage",
         "mainEntity": [
             {"@type": "Question", "name": "台北市今天有垃圾車嗎？",
-             "acceptedAnswer": {"@type": "Answer", "text": f"{regular}全市表定 {first}～{last} 抵達。"}},
+             "acceptedAnswer": {"@type": "Answer", "text": regular + "各站的時間與收運項目不同。"}},
             {"@type": "Question", "name": "台北市資源回收哪天收什麼？",
              "acceptedAnswer": {"@type": "Answer", "text": recycling}},
             {"@type": "Question", "name": "颱風天或連假台北市有垃圾車嗎？",
              "acceptedAnswer": {"@type": "Answer", "text": "颱風、春節、國定假日等特殊情況可能調整收運，請以臺北市政府環境保護局公告為準。"}},
         ],
     }
-    ld = [breadcrumbs([("台北市垃圾車時間查詢", SITE), ("今天有垃圾車嗎", url)]), faq, webpage_ld(title, url, updated)]
+    ld = [breadcrumbs([("台北市垃圾車時間查詢", SITE), ("今天有垃圾車嗎", url)]), faq,
+          {**webpage_ld(title, url, max(iso_date(updated), TODAY_UPDATED)), "description": desc}]
     out = ROOT / TODAY_DIR / "index.html"
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(page(title, desc, url, 1, body, ld, page_attrs(all_stops)), "utf-8")
+    attrs = ' id="daily" data-plans="' + esc(json.dumps(plans, ensure_ascii=False, separators=(",", ":"))) + '"'
+    attrs += ' data-digests="' + esc(json.dumps(digests, ensure_ascii=False)) + '"'
+    out.write_text(page(title, desc, url, 1, body, ld, attrs, script="assets/today.js", style="assets/today.css"), "utf-8")
     return url
 
 

@@ -48,7 +48,7 @@
   "sameAs": ["https://github.com/stwater20/tpe-trash-countdown"]
 }
 </script>
-<link rel="stylesheet" href="assets/app.css?v=6eb106bbaaa1">
+<link rel="stylesheet" href="assets/app.css?v=9f15499a9548">
 <link rel="stylesheet" href="assets/ntpc.css?v=83c2dd46798b">
 </head>
 <body>
@@ -74,6 +74,9 @@
     <div class="hero-copy">
       <span data-nosnippet><a class="day-lead" id="dayLead" href="今天有垃圾車嗎/" data-i18n>今天有垃圾車嗎？</a></span>
       <h1 data-i18n>台北垃圾車幾點到？</h1>
+      <div class="day-guide" data-nosnippet>
+        <a id="dayGuide" href="今天有垃圾車嗎/"><span id="dayGuideText" data-i18n>本週收運</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a>
+      </div>
       <p data-i18n>用路名或地圖找附近清運點，查表定到站、離站時間和回收日。</p>
     </div>
     <a class="hero-art album-link" href="trucks/" target="_blank" rel="noopener noreferrer">
@@ -137,6 +140,7 @@
         <a href="停收日曆/" data-i18n>停收日曆</a>
       </div>
       <div class="week-strip" id="weekStrip" data-nosnippet></div>
+      <p class="regular-days" data-i18n>台北市垃圾車每週三、週日例行停收。</p>
       <div class="daily-card" data-nosnippet>
         <h3 id="daySummary"></h3>
         <p id="dayItems"></p>
@@ -223,7 +227,7 @@
 </main>
 <div id="toast" class="toast" role="status" hidden><span></span><button type="button" aria-label="關閉通知"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 
-<script src="assets/app.js?v=213fd770285e"></script>
+<script src="assets/app.js?v=6e2333af3718"></script>
 <script src="assets/ntpc.js?v=60b6a1778745" defer></script>
 </body>
 </html>

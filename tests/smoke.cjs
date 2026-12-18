@@ -214,9 +214,10 @@ const { serveTaipeiStatus } = require('./health.cjs');
   assert.equal(await page.locator('#binNearest li').count(),10);
   assert.match(await page.locator('#binStatus').innerText(), /舊衣回收箱/);
   assert.match(await page.locator('#binNearest li small').first().innerText(), /・.+/, 'organisation shown');
-  // "Is there a truck today" page is computed from weekly rules in Taipei time.
+  // Daily status is shown only after checking the published district files.
   await page.goto('http://localhost/' + encodeURIComponent('今天有垃圾車嗎') + '/');
-  assert(await page.locator('#today').isVisible());
+  await page.locator('#today').waitFor();
+  assert(await page.locator('#unavailable').isHidden());
   assert(await page.locator('#tomorrow').isVisible());
   assert.equal(await page.locator('table.week tr.now').count(),1);
   // Translated pages: static text at build time, dynamic text through t(); data stays shared.

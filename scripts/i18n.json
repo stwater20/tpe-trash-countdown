@@ -254,7 +254,10 @@
    "無法確認最新班表，暫停倒數與提醒。可查閱上次的時刻表，連線後請重新載入。": "Could not verify the latest schedule. Countdowns and reminders are paused. You can still view the last timetable. Reload when online.",
    "路邊的行人清潔箱在哪？（只收隨手小垃圾）": "Where are the street litter bins? (small litter only, in Chinese)",
    "附近的舊衣回收箱在哪？": "Where are the clothing donation bins nearby? (in Chinese)",
-   "到新北市頁查看這個清運點": "See this stop on the New Taipei page"
+   "到新北市頁查看這個清運點": "See this stop on the New Taipei page",
+   "今天回收{kind}": "Recycling today: {kind}",
+   "停收日哪裡可以倒垃圾？": "Where can I drop off trash today?",
+   "台北市垃圾車每週三、週日例行停收。": "Taipei has no regular pickups on Wednesdays or Sundays."
   },
   "vi": {
    "台北倒垃圾": "Xe rác Đài Bắc",
@@ -487,7 +490,10 @@
    "無法確認最新班表，暫停倒數與提醒。可查閱上次的時刻表，連線後請重新載入。": "Chưa xác minh được lịch mới nhất. Đã tạm dừng đếm ngược và nhắc nhở. Bạn vẫn có thể xem lịch cũ. Hãy tải lại khi có mạng.",
    "路邊的行人清潔箱在哪？（只收隨手小垃圾）": "Thùng rác công cộng ở đâu? (chỉ rác nhỏ, tiếng Trung)",
    "附近的舊衣回收箱在哪？": "Thùng thu gom quần áo cũ ở đâu gần đây? (tiếng Trung)",
-   "到新北市頁查看這個清運點": "Xem điểm này trên trang Tân Bắc"
+   "到新北市頁查看這個清運點": "Xem điểm này trên trang Tân Bắc",
+   "今天回收{kind}": "Hôm nay thu gom {kind}",
+   "停收日哪裡可以倒垃圾？": "Hôm nay có thể đổ rác ở đâu?",
+   "台北市垃圾車每週三、週日例行停收。": "Đài Bắc không thu gom rác định kỳ vào thứ Tư và Chủ nhật."
   },
   "id": {
    "台北倒垃圾": "Truk Sampah Taipei",
@@ -720,7 +726,10 @@
    "無法確認最新班表，暫停倒數與提醒。可查閱上次的時刻表，連線後請重新載入。": "Jadwal terbaru belum dapat diverifikasi. Hitung mundur dan pengingat dijeda. Jadwal terakhir masih bisa dilihat. Muat ulang saat online.",
    "路邊的行人清潔箱在哪？（只收隨手小垃圾）": "Di mana tempat sampah pinggir jalan? (sampah kecil saja, bahasa Mandarin)",
    "附近的舊衣回收箱在哪？": "Di mana kotak donasi pakaian bekas terdekat? (bahasa Mandarin)",
-   "到新北市頁查看這個清運點": "Lihat titik ini di halaman New Taipei"
+   "到新北市頁查看這個清運點": "Lihat titik ini di halaman New Taipei",
+   "今天回收{kind}": "Daur ulang hari ini: {kind}",
+   "停收日哪裡可以倒垃圾？": "Di mana saya bisa membuang sampah hari ini?",
+   "台北市垃圾車每週三、週日例行停收。": "Di Taipei tidak ada pengangkutan rutin setiap hari Rabu dan Minggu."
   }
  }
 }

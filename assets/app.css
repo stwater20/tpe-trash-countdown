@@ -27,6 +27,10 @@ header { display:flex; align-items:center; justify-content:space-between; paddin
 .day-lead.rest { color:#94501e; }
 h1 { font-size:clamp(30px,3.4vw,43px); line-height:1.3; letter-spacing:-.045em; font-weight:800; margin:7px 0; }
 header p { color:var(--muted); font-size:15px; }
+.day-guide a { display:inline-flex; align-items:center; min-height:40px; gap:4px; font-size:15px; line-height:1.45; font-weight:700; text-decoration:none; }
+.day-guide a:hover span { text-decoration:underline; text-underline-offset:4px; }
+.day-guide .ic { flex:none; width:16px; height:16px; }
+.regular-days { font-size:14px; color:var(--muted); margin:-4px 0 12px; }
 .hero-art { flex:0 0 24%; }
 .album-link { min-width:0; text-align:center; text-decoration:none; line-height:1.3; border-radius:14px; }
 .album-link > span { display:inline-flex; gap:2px; align-items:center; font-weight:700; font-size:12px; }
@@ -176,6 +180,8 @@ footer { border-top:1px solid var(--line); padding-top:22px; color:var(--muted);
   .brand { font-size:15px; gap:7px; }.brand-mark { width:30px; height:30px; }
   header { padding:17px 4px 19px; gap:4px; }
   .has-favs header,header p { display:none; }
+  .day-guide { margin:2px 0 -9px; }
+  .day-guide a { font-size:13px; min-height:42px; }
   .day-lead { font-size:12px; }
   h1 { font-size:clamp(21px,5.8vw,28px); line-height:1.3; margin:5px 0 0; }
   .hero-art { flex-basis:33%; }
