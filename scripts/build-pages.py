@@ -446,7 +446,8 @@ def main():
     clothes_url = build_clothes()
     if clothes_url:
         urls.append(clothes_url)
-    urls.extend(build_lang_pages())
+    languages = build_lang_pages()
+    urls.extend(languages)
     urls.append(build_privacy())
     urls.extend(regional)
 
@@ -455,6 +456,8 @@ def main():
     for u in urls:
         # 清潔箱的上游資料與垃圾車不同步。
         stamp = iso_date(json.loads((ROOT / "data/bins.json").read_text("utf-8"))["updated"]) if u == bins_url else lastmod
+        if u == SITE or u in languages:
+            stamp = max(stamp, regions.LOOKUP_UPDATED)
         if u == PRIVACY_URL:
             stamp = PRIVACY_UPDATED
         if u in regional:
@@ -717,15 +720,24 @@ def build_lang_pages():
         head = head.replace('<html lang="zh-Hant-TW">', f'<html lang="{meta["html_lang"]}">', 1)
         head = head.replace('<meta charset="UTF-8">', '<meta charset="UTF-8">\n<base href="../">', 1)
         head = re.sub(r"<title>.*?</title>", lambda m: f"<title>{esc(meta['title'])}</title>", head, count=1, flags=re.S)
-        head = re.sub(r'<meta name="keywords"[^>]*>\n', "", head)
         for attr, value in [('name="description"', meta["description"]), ('property="og:title"', meta["title"]),
-                            ('property="og:description"', meta["og_description"]), ('name="twitter:title"', meta["title"]),
-                            ('name="twitter:description"', meta["og_description"]), ('property="og:locale"', meta["og_locale"]),
+                            ('property="og:description"', meta["description"]), ('name="twitter:title"', meta["title"]),
+                            ('name="twitter:description"', meta["description"]), ('property="og:locale"', meta["og_locale"]),
+                            ('property="og:site_name"', d["台北倒垃圾"]),
                             ('property="og:url"', url), ('property="og:image:alt"', meta["title"]),
                             ('name="apple-mobile-web-app-title"', d["台北倒垃圾"])]:
             head = re.sub(rf'(<meta {attr} content=")[^"]*(")', lambda m: m.group(1) + esc(value) + m.group(2), head)
         head = head.replace(f'<link rel="canonical" href="{SITE}">', f'<link rel="canonical" href="{url}">', 1)
-        head = head.replace('"inLanguage": "zh-Hant-TW"', f'"inLanguage": "{meta["html_lang"]}"').replace(f'"url": "{SITE}"', f'"url": "{url}"')
+        def localize_app(match):
+            app_data = json.loads(match[1])
+            if app_data.get("@type") != "WebApplication":
+                return match[0]
+            app_data.update(name=d["台北倒垃圾"], alternateName=meta["title"].split(" | ")[0],
+                            url=url, inLanguage=meta["html_lang"], description=meta["description"])
+            data = json.dumps(app_data, ensure_ascii=False, indent=2).replace("<", "\\u003c")
+            return f'<script type="application/ld+json">\n{data}\n</script>'
+
+        head = re.sub(r'<script type="application/ld\+json">(.*?)</script>', localize_app, head, flags=re.S)
 
         body = re.sub(r'(<(\w+)[^>]*?\sdata-i18n[^>]*>)(.*?)(</\2>)', lambda m: m.group(1) + tr(m.group(3)) + m.group(4), body, flags=re.S)
         body = re.sub(r'((?:placeholder|aria-label|title)=")([^"]*[\u4e00-\u9fff][^"]*)(")', lambda m: m.group(1) + esc(tr(m.group(2))) + m.group(3), body)

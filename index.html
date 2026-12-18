@@ -3,9 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>台北市垃圾車時間查詢｜垃圾車幾點到？即時倒數＋日曆提醒 🚛</title>
-<meta name="description" content="台北市垃圾車幾點到、停多久？用地圖、定位或路名查 12 區清運點的表定到站與離站時間，查看下一班倒數、回收分類、停收日曆，再加到手機日曆。每週檢查市府開放資料。">
-<meta name="keywords" content="台北市垃圾車,垃圾車時間,垃圾車查詢,垃圾車幾點,垃圾車路線,士林垃圾車,大安垃圾車,信義垃圾車,內湖垃圾車,垃圾車提醒,垃圾車倒數,資源回收時間,廚餘回收">
+<title>台北市垃圾車時間查詢｜清運點地圖與下一班倒數</title>
+<meta name="description" content="輸入路名或開啟定位，查台北市 12 區垃圾車幾點到、停多久。用地圖找 30 分鐘內的表定班次，也能查資源回收日、設定每週提醒。">
 <link rel="canonical" href="https://tpe-trash-countdown.sectools.tw/">
 <link rel="alternate" hreflang="zh-Hant-TW" href="https://tpe-trash-countdown.sectools.tw/">
 <link rel="alternate" hreflang="en" href="https://tpe-trash-countdown.sectools.tw/en/">
@@ -14,10 +13,10 @@
 <link rel="alternate" hreflang="x-default" href="https://tpe-trash-countdown.sectools.tw/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://tpe-trash-countdown.sectools.tw/">
-<meta property="og:title" content="台北市垃圾車時間查詢｜垃圾車幾點到？即時倒數＋日曆提醒 🚛">
-<meta property="og:description" content="查你家垃圾車幾點到、停多久。用地圖找附近清運點，看下一班倒數，再將每週班次加到手機日曆。">
+<meta property="og:title" content="台北市垃圾車時間查詢｜清運點地圖與下一班倒數">
+<meta property="og:description" content="輸入路名或開啟定位，查台北市 12 區垃圾車幾點到、停多久。用地圖找 30 分鐘內的表定班次，也能查資源回收日、設定每週提醒。">
 <meta property="og:locale" content="zh_TW">
-<meta property="og:site_name" content="台北市垃圾車時間查詢">
+<meta property="og:site_name" content="台北倒垃圾">
 <meta property="og:image" content="https://tpe-trash-countdown.sectools.tw/assets/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -29,16 +28,16 @@
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="twitter:title" content="台北市垃圾車時間查詢｜即時倒數＋日曆提醒 🚛">
-<meta name="twitter:description" content="查你家垃圾車幾點到，一鍵加入手機日曆提醒。">
+<meta name="twitter:title" content="台北市垃圾車時間查詢｜清運點地圖與下一班倒數">
+<meta name="twitter:description" content="輸入路名或開啟定位，查台北市 12 區垃圾車幾點到、停多久。用地圖找 30 分鐘內的表定班次，也能查資源回收日、設定每週提醒。">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "WebApplication",
-  "name": "台北市垃圾車時間查詢",
-  "alternateName": "台北市垃圾車倒數",
+  "name": "台北倒垃圾",
+  "alternateName": "台北市垃圾車時間查詢",
   "url": "https://tpe-trash-countdown.sectools.tw/",
-  "description": "查台北市 12 區垃圾車到站與離站時間，用地圖或定位找最近清運點，查看下一班倒數及設定每週日曆提醒。",
+  "description": "輸入路名或開啟定位，查台北市 12 區垃圾車幾點到、停多久。用地圖找 30 分鐘內的表定班次，也能查資源回收日、設定每週提醒。",
   "applicationCategory": "UtilityApplication",
   "operatingSystem": "Any",
   "inLanguage": "zh-Hant-TW",
@@ -57,25 +56,25 @@
   <nav class="topbar" aria-label="網站導覽"><button type="button" class="brand" id="cityPicker" aria-haspopup="dialog" aria-controls="cityDialog"><img class="brand-mark" src="assets/icon.svg" alt="" width="34" height="34"> <span data-i18n>台北倒垃圾</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><a class="top-meta" href="https://sectools.tw/" target="_blank" rel="noopener noreferrer" data-i18n>sectools.tw 生活小工具</a><span class="langs"><a href="./" lang="zh-Hant-TW" hreflang="zh-Hant-TW" class="on" aria-current="page">中文</a><a href="en/" lang="en" hreflang="en">EN</a><a href="vi/" lang="vi" hreflang="vi">VI</a><a href="id/" lang="id" hreflang="id">ID</a></span></nav>
   <!-- city-menu -->
   <dialog id="cityDialog" aria-labelledby="cityTitle" aria-describedby="cityNote">
-    <div class="city-sheet">
+    <div class="city-sheet" data-nosnippet>
       <form method="dialog"><h2 id="cityTitle">切換縣市</h2><button type="submit" aria-label="關閉"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg></button></form>
       <p id="cityNote">在新分頁開啟，保留目前的查詢。</p>
       <section lang="zh-Hant"><h3>北部</h3><div><span aria-current="page">台北倒垃圾<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m4 12 5 5L20 6"/></svg></span><a href="new-taipei/" target="_blank" rel="noopener noreferrer">新北倒垃圾<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7"/></svg></a><a href="keelung/" target="_blank" rel="noopener noreferrer">基隆倒垃圾<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7"/></svg></a><a href="taoyuan/" target="_blank" rel="noopener noreferrer">桃園倒垃圾<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7"/></svg></a><a href="hsinchu-city/" target="_blank" rel="noopener noreferrer">新竹市倒垃圾<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7"/></svg></a><a href="hsinchu-county/" target="_blank" rel="noopener noreferrer">新竹縣倒垃圾<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7"/></svg></a><a href="yilan/" target="_blank" rel="noopener noreferrer">宜蘭倒垃圾<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7"/></svg></a></div></section><section lang="zh-Hant"><h3>中部</h3><div><a href="miaoli/" target="_blank" rel="noopener noreferrer">苗栗倒垃圾<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7"/></svg></a><a href="taichung/" target="_blank" rel="noopener noreferrer">台中倒垃圾<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7"/></svg></a><a href="yunlin/" target="_blank" rel="noopener noreferrer">雲林倒垃圾<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7"/></svg></a></div></section><section lang="zh-Hant"><h3>南部</h3><div><a href="chiayi-city/" target="_blank" rel="noopener noreferrer">嘉義市倒垃圾<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7"/></svg></a><a href="chiayi-county/" target="_blank" rel="noopener noreferrer">嘉義縣倒垃圾<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7"/></svg></a><a href="tainan/" target="_blank" rel="noopener noreferrer">台南倒垃圾<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7"/></svg></a><a href="kaohsiung/" target="_blank" rel="noopener noreferrer">高雄倒垃圾<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7"/></svg></a></div></section><section lang="zh-Hant"><h3>東部與離島</h3><div><a href="hualien/" target="_blank" rel="noopener noreferrer">花蓮倒垃圾<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7"/></svg></a><a href="taitung/" target="_blank" rel="noopener noreferrer">台東倒垃圾<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7"/></svg></a><a href="penghu/" target="_blank" rel="noopener noreferrer">澎湖倒垃圾<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7"/></svg></a><a href="kinmen/" target="_blank" rel="noopener noreferrer">金門倒垃圾<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7"/></svg></a><a href="lienchiang/" target="_blank" rel="noopener noreferrer">連江倒垃圾<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7"/></svg></a></div></section>
     </div>
   </dialog>
   <!-- /city-menu -->
-  <div id="offline" class="offline" role="status" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 3l18 18M8.5 16.5a5 5 0 0 1 7 0M5 13a10 10 0 0 1 4.5-2.6M14.6 10.5A10 10 0 0 1 19 13M2 9.5a15 15 0 0 1 4.3-2.8M10.5 5.1A15 15 0 0 1 22 9.5"/><path d="M12 20h.01"/></svg><span data-i18n>目前離線：顯示上次載入的資料，倒數仍依表定時間計算。</span></div>
+  <div id="offline" class="offline" role="status" data-nosnippet hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 3l18 18M8.5 16.5a5 5 0 0 1 7 0M5 13a10 10 0 0 1 4.5-2.6M14.6 10.5A10 10 0 0 1 19 13M2 9.5a15 15 0 0 1 4.3-2.8M10.5 5.1A15 15 0 0 1 22 9.5"/><path d="M12 20h.01"/></svg><span data-i18n>目前離線：顯示上次載入的資料，倒數仍依表定時間計算。</span></div>
 
-  <section class="favs" id="favPanel" aria-labelledby="favTitle" hidden>
+  <section class="favs" id="favPanel" aria-labelledby="favTitle" data-nosnippet hidden>
     <div class="favs-head"><h2 id="favTitle" data-i18n>我的清運點</h2><span id="favGreeting" data-i18n>點卡片看詳細時刻與日曆</span></div>
     <div class="fav-list" id="favList"></div>
   </section>
 
   <header>
     <div class="hero-copy">
-      <a class="day-lead" id="dayLead" href="今天有垃圾車嗎/" data-i18n>今天有垃圾車嗎？</a>
-      <h1 data-i18n>倒垃圾，不必再追車。</h1>
-      <p data-i18n>查表定到站與離站時間，還能設定每週提醒。</p>
+      <span data-nosnippet><a class="day-lead" id="dayLead" href="今天有垃圾車嗎/" data-i18n>今天有垃圾車嗎？</a></span>
+      <h1 data-i18n>台北垃圾車幾點到？</h1>
+      <p data-i18n>用路名或地圖找附近清運點，查表定到站、離站時間和回收日。</p>
     </div>
     <a class="hero-art album-link" href="trucks/" target="_blank" rel="noopener noreferrer">
     <svg class="truck-art" aria-hidden="true" viewBox="0 0 260 144" focusable="false" style="--land:#74b5a4;--shade:#478c7c;--light:#bddfd1;--accent:#edac58;--paper:#fff9ec">
@@ -118,27 +117,27 @@
       <button type="button" class="btn geo" id="geoBtn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span data-i18n>定位找附近</span></button>
       <button type="button" class="btn" id="mapToggle" aria-controls="stopMap" aria-expanded="false" disabled><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6l7-3 6 3 7-3v15l-7 3-6-3-7 3zM9 3v15m6-12v15"/></svg><span data-i18n>清運點地圖</span></button>
     </div>
-    <div id="geoMessage" class="geo-message" role="status" hidden></div>
-    <div class="filters"><div><label class="field-label" for="city" data-i18n>行政區</label><select id="city"><option data-i18n>載入中⋯</option></select></div><div><label class="field-label" for="village" data-i18n>里別</label><select id="village" disabled><option data-i18n>先選行政區</option></select></div></div>
-    <div id="stopMap" hidden></div>
-    <div class="result-bar" id="resultsTop" tabindex="-1">
+    <div id="geoMessage" class="geo-message" role="status" data-nosnippet hidden></div>
+    <div class="filters" data-nosnippet><div><label class="field-label" for="city" data-i18n>行政區</label><select id="city"><option data-i18n>載入中⋯</option></select></div><div><label class="field-label" for="village" data-i18n>里別</label><select id="village" disabled><option data-i18n>先選行政區</option></select></div></div>
+    <div id="stopMap" data-nosnippet hidden></div>
+    <div class="result-bar" id="resultsTop" tabindex="-1" data-nosnippet>
       <p id="status" role="status" data-i18n>可直接搜尋全台北市，不必先選行政區。</p>
       <button type="button" class="text-link" id="resetLookup" hidden data-i18n>清除條件</button>
     </div>
     <label class="result-sort" id="sortLabel" hidden><input type="checkbox" id="sortNext"><span data-i18n>按下次收運排序</span></label>
-    <div class="stops" id="stops" aria-labelledby="status" role="region"></div>
+    <div class="stops" id="stops" aria-labelledby="status" role="region" data-nosnippet></div>
   </section>
   </div>
 
-  <noscript><p class="notice" data-i18n>此查詢需要 JavaScript，請啟用後重新整理。</p></noscript>
+  <noscript><p class="notice"><span data-nosnippet data-i18n>此查詢需要 JavaScript，請啟用後重新整理。</span></p></noscript>
   <div id="detail" tabindex="-1">
     <section class="empty-detail" aria-labelledby="dailyTitle">
       <div class="daily-heading">
         <h2 id="dailyTitle" data-i18n>本週收運</h2>
         <a href="停收日曆/" data-i18n>停收日曆</a>
       </div>
-      <div class="week-strip" id="weekStrip"></div>
-      <div class="daily-card">
+      <div class="week-strip" id="weekStrip" data-nosnippet></div>
+      <div class="daily-card" data-nosnippet>
         <h3 id="daySummary"></h3>
         <p id="dayItems"></p>
         <a href="資源回收/" data-i18n>查回收物分類</a>
@@ -150,7 +149,7 @@
 
   <section class="districts" aria-labelledby="districtTitle">
     <h2 id="districtTitle" data-i18n>各區垃圾車時間表</h2>
-    <p data-i18n>不想操作？直接看你家那一區、那一里的完整清運時間。</p>
+    <p data-i18n>選擇行政區，再按里別或路名查看每站的清運時間。</p>
     <div class="district-links">
       <a href="士林區/">士林區</a><a href="大同區/">大同區</a><a href="大安區/">大安區</a><a href="中山區/">中山區</a><a href="中正區/">中正區</a><a href="內湖區/">內湖區</a><a href="文山區/">文山區</a><a href="北投區/">北投區</a><a href="松山區/">松山區</a><a href="信義區/">信義區</a><a href="南港區/">南港區</a><a href="萬華區/">萬華區</a>
     </div>
@@ -159,7 +158,7 @@
     <p class="today-link"><a href="舊衣回收箱/" data-i18n>附近的舊衣回收箱在哪？</a></p>
   </section>
 
-  <div class="explore">
+  <div class="explore" data-nosnippet>
     <a href="new-taipei/">
       <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
       <span><b data-i18n>新北倒垃圾</b><small data-i18n>查新北市的清運點和班次</small></span>
@@ -169,7 +168,7 @@
       <span><b data-i18n>更多 SecTools 生活工具</b><small data-i18n>看連假倒數、查油價預測，也有小遊戲</small></span>
     </a>
   </div>
-  <div class="share-site">
+  <div class="share-site" data-nosnippet>
     <p data-i18n>把垃圾車時間表分享給鄰居和家人</p>
     <div class="share-row">
       <button class="sbtn fb" title="分享到 Facebook" aria-label="分享到 Facebook" onclick="shareSite('fb')"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" stroke="none" d="M14 8h3V4.5h-3c-2.5 0-4 1.6-4 4.1V11H7.5v3.5H10V21h3.5v-6.5h3l.5-3.5h-3.5V9c0-.6.4-1 1-1z"/></svg></button>
@@ -224,7 +223,7 @@
 </main>
 <div id="toast" class="toast" role="status" hidden><span></span><button type="button" aria-label="關閉通知"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 
-<script src="assets/app.js?v=3138f9ad5bef"></script>
+<script src="assets/app.js?v=213fd770285e"></script>
 <script src="assets/ntpc.js?v=60b6a1778745" defer></script>
 </body>
 </html>

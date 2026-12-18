@@ -4,6 +4,7 @@ window.RegionalSchedule = (() => {
   if (!main) return null;
   const { region: slug, name, agency } = main.dataset;
   const title = document.getElementById("cityPicker").textContent.trim();
+  const pageTitle = document.title;
   const source = document.getElementById("officialSource").href;
   const districts = new Map();
   const path = "data/tw/" + slug;
@@ -19,7 +20,8 @@ window.RegionalSchedule = (() => {
     main.classList.add("paused");
     document.getElementById("syncNote").textContent = message + "，已暫停查詢、倒數與提醒。請先查看官方資料，或稍後重試。";
     document.getElementById("retrySync").hidden = false;
-    document.title = title + "｜班表暫停更新";
+    // Clear any stop countdown without turning a temporary fetch error into the indexed title.
+    document.title = pageTitle;
     window.TrashMap?.hide();
     document.querySelector(".workspace").inert = true;
     document.getElementById("dayLead").textContent = "班表待確認";

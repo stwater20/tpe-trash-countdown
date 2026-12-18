@@ -6,6 +6,8 @@ import re
 from hwms import CITY, INDEX
 import trucks
 
+# Date of the last change to the public lookup pages, independent of feed checks.
+LOOKUP_UPDATED = "2026-12-18"
 NAMES = {
     "": "台北市", "new-taipei": "新北市", "hsinchu-city": "新竹市",
     "taichung": "台中市", "tainan": "台南市", "yilan": "宜蘭縣",
@@ -71,7 +73,7 @@ def with_menu(src, root, current="", lang="zh"):
         if links:
             groups.append(f'<section lang="zh-Hant"><h3>{name}</h3><div>{"".join(links)}</div></section>')
     dialog = f"""<dialog id="cityDialog" aria-labelledby="cityTitle" aria-describedby="cityNote">
-    <div class="city-sheet">
+    <div class="city-sheet" data-nosnippet>
       <form method="dialog"><h2 id="cityTitle">{heading}</h2><button type="submit" aria-label="{close}">{cross}</button></form>
       <p id="cityNote">{note}</p>
       {''.join(groups)}
@@ -92,17 +94,48 @@ def album_link(slug):
     </a>"""
 
 
+def search_copy(slug, districts):
+    """Return the page title, short visible introduction and search description."""
+    city = NAMES[slug]
+    prefix = city + "垃圾車時間查詢｜"
+    if slug == "new-taipei":
+        lead = "用定位或路名找附近清運點，查看下一班表定時間。"
+        return (prefix + "清運點地圖與下一班倒數", lead,
+                f"在地圖上找新北市 {districts} 區的垃圾車停靠點，查每週收運日和下一班表定時間。想知道車在哪裡，也可前往新北市環保局的即時地圖。")
+    if slug in LIVE:
+        feature = "清運點地圖" if slug in GEO else "清運路線"
+        lead = f"查{city}垃圾車班表，也能看市府最近回報的車輛位置。"
+        lookup = "用地圖或路名" if slug in GEO else "輸入路名或選擇行政區，"
+        return (prefix + feature + "與車輛位置", lead,
+                f"{lookup}查{city}垃圾車的收運日和下一班表定時間。可另看市府提供的 GPS 位置與回報時間，倒數依班表計算。")
+    if slug in GEO:
+        lead = f"用地圖找{city}的清運點，查收運日和下一班時間。"
+        return (prefix + "清運點地圖與收運日", lead,
+                f"開啟定位或輸入路名，查{city} {districts} 個鄉鎮市的垃圾車停靠點。各路線收運日不同，選好地點就能看下一班表定時間、設定每週提醒。")
+    if slug in {"chiayi-city", "hsinchu-city"}:
+        lead = f"輸入路名或地標，查{city}垃圾車幾點到。"
+        return (prefix + "清運路線與收運日", lead,
+                lead + "可直接搜尋全市班表，查看各站的清運路線、每週收運日和下一班時間，也能收藏常用地點。")
+    if slug == "lienchiang":
+        lead = "選擇鄉別或輸入村名，查馬祖垃圾車的收運日和時間。"
+        return (prefix + "馬祖清運路線與收運日", lead,
+                "查連江縣南竿、北竿、莒光、東引的垃圾車時間。選擇鄉別或輸入地標，查看各站收運日、下一班表定時間，設定每週提醒。")
+    area = "區" if city.endswith("市") else "個鄉鎮市"
+    lead = f"輸入路名或地標，查{city}垃圾車的收運日和時間。"
+    return (prefix + "清運路線與收運日", lead,
+            f"查{city} {districts} {area}的垃圾車時間。輸入路名或地標，查看清運路線、每週收運日和下一班表定時間。收藏常用地點，下次開啟就能看倒數。")
+
+
 def render(root, site, asset, src, slug):
     title, city, url = brand(slug), NAMES[slug], site + slug + "/"
     weekly = slug in CITY
     agency = "環境部環境管理署" if weekly else city + "政府環境保護局"
-    source = INDEX if weekly else DIRECT.get(slug) or json.loads((root / f"data/tw/{slug}.json").read_bytes())["source"]
+    snapshot = None if slug in DIRECT else json.loads((root / f"data/tw/{slug}.json").read_bytes())
+    source = INDEX if weekly else DIRECT.get(slug) or snapshot["source"]
     live = slug in LIVE
     geo = slug in GEO
-    desc = f"查詢{city}垃圾車清運時間與收運日，按路名或行政區找清運點，查看下一班倒數、收藏地點與設定每週提醒。"
-    if live:
-        desc += "可另查看官方車輛動態。"
-    heading = f"{title}｜{city}垃圾車時間查詢、清運路線與提醒"
+    districts = len({s[1] for s in snapshot["stops"] if s[1]}) if snapshot else None
+    heading, lead, desc = search_copy(slug, districts)
     ld = {"@context": "https://schema.org", "@type": "WebApplication", "url": url, "name": title,
           "description": desc, "inLanguage": "zh-Hant-TW", "areaServed": city,
           "applicationCategory": "UtilitiesApplication", "operatingSystem": "Web"}
@@ -116,10 +149,15 @@ def render(root, site, asset, src, slug):
 <link rel="canonical" href="{url}">
 <meta name="description" content="{desc}">
 <meta name="theme-color" content="#276747">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{title}">
 <meta property="og:title" content="{heading}">
 <meta property="og:url" content="{url}">
 <meta property="og:description" content="{desc}">
 <meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="{heading}">
+<meta name="twitter:description" content="{desc}">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
 <link rel="stylesheet" href="{asset('assets/app.css')}">
@@ -159,8 +197,8 @@ def render(root, site, asset, src, slug):
       <p class="exception">依官方班表計算，臨時調整以清潔隊公告為準。</p>
     </section>
   </div></div>"""
-    share = between(src, '<div class="share-site">', '  <div class="skyline"')
-    tools = between(src, '    <a href="https://sectools.tw/tools"', '  </div>\n  <div class="share-site">')
+    share = between(src, '<div class="share-site"', '  <div class="skyline"')
+    tools = between(src, '    <a href="https://sectools.tw/tools"', '  </div>\n  <div class="share-site"')
     footer = between(src, '<div class="footer-links">', '<script src="assets/app.js')
     license_url = "https://www.moenv.gov.tw/announcement/publicdeclare/913.html" if weekly else "https://data.gov.tw/license"
     live_script = f'<script src="{asset("assets/live.js")}" defer></script>' if live else ""
@@ -172,26 +210,26 @@ def render(root, site, asset, src, slug):
   {saved}
   <header>
     <div class="hero-copy">
-      <span class="day-lead" id="dayLead">{city}</span>
+      <span class="day-lead" id="dayLead" data-nosnippet>{city}</span>
       <h1>{title}</h1>
-      <p>查附近清運點、下一班時間與每週收運日。</p>
+      <p>{lead}</p>
     </div>
     {art}
   </header>
-  <div class="sync-state" role="status">
+  <div class="sync-state" role="status" data-nosnippet>
     <span id="syncNote">{progress}</span>
     <a id="officialSource" href="{escape(source)}" target="_blank" rel="noopener noreferrer">官方班表</a>
     <button type="button" id="retrySync" hidden>重新檢查</button>
   </div>
   {lookup}
   {detail}
-  <div class="explore">
+  <div class="explore" data-nosnippet>
     <a href="./" target="_blank" rel="noopener noreferrer"><img src="assets/icon.svg" alt="" width="26" height="26"><span><b>台北倒垃圾</b><small>查台北市各區垃圾車班次</small></span></a>
 {tools}  </div>
   {share}  {trucks.skyline(slug)}
   <footer>
     資料由{agency}提供 · <a href="{license_url}" rel="noopener noreferrer" target="_blank">資料開放授權</a> · <span id="updated"></span><br>
-    本站{frequency}自動檢查班表。若檢查失敗或逾期，暫停倒數和提醒。已匯入的日曆行程須自行更新。
+    本站{frequency}自動檢查班表。<span data-nosnippet>若檢查失敗或逾期，暫停倒數和提醒。已匯入的日曆行程須自行更新。</span>
     {footer}
 {schedule_script}
 <script src="{asset('assets/regions.js')}"></script>
@@ -215,5 +253,5 @@ def build(root, site, asset):
         out = root / slug / "index.html"
         out.parent.mkdir(exist_ok=True)
         out.write_text(render(root, site, asset, src, slug), "utf-8")
-        urls[site + slug + "/"] = "2026-12-15"
+        urls[site + slug + "/"] = LOOKUP_UPDATED
     return urls

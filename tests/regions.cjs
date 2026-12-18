@@ -109,6 +109,10 @@ async function selectStop(page, [address, district]) {
 
 async function checkRegion(page, slug, { scheduled, uncertain, districts, geocoded, endpoint }) {
   await page.waitForSelector('#districtChoices button');
+  const city = await page.getAttribute('main', 'data-name');
+  assert((await page.title()).startsWith(city + '垃圾車時間查詢｜'), slug);
+  assert.equal(await page.title(), await page.getAttribute('meta[property="og:title"]', 'content'));
+  assert.equal(await page.locator('#syncNote').evaluate(el => !!el.closest('[data-nosnippet]')), true);
   assert.equal(page.url(), home + slug + '/');
   assert(await page.evaluate(() => window.opener === null));
   assert.equal(await page.getAttribute('main', 'data-region'), slug);
@@ -153,6 +157,8 @@ async function checkRegion(page, slug, { scheduled, uncertain, districts, geocod
 
 async function paused(page) {
   await page.waitForSelector('main.paused #retrySync');
+  assert.equal(await page.title(), await page.getAttribute('meta[property="og:title"]', 'content'),
+    'a failed or expired schedule must restore the stable city title');
   assert.match(await page.textContent('#syncNote'), /暫停/);
   assert(await page.locator('#officialSource').isVisible());
   assert(await page.locator('.workspace').evaluate(el => el.inert));
@@ -250,6 +256,8 @@ async function main() {
     await taipei.route('**/index.status.json*', route => route.fulfill({ json: { ok: false } }));
     await taipei.evaluate(() => dispatchEvent(new Event('online')));
     await taipei.waitForSelector('#scheduleWarning');
+    assert.equal(await taipei.title(), await taipei.getAttribute('meta[property="og:title"]', 'content'));
+    assert(await taipei.locator('#scheduleWarning[data-nosnippet]').isVisible());
     assert.equal(await taipei.locator('.countdown, #alarmBtn, .cal-opts').count(), 0);
     assert(await taipei.locator('#officialSchedule').isVisible());
 

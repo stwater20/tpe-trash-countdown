@@ -220,7 +220,7 @@ const { serveTaipeiStatus } = require('./health.cjs');
   assert(await page.locator('#tomorrow').isVisible());
   assert.equal(await page.locator('table.week tr.now').count(),1);
   // Translated pages: static text at build time, dynamic text through t(); data stays shared.
-  for (const [lang, h1, cal] of [['en','No more chasing','Add to calendar'],['vi','Đổ rác','Thêm vào lịch'],['id','Buang sampah','Tambah ke kalender']]) {
+  for (const [lang, h1, cal] of [['en','next truck','Add to calendar'],['vi','xe rác đến','Thêm vào lịch'],['id','truk sampah tiba','Tambah ke kalender']]) {
     await page.goto(`http://localhost/${lang}/`);
     assert.equal(await page.getAttribute('html','lang'), lang);
     assert.match(await page.locator('h1').innerText(), new RegExp(h1));

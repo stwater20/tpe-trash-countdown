@@ -27,6 +27,7 @@ const taipei = (() => {
     const warning = document.createElement("div");
     warning.id = "scheduleWarning";
     warning.className = "notice";
+    warning.setAttribute("data-nosnippet", "");
     warning.setAttribute("role", "status");
     warning.textContent = t("無法確認最新班表，暫停倒數與提醒。可查閱上次的時刻表，連線後請重新載入。");
     document.querySelector(".workspace").before(warning);
