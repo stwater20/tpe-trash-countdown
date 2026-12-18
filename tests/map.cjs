@@ -3,6 +3,79 @@ const { join } = require('node:path');
 const { chromium } = require('playwright');
 const { serveTaipeiStatus } = require('./health.cjs');
 
+async function testTimetableMap(page) {
+  const daily = '1111111', line = '測試-1 第2車';
+  const stops = [
+    ['測試路1號', '測試里', '20:24', 121.521, 25.032, daily, daily, daily, line, '20:28'],
+    ['測試路2號', '測試里', '20:32', 121.525, 25.032, daily, daily, daily, line, '20:40'],
+    ['公園旁', '測試里', '20:31', 121.526, 25.032, daily, daily, daily, '另一線', '20:39'],
+    ['公園旁', '測試里', '20:42', 121.526, 25.032, daily, daily, daily, line, '20:52'],
+    ['測試路3號', '測試里', '20:56', 121.529, 25.032, daily, daily, daily, line, '21:05'],
+  ];
+  await serveTaipeiStatus(page, {
+    index: { updated: '2026/12/17', total: 5, cities: [{ name: '大安區', n: 5 }] },
+    '大安區': { stops },
+  });
+  const time = '2026-12-17T12:20:00Z';
+  await page.clock.setFixedTime(new Date(time));
+  await page.goto('http://localhost/index.html');
+  await page.fill('#q', '測試路');
+  await page.locator('.stop-item').nth(2).waitFor();
+  await page.click('#mapToggle');
+  const area = page.locator('.stop-map-stage');
+  const b = area.getByRole('button', { name: /測試路2號/ });
+  const filter = value => page.locator('.map-ranges').getByText(value, { exact: true }).click();
+  await filter('15 分內');
+  assert.match(await b.innerText(), /12 分/);
+  assert.equal(await area.locator('.map-pin').count(), 2);
+  await page.click('.map-display');
+  assert.match(await b.innerText(), /20:32/);
+  const pos = await b.boundingBox();
+  await b.click();
+  const picked = await b.boundingBox();
+  assert.equal(picked.y, pos.y);
+  assert.equal(picked.x + picked.width / 2, pos.x + pos.width / 2, 'the check mark does not move the pin');
+  await page.click('.map-display');
+  const card = page.locator('.stop-map-summary');
+  assert.match(await card.innerText(), /測試路2號[\s\S]*12 分/);
+  assert.match(await page.locator('.map-later').innerText(), /同車下一站[\s\S]*20:42[\s\S]*公園旁/);
+  await page.click('.map-later');
+  assert.match(await card.innerText(), /公園旁[\s\S]*20:42/);
+  assert.equal(await page.locator('.map-ranges button[aria-pressed=true]').innerText(), '30 分內');
+  assert(!page.url().includes('#'));
+  await page.click('.map-details');
+  assert.match(decodeURIComponent(page.url()), /公園旁\|20:42/);
+  await page.click('#backToResults');
+  await page.locator('dialog.stop-map-dialog[open]').waitFor();
+  await filter('15 分內');
+  assert(await card.isHidden());
+  await page.click('.map-fit');
+  await page.clock.setFixedTime(new Date('2026-12-17T12:25:00Z'));
+  await page.evaluate(() => TrashMap.refresh());
+  assert.match(await area.getByRole('button', { name: /測試路1號/ }).innerText(), /停靠中/);
+  await page.clock.setFixedTime(new Date('2026-12-17T12:30:00Z'));
+  await page.evaluate(() => TrashMap.refresh());
+  assert.equal(await area.getByRole('button', { name: /測試路1號/ }).count(), 0);
+  if (!await b.count()) await area.locator('.map-cluster').first().click();
+  await b.click();
+  assert.match(await b.innerText(), /2 分/);
+  await page.clock.setFixedTime(new Date('2026-12-27T12:30:00Z'));
+  await page.evaluate(() => TrashMap.refresh());
+  assert(await page.locator('.map-display').isDisabled());
+  assert.match(await card.innerText(), /待確認/);
+  assert(await page.locator('.map-later').isHidden());
+  assert.doesNotMatch(await area.innerText(), /\d+ 分|停靠中/);
+  await page.keyboard.press('Escape');
+  await page.locator('.stop-map-dialog').waitFor({ state: 'detached' });
+  await page.clock.setFixedTime(new Date(time));
+  const shared = encodeURIComponent('大安區~測試里~公園旁|20:42|' + line);
+  await page.goto('http://localhost/index.html?map=1#' + shared);
+  await page.locator('.map-picked').waitFor();
+  assert.match(await card.innerText(), /公園旁[\s\S]*20:42/, 'a shared run must not switch to the earlier pickup at the same address');
+  await page.click('.map-details');
+  assert.match(decodeURIComponent(page.url()), /公園旁\|20:42/);
+}
+
 async function testSameAddress(page) {
   // Official IDs 2011 and 2013 share an address and route yet are 1.06 km apart.
   const address = '臺北市內湖區金湖路363巷103號';
@@ -21,6 +94,9 @@ async function testSameAddress(page) {
   await page.click('#mapToggle');
   await page.locator('.map-pin').nth(1).waitFor();
   await page.locator('.stop-map-stage').getByRole('button', { name: /金湖路363巷103號.*金湖里.*21:43/ }).click();
+  assert.equal(new URL(page.url()).hash, '', 'preview does not change the URL');
+  assert.match(await page.locator('.stop-map-summary').innerText(), /金湖里[\s\S]*21:43/);
+  await page.click('.map-details');
   assert.match(decodeURIComponent(page.url()), /金湖里~.*21:43/);
   assert.equal(await page.locator('.slot').count(), 0);
   assert.equal(await page.locator('.stop-item.sel').count(), 1);
@@ -31,10 +107,13 @@ async function testSameAddress(page) {
   await page.evaluate(() => {
     navigator.geolocation.getCurrentPosition = ok => ok({ coords: { latitude: 25.07298, longitude: 121.59949 } });
   });
-  await page.click('#geoBtn');
+  await page.click('.map-locate');
   await page.waitForFunction(() => document.getElementById('village').value === '金湖里');
   assert.match(await page.locator('.stop-item').first().innerText(), /金湖里[\s\S]*21:43/);
   assert.equal(await page.locator('.stop-item').count(), 2, 'nearest lookup retains both sites');
+  await page.locator('.map-user').waitFor();
+  await page.click('.map-collapse');
+  await page.locator('#stopMap').waitFor({state: 'hidden'});
   await page.selectOption('#village', '明湖里');
   assert.equal(await page.locator('.stop-item').count(), 1);
   assert.match(await page.locator('.stop-item').innerText(), /明湖里[\s\S]*21:32/);
@@ -51,24 +130,26 @@ async function testSameAddress(page) {
 async function main() {
   const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
   try {
-    const page = await browser.newPage({ viewport: { width: 320, height: 690 } });
+    const page = await browser.newPage({ viewport: { width: 320, height: 690 }, serviceWorkers: 'block' });
     page.setDefaultTimeout(6000);
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
     let offline = false;
     // Don't request real map tiles in the test suite, even on a networked machine.
+    await page.route('https://vector.openstreetmap.org/**', route => route.abort());
     await page.route('https://tile.openstreetmap.org/**', route => offline ? route.abort() : route.fulfill({
       contentType: 'image/svg+xml',
       body: '<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"/>',
     }));
     await page.route('http://localhost/**', route => {
-      const path = new URL(route.request().url()).pathname;
+      const path = decodeURIComponent(new URL(route.request().url()).pathname);
       if (path !== '/') return route.fulfill({ path: join(__dirname, '..', path) });
       return route.fulfill({ contentType: 'text/html', body: `<!doctype html><meta charset="utf-8">
         <style>*{box-sizing:border-box}body{width:242px;margin:auto;font:13px sans-serif}button{font:inherit}</style>
         <link rel="stylesheet" href="/assets/vendor/leaflet/leaflet.css">
         <link rel="stylesheet" href="/assets/map.css">
         <script src="/assets/vendor/leaflet/leaflet.js"></script>
+        <script src="/assets/streets.js"></script>
         <script src="/assets/map.js"></script><div id="stopMap"></div>` });
     });
     await page.goto('http://localhost/');
@@ -82,26 +163,30 @@ async function main() {
         onSelect: row => { window.picked = row; },
         onNearby: coords => { window.area = coords; },
         onClose: () => TrashMap.hide(),
-        getNext: () => window.schedule,
+        valid: () => true, now: () => new Date(),
+        getRun: row => ({ at: new Date(), label: window.schedule, clock: '19:15', stop: row.group[0] }),
       });
       show(rows);
     });
     const markers = page.locator('.map-marker button');
     const summary = page.locator('.stop-map-summary');
     const pin = page.locator('.map-pin');
-    const fits = () => page.locator('#stopMap').evaluate(el => el.scrollWidth <= el.clientWidth);
+    const fits = () => page.locator('.stop-map-dialog').evaluate(el => el.scrollWidth <= el.clientWidth);
     assert(await summary.isHidden());
     assert.match(await page.locator('.stop-map-help').innerText(), /表定清運點，未提供車輛即時位置/);
     assert(await markers.count() < 50, 'all-city results are clustered before rendering');
-    assert.equal(await markers.evaluateAll(nodes => nodes.reduce((sum, b) => sum + (+b.textContent || 1), 0)), 4000);
+    assert.equal(await markers.evaluateAll(nodes => nodes.reduce((sum, b) =>
+      sum + (b.matches('.map-cluster') ? +b.querySelector('b').textContent : 1), 0)), 4000);
     assert(await page.getByRole('link', { name: 'OpenStreetMap' }).isVisible());
     await page.locator('.map-cluster').first().press('Enter');
     assert(await page.locator('.stop-map-stage').evaluate(el => el === document.activeElement));
     await page.evaluate(() => show(rows.slice(0, 1)));
-    await page.getByRole('button', { name: /測試路0號.*今天 19:15/ }).click();
+    await pin.click();
+    assert(await page.evaluate(() => !window.picked));
+    await page.click('.map-details');
     assert(await page.evaluate(() => window.picked === rows[0]));
     assert.equal(await pin.getAttribute('aria-current'), 'location');
-    assert.match(await summary.innerText(), /已選[\s\S]*測試路0號[\s\S]*下一班[\s\S]*今天 19:15/);
+    assert.match(await summary.getAttribute('aria-label'), /已選[\s\S]*測試路0號[\s\S]*下一班[\s\S]*今天 19:15/);
     await pin.focus();
     await page.evaluate(() => { window.schedule = '明天 19:15–19:20'; TrashMap.refresh(); });
     assert(await pin.evaluate(el => el === document.activeElement));
@@ -124,6 +209,7 @@ async function main() {
     assert(await choice.isHidden());
     await cluster.click();
     await choice.press('Enter');
+    await summary.click();
     assert(await page.evaluate(() => window.picked === rows[1]));
     assert.equal(await cluster.getAttribute('aria-current'), 'location');
     assert.match(await summary.innerText(), /測試路1號/);
@@ -142,7 +228,7 @@ async function main() {
         rows[2].group[0][0] = '臺北市大安區復興南路2段10號前人行道';
         show(rows.slice(2, 3), lang, rows[2].group[0]);
       }, lang);
-      assert((await summary.innerText()).includes(next));
+      assert((await summary.getAttribute('aria-label')).includes(next));
       assert((await page.locator('.stop-map-help').innerText()).includes(note));
       assert(await fits(), lang);
       await summary.click();
@@ -160,6 +246,7 @@ async function main() {
     await page.evaluate(() => TrashMap.hide());
     assert.equal(await page.locator('#stopMap > *').count(), 0);
     await testSameAddress(page);
+    await testTimetableMap(page);
     assert.deepEqual(errors, []);
     console.log('PASS: mobile map, clusters, keyboard, stop selection, area lookup and tile recovery');
   } finally {

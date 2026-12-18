@@ -27,7 +27,7 @@ DATASET = "https://data.taipei/dataset/detail?id=6bb3304b-4f46-4bb0-8cd1-60c66dc
 TODAY_DIR = "今天有垃圾車嗎"
 BINS_DIR = "行人清潔箱"
 PRIVACY_URL = SITE + "privacy/"
-PRIVACY_UPDATED = "2026-12-15"
+PRIVACY_UPDATED = "2026-12-17"
 BINS_DATASET = "https://data.gov.tw/dataset/121355"
 CLOTHES_DIR = "舊衣回收箱"
 CLOTHES_DATASET = "https://data.gov.tw/dataset/147163"
@@ -79,8 +79,8 @@ def asset(path):
 
 def refresh_shell_assets():
     # Keep the original homepage, its translated copies and the offline cache in sync.
-    pattern = r'(assets/(?:map|ntpc|app)\.(?:js|css))(?:\?v=[a-f0-9]+)?(?=")'
-    for path in [ROOT / "assets/app.js", ROOT / "index.html", ROOT / "sw.js"]:
+    pattern = r'(assets/(?:streets|map|ntpc|app)\.(?:js|css))(?:\?v=[a-f0-9]+)?(?=")'
+    for path in [ROOT / "assets/live.js", ROOT / "assets/app.js", ROOT / "index.html", ROOT / "sw.js"]:
         asset.cache_clear()
         original = path.read_text("utf-8")
         updated = re.sub(pattern, lambda m: asset(m[1]), original)

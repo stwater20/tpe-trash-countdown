@@ -52,7 +52,7 @@ async function main() {
     };
     const status = pattern => page.locator("#liveStatus").filter({ hasText: pattern }).waitFor();
     const rows = page.locator("#liveList button:visible");
-    const pins = page.locator("#liveMap .leaflet-overlay-pane path");
+    const pins = page.locator("#liveMap .fleet-truck");
     const fit = async () => assert(await page.locator(".live-dialog").evaluate(el => {
       const rect = el.getBoundingClientRect();
       return rect.left >= 0 && rect.right <= innerWidth && el.scrollWidth <= el.clientWidth;
@@ -109,6 +109,21 @@ async function main() {
     assert.equal(new URL(url).hostname, "crd-rubbish.epd.ntpc.gov.tw");
     assert.equal(target, "_blank");
     assert.equal(requests.length, loaded);
+    response = { json: [fixtures.taichung] };
+    await open("taichung");
+    await pins.first().waitFor();
+    assert(!(await page.isChecked("#liveWatch")), "polling is opt-in");
+    await rows.first().click();
+    await page.check("#liveWatch");
+    response = { json: [{ ...fixtures.taichung, time: "20261215T123100", X: "120.541" }] };
+    await page.clock.fastForward(60010);
+    await status(/12:31:00/);
+    assert.equal(requests.length, loaded + 2);
+    assert.equal(await rows.getAttribute("aria-pressed"), "true");
+    assert.match(await page.locator(".leaflet-tooltip").innerText(), /12:31:00/);
+    await page.click("#liveClose");
+    await page.clock.fastForward(65000);
+    assert.equal(requests.length, loaded + 2, "closing the map stops updates");
     assert.deepEqual(errors, []);
     console.log("PASS: opt-in vehicle GPS, three response formats, Taipei time, expiry, filters, map and official fallback");
   } finally {

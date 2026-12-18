@@ -287,11 +287,17 @@ function reveal(target, focus = null) {
   target.scrollIntoView({ block: "start", behavior: "instant" });
 }
 function showDetail() {
+  if (window.TrashMap?.suspend()) {
+    $("mapToggle").setAttribute("aria-expanded", "false");
+    $("mapToggle").querySelector("span").textContent = t("回到地圖");
+  }
   const panel = $("detail"), bounds = panel.getBoundingClientRect();
   if (narrow() || bounds.top < 0 || bounds.top + 320 > innerHeight) reveal(panel, panel);
   else panel.focus({ preventScroll: true });
 }
 function resetSelection() {
+  // Starting another search while reading details must not reopen the previous map.
+  if (window.TrashMap?.suspended()) setMapOpen(false, false);
   if (selStop) {
     selStop = selectedData = null;
     $("detail").innerHTML = emptyDetail;
@@ -322,6 +328,11 @@ function returnToOrigin() {
   const from = originView?.from;
   if (originView) applyDistrict(originView.city, originView.village);
   if (from === "map" && !$("stopMap").hidden) {
+    if (window.TrashMap?.resume()) {
+      $("mapToggle").setAttribute("aria-expanded", "true");
+      $("mapToggle").querySelector("span").textContent = t("收起地圖");
+      return;
+    }
     const pin = $("stopMap").querySelector(".map-picked") || $("stopMap").querySelector(".stop-map-stage");
     reveal($("stopMap"), pin);
     return;
@@ -382,6 +393,7 @@ $("geoBtn").onclick = geoLocate;
 
 // ===== 定位找最近清運點（跨行政區）=====
 function showGeoMessage(message, openSite = false) {
+  window.TrashMap?.message(message);
   const box = $("geoMessage");
   box.replaceChildren(); box.hidden = false;
   const text = document.createElement("p"); text.textContent = message; box.append(text);
@@ -424,6 +436,7 @@ function geoLocate() {
   if (!navigator.geolocation) { showGeoMessage(t("此瀏覽器不支援定位，請改用行政區與路名查詢。")); return; }
   if (!cityNames.length) { showGeoMessage(t("資料還在載入，請稍候再試。")); return; }
   $("geoMessage").hidden = true;
+  window.TrashMap?.message(t("正在取得位置…"));
   setGeoLabel(t("正在取得位置…"));
   $("geoBtn").disabled = true;
   const request = ++geoVersion;
@@ -452,6 +465,7 @@ async function findNearby([la, lo], request, version, fromMap) {
   $("geoMessage").hidden = true;
   $("geoBtn").disabled = true;
   setGeoLabel(t("正在找附近的清運點…"));
+  window.TrashMap?.message(t("正在找附近的清運點…"));
   const results = await Promise.allSettled(cityNames.map(getCity));
   if (request !== geoVersion || version !== loadVersion) return;
   const cities = results.filter(r => r.status === "fulfilled").map(r => r.value);
@@ -485,14 +499,15 @@ async function findNearby([la, lo], request, version, fromMap) {
     showGeoMessage(t("最近的清運點在 {d} 外，你可能不在台北市。可改用行政區與路名查詢。", { d: fmtDist(nearest[0].d) }));
   }
   $("sortNext").checked = false;
-  setResultRows(nearest, "", [la, lo]);
-  if (!$("geoMessage").hidden) reveal($("geoMessage"));
-  else if (!$("stopMap").hidden) reveal($("stopMap"));
-  else if (narrow() || $("resultsTop").getBoundingClientRect().bottom + 150 > innerHeight) reveal($("resultsTop"));
+  setResultRows(nearest, "", [la, lo], !fromMap);
+  if ($("stopMap").hidden) {
+    if (!$("geoMessage").hidden) reveal($("geoMessage"));
+    else if (narrow() || $("resultsTop").getBoundingClientRect().bottom + 150 > innerHeight) reveal($("resultsTop"));
+  }
 }
 
 // 地圖只在使用者開啟時載入。街道圖磚由瀏覽器依可見範圍請求，定位座標不寫入網址或儲存空間。
-let mapAssets, mapCenter = null, mapVersion = 0;
+let mapAssets, mapCenter = null, mapVersion = 0, mapLocated = false;
 function mapFile(path) {
   return new Promise((resolve, reject) => {
     const css = path.split("?")[0].endsWith(".css");
@@ -505,8 +520,8 @@ function mapFile(path) {
 }
 function loadMapAssets() {
   if (!mapAssets) mapAssets = Promise.all([
-    window.L?.map || mapFile("assets/vendor/leaflet/leaflet.css"), mapFile("assets/map.css?v=b73f7d54cafd"),
-    (window.L?.map ? Promise.resolve() : mapFile("assets/vendor/leaflet/leaflet.js")).then(() => mapFile("assets/map.js?v=0af316bcfd18"))
+    mapFile("assets/map.css?v=881503c19887"), mapFile("assets/map.js?v=d392ed43bea4"),
+    mapFile("assets/streets.js?v=9c1602a94ce0").then(() => TrashStreets.load())
   ]).catch(error => { mapAssets = null; throw error; });
   return mapAssets;
 }
@@ -516,18 +531,17 @@ async function updateStopMap() {
   try {
     const all = !$("city").value && !$("q").value.trim() && !resultRows.length;
     const [_, results] = await Promise.all([loadMapAssets(), all ? Promise.allSettled(cityNames.map(getCity)) : []]);
-    if (version !== mapVersion) return;
+    if (version !== mapVersion || (region && !region.useful())) return;
     const rows = all ? results.filter(r => r.status === "fulfilled")
       .flatMap(({ value: data }) => data.groups.map(group => ({ data, group }))) : resultRows;
     if (all && !rows.length) throw new Error("offline");
     window.TrashMap.show({
-      container, rows, center: mapCenter, regionName: region?.name, lang: LANG, selectedStop: selStop,
-      getNext: ({ group }) => {
-        const now = tpeNow(), { stop, at } = nextGroupRun(group, now);
-        if (hasUnconfirmedSchedule(stop)) return t("收運項目待確認") + " · " + scheduleRange(stop);
-        return at ? dayLabel(at, now) + " " + scheduleRange(stop) : t("目前無收運資訊");
-      },
-      onSelect: ({ data, group }) => openResult(data, group.includes(selStop) ? selStop : nextGroupRun(group, tpeNow()).stop, "map"),
+      container, rows, center: mapCenter, located: mapLocated, regionName: region?.name, lang: LANG, selectedStop: selStop,
+      now: tpeNow, getRun: mapRun, getLater: laterStop, valid: (region || taipei).useful,
+      distance: (stop, center) => fmtDist(stopDistance(stop, ...center)),
+      onSelect: ({ data }, stop) => openResult(data, stop, "map"),
+      onLocate: geoPolicyBlocked() ? null : geoLocate,
+      geoNote: mapCenter && !$("geoMessage").hidden ? $("geoMessage").querySelector("p")?.textContent : "",
       onNearby: point => findNearby(point, ++geoVersion, loadVersion, true),
       onClose: () => {
         setMapOpen(false);
@@ -563,16 +577,25 @@ function setMapOpen(open, navigate = true) {
   $("mapToggle").querySelector("span").textContent = open ? t("收起地圖") : t("清運點地圖");
   $("stopMap").hidden = !open;
   if ($("returnLabel")) $("returnLabel").textContent = returnLabel();
-  if (!open) { mapVersion++; window.TrashMap?.hide(); return; }
+  if (!open) {
+    mapVersion++;
+    geoVersion++;
+    resetGeoBtn();
+    window.TrashMap?.hide();
+    return;
+  }
   const ready = updateStopMap();
   const request = mapVersion;
   const before = scrollY;
   ready.then(() => {
     if ($("stopMap").hidden || request !== mapVersion || Math.abs(scrollY - before) > 50) return;
-    reveal($("stopMap"), $("stopMap").querySelector(".stop-map-stage"));
+    if (!$("stopMap").querySelector("dialog[open]")) reveal($("stopMap"));
   });
 }
-$("mapToggle").onclick = () => setMapOpen($("stopMap").hidden);
+$("mapToggle").onclick = () => {
+  if (window.TrashMap?.suspended()) return backToResults();
+  setMapOpen($("stopMap").hidden);
+};
 
 // ===== 人在新北市時，改到本站的新北市頁（全台都在本站，不跳出去）=====
 // NTPC_SITE 仍供「新北快查」（assets/ntpc.js）使用
@@ -620,6 +643,55 @@ function nextGroupRun(group, now) {
     if (next && (!at || next < at)) { stop = s; at = next; }
   }
   return { stop, at };
+}
+
+// Map labels and detail links must refer to the same run, even at a multi-run stop.
+function mapRun(row, now, preferred) {
+  const chosen = preferred && nextOccur(preferred, null, pickupWindow(preferred), now);
+  const { stop, at } = chosen ? { stop: preferred, at: chosen } : nextGroupRun(row.group, now);
+  const clock = scheduleClock(stop);
+  if (!at) return { stop, label: hasUnconfirmedSchedule(stop)
+    ? t("收運項目待確認") + " · " + scheduleRange(stop) : t("目前無收運資訊") };
+  const active = at <= now && dwellMs(stop) > 0;
+  const minutes = active ? 0 : at > now ? Math.ceil((at - now) / 60000) : null;
+  const day = dayLabel(at, now), range = scheduleRange(stop);
+  return {
+    stop, at, clock, minutes, active, today: dayNum(at) === dayNum(now),
+    day, range, label: day + " " + range,
+    countdown: active ? t("表定停靠中") : minutes ? shortCountdown(at - now) : ""
+  };
+}
+
+// Check the entire district, not just the search hits. Never infer a vehicle from
+// nearby coordinates or compare a 24:xx run against a different service day.
+function laterStop({ data }, run, now) {
+  if (!run.at || hasUnconfirmedSchedule(run.stop)) return null;
+  const s = run.stop, origin = data.groupOf.get(s);
+  const offset = minuteOfService(s[2]);
+  const weekday = (run.at.getUTCDay() + 7 - Number(crossesMidnight(s))) % 7;
+  const available = TYPES.filter(type => s[type.idx][weekday] === "1");
+  const compatible = candidate => available.every(type => candidate[type.idx][weekday] === "1");
+  let following = null, adjacent = null, best = Infinity, ambiguous = false;
+  for (const candidate of data.stops) {
+    if (candidate === s || candidate[2] <= s[2]) continue;
+    const gap = minuteOfService(candidate[2]) - offset;
+    if (gap > 60 || !TYPES.some(type => candidate[type.idx][weekday] === "1") || candidate[10]) continue;
+    if (s[8] && candidate[8] === s[8]) {
+      if (!following || candidate[2] < following[2]) { following = candidate; ambiguous = false; }
+      else if (candidate[2] === following[2] && data.groupOf.get(candidate) !== data.groupOf.get(following)) ambiguous = true;
+    }
+    if (data.groupOf.get(candidate) === origin || !(candidate[3] > 0 && candidate[4] > 0) || !compatible(candidate)) continue;
+    const meters = stopDistance(candidate, s[4], s[3]);
+    if (meters <= 1000 && meters < best) { adjacent = candidate; best = meters; }
+  }
+  const same = !ambiguous && following && compatible(following) && following[3] > 0 && following[4] > 0 &&
+    data.groupOf.get(following) !== origin && stopDistance(following, s[4], s[3]) <= 1200;
+  const stop = same ? following : adjacent;
+  if (!stop) return null;
+  const row = { data, group: data.groupOf.get(stop) };
+  const next = mapRun(row, now, stop);
+  if (!next.at || next.at <= run.at || next.at - run.at > 3600000) return null;
+  return { row, run: next, kind: same ? (!region && /第\d+車/.test(s[8]) ? "vehicle" : "route") : "nearby" };
 }
 
 // ===== 常用清運點（⭐ 收藏多個，可命名，直接顯示倒數）=====
@@ -790,8 +862,9 @@ function markSelected() {
 }
 
 let resultRows = [], shownRows = [], resultHint = "", resultMinute = -1;
-function setResultRows(rows, hint = "", center = null) {
+function setResultRows(rows, hint = "", center = null, located = false) {
   mapCenter = center;
+  mapLocated = located;
   syncControls();
   resultRows = rows;
   resultHint = hint;

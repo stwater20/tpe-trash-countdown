@@ -22,6 +22,7 @@ async function main() {
     });
     await serveTaipeiStatus(page);
     let tiles = 0;
+    await page.route("https://vector.openstreetmap.org/**", route => route.abort());
     await page.route("https://tile.openstreetmap.org/**", route => {
       tiles++;
       return route.fulfill({ contentType: "image/svg+xml", body: '<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"/>' });
@@ -101,8 +102,11 @@ async function main() {
     await uncertainResult.waitFor();
     assert.match(await uncertainResult.innerText(), /星期二\.星期五[\s\S]*收運項目待確認[\s\S]*17:30–17:33/);
     await page.click("#mapToggle");
-    const uncertainPin = page.getByRole("button", { name: /貴族山莊101號.*收運項目待確認.*17:30–17:33/ });
+    const uncertainPin = page.locator(".stop-map-stage").getByRole("button", { name: /貴族山莊101號.*收運項目待確認.*17:30–17:33/ });
     await uncertainPin.click();
+    assert.match(await uncertainPin.innerText(), /待確認/);
+    assert(await page.locator(".map-later").isHidden());
+    await page.click(".map-details");
     const uncertainDetail = page.locator("#detail");
     assert.match(await uncertainDetail.locator(".sname").innerText(), /星期二\.星期五/);
     assert.match(await uncertainDetail.locator(".route").innerText(), /17:30–17:33/);

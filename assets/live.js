@@ -1,4 +1,4 @@
-// 車輛動態僅在使用者開啟或按更新時讀取，與表定班次、離線資料分開。
+// 車輛動態僅在使用者開啟、按更新或勾選自動更新時讀取，與表定班次、離線資料分開。
 (() => {
   const opener = document.getElementById("liveBtn");
   if (!opener) return;
@@ -67,7 +67,7 @@
       if (cars.has(car) && cars.get(car).time >= time) continue;
       const route = String(row.lineid ?? row.linid ?? "").trim();
       const location = String(row.location ?? "").trim();
-      cars.set(car, { car, route, location, time, point: [lat, lon], key: norm([car, route, location].join("|")) });
+      cars.set(car, { car, route, location, time, coords: [lat, lon], key: norm([car, route, location].join("|")) });
     }
     const empty = !rows.length ? "目前市府沒有提供車輛回報。"
       : outdated ? "最近的車輛回報已過期，暫不顯示位置。"
@@ -75,26 +75,17 @@
     return { cars: [...cars.values()].sort((a, b) => b.time - a.time), empty };
   }
 
-  const assetRoot = new URL("vendor/leaflet/", document.currentScript.src);
-  let ready;
-  function loadLeaflet() {
-    if (ready) return ready;
-    if (window.L?.map) return Promise.resolve(window.L);
-    function load(file) {
-      return new Promise((resolve, reject) => {
-        const css = file.endsWith(".css");
-        const tag = document.createElement(css ? "link" : "script");
-        const url = new URL(file, assetRoot);
-        if (css) { tag.rel = "stylesheet"; tag.href = url; }
-        else tag.src = url;
+  async function loadMap() {
+    if (!window.TrashStreets) {
+      await new Promise((resolve, reject) => {
+        const tag = document.createElement("script");
+        tag.src = "assets/streets.js?v=9c1602a94ce0";
         tag.onload = resolve;
-        tag.onerror = () => { tag.remove(); reject(new Error("Map unavailable")); };
+        tag.onerror = reject;
         document.head.append(tag);
       });
     }
-    ready = Promise.all([load("leaflet.css"), load("leaflet.js")]).then(() => window.L)
-      .catch(error => { ready = null; throw error; });
-    return ready;
+    return TrashStreets.load();
   }
 
   opener.addEventListener("click", () => {
@@ -106,7 +97,8 @@
       '<p id="liveHint"></p>',
       '<div class="live-tools"><input type="search" id="liveSearch" placeholder="搜尋車號、路線編號或地點" aria-label="搜尋車號、路線編號或地點" autocomplete="off" enterkeyhint="search">',
       '<button type="button" id="liveRefresh">更新</button></div>',
-      '<p id="liveStatus" role="status"></p>',
+      '<div class="live-controls"><p id="liveStatus" role="status"></p>',
+      '<label><input type="checkbox" id="liveWatch"> 每分鐘更新</label></div>',
       '<div id="liveMap" aria-label="車輛回報地圖" role="region" hidden></div>',
       '<p id="liveMapError" hidden>地圖暫時無法載入，仍可查看下方的回報清單。</p>',
       '<div id="liveList" role="region" aria-label="車輛回報清單"></div>',
@@ -125,57 +117,90 @@
     document.body.append(dialog);
     dialog.showModal();
 
-    let map, markers, controller, expiry, library;
+    const watch = get("liveWatch");
+    const truck = document.querySelector(".skyline .mini-truck");
+    let map, markers, controller, expiry, library, timer, observer;
     let cars = [], shown = [], selected = null;
-    const buttons = new Map(), pins = new Map();
+    const buttons = new Map();
     function removeMap() {
+      observer?.disconnect();
       map?.remove();
       map = markers = null;
       stage.hidden = true;
-      pins.clear();
+
     }
     function select(car, fromMap) {
       if (Date.now() >= car.time + maxAge) { expire(); return; }
-      const old = buttons.get(selected);
-      if (old) old.setAttribute("aria-pressed", "false");
-      pins.get(selected)?.closeTooltip().setStyle({ fillColor: "#276747" });
+      buttons.get(selected)?.setAttribute("aria-pressed", "false");
       selected = car;
       const button = buttons.get(car);
       button.setAttribute("aria-pressed", "true");
       if (fromMap) {
-        button.scrollIntoView({ block: "nearest" });
+        list.scrollTop += button.getBoundingClientRect().top - list.getBoundingClientRect().top - 1;
         button.focus({ preventScroll: true });
       }
       if (!map) return;
-      const label = document.createElement("strong");
-      label.textContent = car.car + " · " + clock(car.time);
-      pins.get(car).setStyle({ fillColor: "#b45815" }).bringToFront().bindTooltip(label, { direction: "top" });
-      map.setView(car.point, 16, { animate: false });
-      pins.get(car).openTooltip();
-      if (fromMap === false) stage.scrollIntoView({ block: "nearest" });
+      map.setView(car.coords, Math.max(map.getZoom(), 16), { animate: false });
+      if (!fromMap) stage.scrollIntoView({ block: "nearest" });
     }
-    function draw() {
+
+    function drawVehicles() {
+      if (!map || !shown.length) return;
+      markers.clearLayers();
+      for (const { group, position } of TrashStreets.groups(map, shown, 51, 46)) {
+        const picked = group.includes(selected);
+        const car = picked ? selected : group[0];
+        const cluster = group.length > 1 && !picked;
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = cluster ? "fleet-count" : "fleet-truck";
+        if (cluster) {
+          button.textContent = group.length + " 輛";
+          button.setAttribute("aria-label", button.textContent + "車，放大查看");
+        } else {
+          if (truck) button.append(truck.cloneNode(true));
+          else button.textContent = "車";
+          button.setAttribute("aria-label", car.car + " · 回報 " + clock(car.time));
+          button.setAttribute("aria-pressed", String(picked));
+        }
+        const pin = library.marker(picked ? car.coords : map.unproject(position), {
+          icon: library.divIcon({ html: button, className: "fleet-marker", iconSize: [46, 44] }),
+          keyboard: false, zIndexOffset: picked ? 500 : 0
+        }).addTo(markers);
+        if (picked) {
+          const label = document.createElement("strong");
+          label.textContent = car.car + " · " + clock(car.time);
+          pin.bindTooltip(label, { direction: "top", offset: [0, -18], permanent: true }).openTooltip();
+        }
+        button.onclick = e => {
+          e.stopPropagation();
+          if (cluster && map.getZoom() < map.getMaxZoom()) {
+            map.setView(pin.getLatLng(), Math.min(map.getZoom() + 2, map.getMaxZoom()), { animate: false });
+            stage.focus({ preventScroll: true });
+          } else select(car, true);
+        };
+      }
+    }
+    function draw(keepView = false) {
       if (!library || !shown.length || !dialog.open) return;
       stage.hidden = false;
       if (!map) {
-        map = library.map(stage, { scrollWheelZoom: false, zoomAnimation: false, fadeAnimation: false, zoomControl: false });
+        map = library.map(stage, {
+          scrollWheelZoom: false, zoomAnimation: false, fadeAnimation: false, zoomControl: false, maxZoom: 19, minZoom: 7
+        });
         library.control.zoom({ zoomInTitle: "放大地圖", zoomOutTitle: "縮小地圖" }).addTo(map);
-        library.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-          maxZoom: 19,
-          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'
-        }).on("tileerror", () => { get("liveMapError").hidden = false; }).addTo(map);
+        TrashStreets.add(map, failed => { get("liveMapError").hidden = !failed; });
         markers = library.layerGroup().addTo(map);
+        map.on("moveend", drawVehicles);
+        observer = new ResizeObserver(() => map?.invalidateSize({ animate: false }));
+        observer.observe(stage);
+        keepView = false;
       }
-      markers.clearLayers();
-      pins.clear();
-      for (const car of shown) {
-        const pin = library.circleMarker(car.point, {
-          color: "#fff", weight: 2, radius: 7, fillColor: "#276747", fillOpacity: 1
-        }).on("click", () => select(car, true)).addTo(markers);
-        pins.set(car, pin);
-      }
-      if (selected) select(selected);
-      else map.fitBounds(shown.map(car => car.point), { padding: [18, 18], maxZoom: 15, animate: false });
+      if (selected) {
+        if (keepView && map.getBounds().contains(selected.coords)) drawVehicles();
+        else map.setView(selected.coords, Math.max(map.getZoom() || 0, 16), { animate: false });
+      } else if (keepView) drawVehicles();
+      else map.fitBounds(shown.map(car => car.coords), { padding: [30, 40], maxZoom: 15, animate: false });
     }
     function summary() {
       list.hidden = !shown.length;
@@ -186,7 +211,7 @@
         status.textContent = "找不到符合的車輛，請試試部分車號或路名。";
       }
     }
-    function render() {
+    function render(keepView = false) {
       const terms = query.value.trim().split(/\s+/).map(norm);
       shown = cars.filter(car => terms.every(term => car.key.includes(term)));
       const visible = new Set(shown);
@@ -195,9 +220,9 @@
         button.hidden = !visible.has(car);
         button.setAttribute("aria-pressed", String(car === selected));
       }
-      list.scrollTop = 0;
+      if (!keepView) list.scrollTop = 0;
       summary();
-      draw();
+      draw(keepView);
     }
     function clear() {
       clearTimeout(expiry);
@@ -216,8 +241,6 @@
         const old = cars.pop();
         buttons.get(old).remove();
         buttons.delete(old);
-        if (pins.has(old)) markers.removeLayer(pins.get(old));
-        pins.delete(old);
         if (selected === old) selected = null;
       }
       if (!cars.length) {
@@ -230,13 +253,22 @@
       if (previousCount !== cars.length) {
         shown = shown.filter(car => buttons.has(car));
         summary();
+        drawVehicles();
       }
       expiry = setTimeout(expire, cars[cars.length - 1].time + maxAge - now);
     }
+    function schedule() {
+      clearTimeout(timer);
+      if (dialog.open && watch.checked && !document.hidden && !refresh.disabled) timer = setTimeout(update, 60000);
+    }
     async function update() {
-      clear();
-      refresh.disabled = query.disabled = true;
-      status.textContent = "正在讀取市府車輛回報…";
+      clearTimeout(timer);
+      if (!dialog.open || refresh.disabled) return;
+      refresh.disabled = true;
+      if (!cars.length) {
+        query.disabled = true;
+        status.textContent = "正在讀取市府車輛回報…";
+      }
       controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), 12000);
       try {
@@ -246,8 +278,13 @@
         if (!response.ok) throw new Error("Feed unavailable");
         const payload = parse(await response.json());
         if (!dialog.open) return;
+        if (!payload.cars.length) { clear(); status.textContent = payload.empty; return; }
+        const previous = selected?.car, keepView = !!map, offset = list.scrollTop;
+        const focused = list.contains(document.activeElement);
+        buttons.clear();
+        list.replaceChildren();
         cars = payload.cars;
-        if (!cars.length) { status.textContent = payload.empty; return; }
+        selected = cars.find(c => c.car === previous) || null;
         for (const car of cars) {
           const button = document.createElement("button");
           button.type = "button";
@@ -260,10 +297,12 @@
           buttons.set(car, button);
           list.append(button);
         }
-        render();
+        render(keepView);
+        if (keepView) list.scrollTop = offset;
+        if (focused) (buttons.get(selected) || query).focus({ preventScroll: true });
         expire();
         if (!library) {
-          loadLeaflet().then(L => { library = L; draw(); }).catch(() => {
+          loadMap().then(L => { library = L; draw(); }).catch(() => {
             if (dialog.open && cars.length) { removeMap(); get("liveMapError").hidden = false; }
           });
         }
@@ -274,9 +313,11 @@
         clearTimeout(timeout);
         refresh.disabled = false;
         query.disabled = !cars.length;
+        schedule();
       }
     }
-    query.addEventListener("input", render);
+    query.addEventListener("input", () => render());
+    watch.addEventListener("change", schedule);
     query.addEventListener("keydown", event => {
       if (!event.isComposing && event.key === "Enter" && shown.length) {
         event.preventDefault();
@@ -290,9 +331,10 @@
     });
     refresh.addEventListener("click", update);
     get("liveClose").addEventListener("click", () => dialog.close());
-    const resume = () => { if (!document.hidden && cars.length) expire(); };
+    const resume = () => { if (!document.hidden && cars.length) expire(); schedule(); };
     document.addEventListener("visibilitychange", resume);
     dialog.addEventListener("close", () => {
+      clearTimeout(timer);
       controller?.abort();
       document.removeEventListener("visibilitychange", resume);
       clear();
