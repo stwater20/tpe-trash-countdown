@@ -31,7 +31,7 @@ async function main() {
       assert(await tools.isVisible());
       assert(await tools.evaluate(a => a.target === "_blank" && a.relList.contains("noreferrer")));
       if (await page.locator("#q").count()) {
-        const coffee = page.locator('a[href="https://ko-fi.com/stwater20"]');
+        const coffee = page.locator('a[href="https://sectools.tw/support"]');
         assert(await coffee.isVisible(), path);
         assert(await coffee.evaluate(a => a.target === "_blank" && a.relList.contains("noreferrer")));
         assert((await coffee.boundingBox()).height >= 44, path);

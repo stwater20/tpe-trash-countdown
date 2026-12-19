@@ -129,9 +129,9 @@ select,input[type=search] { min-width:0; width:100%; border:1px solid #cbd8cb; b
 .sbtn:hover { color:var(--green); border-color:#c9d6c6; }
 .sbtn.gh { width:auto; padding:0 12px; font-size:12px; }
 .sbtn.gh .ic { width:16px; height:16px; }
-.coffee-link { padding:10px 18px; gap:8px; background:#ffdd00; color:#202419; font-size:15px; line-height:1.4; }
-.coffee-link .ic { width:20px; height:20px; }
-.coffee-link:hover { background:#ffcf00; text-decoration:underline; text-underline-offset:3px; }
+.coffee-link { padding:8px; gap:6px; background:transparent; color:inherit; font-weight:500; font-size:14px; line-height:1.4; }
+.coffee-link .ic { width:16px; height:16px; }
+.coffee-link:hover { text-decoration:underline; text-underline-offset:3px; }
 @media(max-width:1060px) {
   .share-site { flex-direction:column; text-align:center; gap:14px; }
   .site-links { margin-left:0; flex-wrap:wrap; gap:10px; }
