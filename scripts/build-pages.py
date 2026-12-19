@@ -754,6 +754,8 @@ def build_lang_pages():
             return d[k]
 
         head, body, script = src[:src.index("<body>")], src[src.index("<body>"):script_at], src[script_at:]
+        if lang == "en":
+            body = body.replace("https://sectools.tw/support", "https://sectools.tw/en/support")
         url = f"{SITE}{lang}/"
         head = head.replace('<html lang="zh-Hant-TW">', f'<html lang="{meta["html_lang"]}">', 1)
         head = head.replace('<meta charset="UTF-8">', '<meta charset="UTF-8">\n<base href="../">', 1)
