@@ -198,11 +198,12 @@
   }
   // Bin in world pixels so panning doesn't reshuffle every stop. Merge labels
   // straddling adjacent cells before allocating Leaflet markers or DOM buttons.
-  function groups(map, points, width = 74, height = 55) {
+  function groups(map, points, width = 74, height = 55, place) {
     const bounds = map.getBounds(), cells = new Map(), visible = [];
     for (const point of points) {
       if (!bounds.contains(point.coords)) continue;
-      const pos = map.project(point.coords);
+      const projected = map.project(point.coords);
+      const pos = place ? place(projected) : projected;
       const key = Math.floor(pos.x / width) + ":" + Math.floor(pos.y / height);
       let cell = cells.get(key);
       if (!cell) {

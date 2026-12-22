@@ -79,7 +79,7 @@
     if (!window.TrashStreets) {
       await new Promise((resolve, reject) => {
         const tag = document.createElement("script");
-        tag.src = "assets/streets.js?v=9c1602a94ce0";
+        tag.src = "assets/streets.js?v=c7ff5ea81ee8";
         tag.onload = resolve;
         tag.onerror = reject;
         document.head.append(tag);

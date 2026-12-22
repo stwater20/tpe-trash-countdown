@@ -59,9 +59,11 @@
 
 ### 清運點地圖與車輛位置
 
-在[台北](https://tpe-trash-countdown.sectools.tw/?map=1)、[新北](https://tpe-trash-countdown.sectools.tw/new-taipei/?map=1)、[宜蘭](https://tpe-trash-countdown.sectools.tw/yilan/?map=1)和[台南](https://tpe-trash-countdown.sectools.tw/tainan/?map=1)可開啟全螢幕地圖。拖到想查的街區按「搜尋這一帶」，或用定位找最近的 20 個地點。距離為直線估算，過橋、繞路和等紅燈都要另外留時間。
+在[台北](https://tpe-trash-countdown.sectools.tw/?map=1)、[新北](https://tpe-trash-countdown.sectools.tw/new-taipei/?map=1)、[宜蘭](https://tpe-trash-countdown.sectools.tw/yilan/?map=1)和[台南](https://tpe-trash-countdown.sectools.tw/tainan/?map=1)可開啟清運點地圖。拖到想查的街區按「搜尋這一帶」，或按「定位找附近」。首頁會列出最近的 20 站，地圖則會隨拖曳和縮放更新可見範圍內的站點。距離為直線估算，過橋、繞路和等紅燈都要另外留時間。
 
-- 點「幾站」放大，點站牌比較表定時間。可篩選 15、30 或 60 分鐘內的班次，也可切換表定時刻。按「完整班表」才進入詳情，返回地圖會保留視角。
+- 在地圖旁的清單切換「距離最近」或「時間最早」，手機可按「展開清單」。清單每次顯示 20 站，點「顯示更多站點」可繼續比較。
+- 點站數放大，點站牌或清單上的地址預覽班次。「回到清單」會保留原本的地圖視角和閱讀位置。按「完整班表」可看整週時刻。
+- 可篩選 15、30 或 60 分鐘內的班次，也可切換表定時刻。畫面內沒有符合條件的站點時，可直接選取離地圖中心最近的符合站點。
 - 「同車下一站」依台北同一行政區、服務日、路線與車次的表定順序判斷。其他縣市顯示「同線下一站」。無法確認下一站時，會在同區找一小時內、直線一公里內且能收相同項目的其他班次。沒有符合的資料就不推薦。
 - 地圖上的倒數依據已核對的班表。資料過期、檢查失敗或收運項目不明時，暫停相關倒數和推薦。
 

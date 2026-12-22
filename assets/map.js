@@ -7,11 +7,13 @@
       selected: "已選", next: "下一班",
       schedule: "表定清運點，未提供車輛即時位置。",
       title: "台北倒垃圾", locate: "定位找附近", all: "全部", spans: ["15 分內", "30 分內", "1 小時內"],
-      filter: "表定開始時間", clock: "看時刻", minutes: "看倒數", unit: "分", stops: "站",
+      filter: "表定開始時間", clock: "看時刻", minutes: "看倒數", unit: "分後", stops: "站",
       scheduled: "表定", now: "停靠中", check: "待確認", details: "完整班表", vehicle: "同車下一站",
       route: "同線下一站", nearby: "附近稍晚班次", straight: "直線約", center: "距選點", you: "你", picked: "選點",
-      help: "點站數放大，選站牌看時間。拖曳地圖後可搜尋這一帶。",
-      start: "想去哪裡倒垃圾？", none: "這段時間沒有符合的班次", outside: "這個畫面沒有符合的站點",
+      help: "點站數放大，或從清單選站", count: n => "地圖內 " + n + " 站",
+      nearest: "距離最近", earliest: "時間最早", sort: "清運點排序", more: "顯示更多站點",
+      expand: "展開清單", list: "回到清單", fromMap: "距中心", fromYou: "距你",
+      none: "這段時間沒有班次", outside: "這裡沒有符合的站點",
       paused: "班表尚未確認，倒數已暫停。", reset: "查看全部站點", back: "回到地圖",
       privacy: "OpenStreetMap 會收到地圖瀏覽範圍。",
       failed: "街道底圖暫時無法載入，可切換到清單查看班次。", retry: "重新載入底圖",
@@ -25,8 +27,10 @@
       title: "Taipei", locate: "Locate me", all: "All", spans: ["15 min", "30 min", "1 hr"], filter: "Scheduled times",
       clock: "Times", minutes: "Minutes", unit: "m", stops: "stops", scheduled: "Schedule", now: "Now", check: "Check",
       details: "Timetable", vehicle: "Next stop", route: "Next on route", nearby: "Later nearby", straight: "Direct", center: "From pin",
-      you: "You", picked: "Pin", help: "Tap a count to zoom in or a sign for times. Drag to search another area.",
-      start: "Find a pickup", none: "No pickups in this time range", outside: "No matching stops in view",
+      you: "You", picked: "Pin", help: "Tap a count to zoom or pick a stop below.", count: n => n === "1" ? "1 stop in view" : n + " stops in view",
+      nearest: "Nearest", earliest: "Earliest", sort: "Sort stops", more: "Show more stops",
+      expand: "Full list", list: "Back to list", fromMap: "From center", fromYou: "From you",
+      none: "No pickups in this time range", outside: "No matching stops in view",
       paused: "Unverified schedule. Countdown paused.", reset: "Show all stops", back: "Back to map",
       privacy: "OpenStreetMap receives the visible map area.",
       failed: "Street map unavailable. Switch to the list to see pickup times.", retry: "Retry map",
@@ -40,8 +44,10 @@
       title: "Đài Bắc", locate: "Định vị", all: "Tất cả", spans: ["15 phút", "30 phút", "1 giờ"], filter: "Giờ thu gom",
       clock: "Giờ", minutes: "Đếm ngược", unit: "ph", stops: "điểm", scheduled: "Lịch", now: "Đang dừng", check: "Chờ",
       details: "Xem lịch", vehicle: "Điểm kế tiếp", route: "Cùng tuyến", nearby: "Muộn hơn", straight: "Đường thẳng", center: "Từ ghim",
-      you: "Bạn", picked: "Ghim", help: "Chạm vào số điểm để phóng to, biển để xem giờ. Kéo bản đồ để tìm quanh đây.",
-      start: "Chọn điểm thu gom", none: "Không có xe trong thời gian này", outside: "Không có điểm nào trong khung nhìn",
+      you: "Bạn", picked: "Ghim", help: "Chạm vào số để phóng to hoặc chọn điểm bên dưới.", count: n => n + " điểm trên bản đồ",
+      nearest: "Gần nhất", earliest: "Sớm nhất", sort: "Sắp xếp", more: "Xem thêm điểm",
+      expand: "Mở rộng", list: "Danh sách", fromMap: "Từ tâm", fromYou: "Cách bạn",
+      none: "Không có xe trong thời gian này", outside: "Không có điểm nào trong khung nhìn",
       paused: "Chưa xác minh lịch. Tạm dừng đếm ngược.", reset: "Xem tất cả", back: "Về bản đồ",
       privacy: "OpenStreetMap nhận thông tin khu vực đang xem.",
       failed: "Không tải được bản đồ đường phố. Hãy xem lịch trong danh sách.", retry: "Tải lại bản đồ",
@@ -55,8 +61,10 @@
       title: "Taipei", locate: "Lokasi saya", all: "Semua", spans: ["15 mnt", "30 mnt", "1 jam"], filter: "Jadwal pengangkutan",
       clock: "Waktu", minutes: "Hitung", unit: "mnt", stops: "titik", scheduled: "Jadwal", now: "Berhenti", check: "Cek",
       details: "Jadwal", vehicle: "Titik berikutnya", route: "Satu rute", nearby: "Lebih sore", straight: "Garis lurus", center: "Dari pin",
-      you: "Anda", picked: "Pin", help: "Pilih jumlah titik untuk memperbesar atau tanda untuk melihat waktu. Geser untuk mencari di sekitar.",
-      start: "Cari titik pengangkutan", none: "Tidak ada jadwal dalam rentang ini", outside: "Tidak ada titik di tampilan ini",
+      you: "Anda", picked: "Pin", help: "Ketuk angka untuk memperbesar atau pilih titik di bawah.", count: n => n + " titik di peta",
+      nearest: "Terdekat", earliest: "Paling awal", sort: "Urutkan titik", more: "Tampilkan lainnya",
+      expand: "Daftar", list: "Ke daftar", fromMap: "Dari tengah", fromYou: "Jarak Anda",
+      none: "Tidak ada jadwal dalam rentang ini", outside: "Tidak ada titik di tampilan ini",
       paused: "Jadwal belum diverifikasi. Hitung mundur dijeda.", reset: "Lihat semua", back: "Kembali ke peta",
       privacy: "OpenStreetMap menerima area peta yang dilihat.",
       failed: "Peta jalan tidak tersedia. Buka daftar untuk melihat jadwal.", retry: "Muat ulang peta",
@@ -75,6 +83,7 @@
 
   const setText = (node, value) => { if (node.textContent !== value) node.textContent = value; };
   const briefName = name => name.replace(/^臺北市[^區]+區/, "").replace(/([街路]) *(\d+) +巷/g, "$1$2巷");
+  const shortDay = run => run.day?.split("（")[0] || "";
   function tool(name, label, path, text) {
     const b = element("button", name);
     b.title = label;
@@ -97,7 +106,7 @@
   function show({ container, rows, center, located, onSelect, onNearby, onClose, onLocate, geoNote, lang,
     selectedStop, now, getRun, getLater, distance, valid, regionName }) {
     const prev = active?.container === container ? active : null;
-    const settings = { span: prev?.settings.span || 0, clock: !!prev?.settings.clock };
+    const settings = { span: prev?.settings.span || 0, clock: !!prev?.settings.clock, byTime: !!prev?.settings.byTime };
     hide();
     const copy = regionName ? { ...labels.zh, map: regionName + "清運點地圖",
       title: regionName.slice(0, -1) + "倒垃圾" } : labels[lang] || labels.zh;
@@ -126,9 +135,11 @@
     dialog.setAttribute("aria-label", copy.map);
     const tools = element("div", "stop-map-actions");
     tools.append(element("h2", "map-title", copy.title));
+    const filters = element("div", "map-filters");
+    tools.append(filters);
     const fit = tool("map-fit", copy.fit, '<path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/>');
     if (onNearby) {
-      const near = element("button", "map-near", copy.near);
+      const near = tool("map-near", copy.near, '<circle cx="10" cy="10" r="6.5"/><path d="m15 15 5.5 5.5"/>', true);
       near.onclick = () => { const { lat, lng } = map.getCenter(); onNearby([lat, lng]); };
       tools.append(near);
     }
@@ -141,7 +152,6 @@
     close.onclick = onClose || hide;
     tools.append(fit, close);
 
-    const filters = element("div", "map-filters");
     const ranges = element("div", "map-ranges");
     ranges.setAttribute("role", "group");
     ranges.setAttribute("aria-label", copy.filter);
@@ -188,27 +198,54 @@
     const art = document.querySelector(".hero-art svg.truck-art")?.cloneNode(true);
     const guide = element("div", "map-guide");
     const headline = element("strong", "map-headline");
-    const tip = element("p", "map-tip");
+    const tip = element("p", "map-tip", copy.help);
     guide.append(headline, tip);
-    info.append(summary, guide);
+    const listIcon = '<path d="M8 6h13M8 12h13M8 18h13M3 6h.5M3 12h.5M3 18h.5"/>';
+    const backToList = tool("map-list-back", copy.list, listIcon, true);
+    const preview = element("div", "map-preview");
+    preview.append(backToList, summary);
+    info.append(preview, guide);
     if (art) info.append(art);
     const actions = element("div", "map-sheet-actions");
     const details = element("button", "map-details", copy.details);
     const later = element("button", "map-later");
     later.append(element("span", ""), element("b", ""), element("small", ""));
+    const jump = element("button", "map-jump");
+    jump.append(element("span", ""), element("b", ""), element("small", ""));
     const reset = element("button", "map-reset", copy.reset);
-    reset.onclick = () => { settings.span = 0; refresh(true); fitResults(); };
-    actions.append(later, details, reset);
+    reset.onclick = () => {
+      if (settings.span) { settings.span = 0; refresh(true); }
+      if (!visible.size) fitResults();
+      stage.focus({ preventScroll: true });
+    };
+    actions.append(later, details, jump, reset);
+
+    const browse = element("div", "map-browse");
+    const sort = element("div", "map-sort");
+    sort.setAttribute("role", "group");
+    sort.setAttribute("aria-label", copy.sort);
+    const nearest = tool("map-nearest", copy.nearest, '<path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.5"/>', true);
+    const earliest = tool("map-earliest", copy.earliest, '<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>', true);
+    nearest.onclick = () => { settings.byTime = false; renderList(true); };
+    earliest.onclick = () => { settings.byTime = true; renderList(true); };
+    const expand = tool("map-expand", copy.expand, listIcon, true);
+    expand.setAttribute("aria-controls", "map-results");
+    expand.onclick = () => setExpanded(!dialog.classList.contains("list-open"));
+    sort.append(nearest, earliest, expand);
+    const results = element("div", "map-results");
+    results.id = "map-results";
+    const more = element("button", "map-more", copy.more);
+    browse.append(sort, results);
     const help = element("p", "stop-map-help");
     help.id = "stop-map-instructions";
     help.append(element("strong", "", copy.schedule), " ", element("span", "stop-map-privacy", copy.privacy));
-    sheet.append(info, actions, help);
-    dialog.append(tools, filters, frame, sheet);
+    sheet.append(info, actions, browse, help);
+    dialog.append(tools, frame, sheet);
     container.replaceChildren(dialog);
     dialog.showModal();
 
     const map = L.map(stage, {
-      zoomControl: false, scrollWheelZoom: false, minZoom: regionName ? 7 : 10, maxZoom: 19,
+      zoomControl: false, scrollWheelZoom: true, minZoom: regionName ? 7 : 10, maxZoom: 19,
       maxBounds: regionName ? [[21, 118], [27, 123]] : [[24.88, 121.36], [25.26, 121.75]], maxBoundsViscosity: 1,
       zoomAnimation: false, fadeAnimation: false, markerZoomAnimation: false
     });
@@ -226,9 +263,18 @@
       (stage.querySelector(".map-picked") || stage).focus({ preventScroll: true });
       return true;
     };
+    function setExpanded(expanded) {
+      dialog.classList.toggle("list-open", expanded);
+      expand.setAttribute("aria-expanded", String(expanded));
+      expand.title = expanded ? copy.back : copy.expand;
+      expand.setAttribute("aria-label", expand.title);
+      setText(expand.lastChild, expand.title);
+    }
+    setExpanded(false);
     dialog.oncancel = e => {
       e.preventDefault();
       if (!choices.hidden) choices.querySelector(".map-close").click();
+      else if (dialog.classList.contains("list-open")) { setExpanded(false); expand.focus(); }
       else close.click();
     };
     dialog.onclick = e => {
@@ -238,12 +284,15 @@
     };
     const hasCenter = Array.isArray(center) && center.length === 2 && center.every(Number.isFinite)
       && map.options.maxBounds.contains(center);
-    const bounds = L.latLngBounds(points.map(p => p.coords));
-    if (hasCenter) bounds.extend(center);
-    const fitResults = () => map.fitBounds(bounds, { padding: [44, 52], maxZoom: 17, animate: false });
+    const fitArea = bounds => map.fitBounds(bounds, { padding: [44, 52], maxZoom: 18, animate: false });
+    const fitResults = () => {
+      setExpanded(false);
+      fitArea(L.latLngBounds((filtered.length ? filtered : points).map(p => p.coords)));
+    };
     const findPoint = stop => stop && points.find(p => p.row.group.includes(stop));
     const initial = findPoint(selectedStop);
-    let selected = initial || (hasCenter || points.length === 1 ? points[0] : null);
+    let selected = initial || (points.length === 1 ? points[0] : null);
+    let filtered = points;
     let suggestion = null, current = now();
     let preferred = initial ? getRun(initial.row, current, selectedStop) : null;
     const runs = new Map();
@@ -259,9 +308,13 @@
       return runs.get(point);
     }
     const allowed = point => !settings.span || (runOf(point).minutes != null && runOf(point).minutes <= settings.span);
-    if (hasCenter && points[0].row.d < 300) map.setView(center, 16);
-    else if (selected && !hasCenter) map.setView(selected.coords, 17);
-    else fitResults();
+    if (selected) map.setView(selected.coords, 18);
+    else if (hasCenter) {
+      // Frame a walkable block in dense districts, but include the closest
+      // stops in areas with sparse coverage. Rows are ordered by distance.
+      const nearby = points.slice(0, 8);
+      fitArea(L.latLngBounds(nearby.map(p => p.coords)).extend(center));
+    } else fitResults();
     fit.onclick = fitResults;
     L.control.zoom({ position: "bottomleft", zoomInTitle: copy.zoomIn, zoomOutTitle: copy.zoomOut }).addTo(map);
     retry.onclick = TrashStreets.add(map, failed => { notice.hidden = !failed; });
@@ -282,23 +335,44 @@
     }
     const markers = L.layerGroup().addTo(map);
     const visible = new Map(), choiceTimes = new Map();
-    let filtered = points;
     function hideChoices() {
       choices.hidden = true;
       choices.replaceChildren();
       choiceTimes.clear();
     }
-    function choose(point, run) {
+    const batch = 20;
+    let limit = batch, overview = null;
+    const entries = new Map();
+    function choose(point, run, fromList = false) {
+      if (!selected || (fromList && !overview)) {
+        overview = { center: map.getCenter(), zoom: map.getZoom(), expanded: dialog.classList.contains("list-open"),
+          top: results.scrollTop, limit, point: fromList ? point : null };
+      }
+      setExpanded(false);
       hideChoices();
       selected = point;
       preferred = run || null;
       refresh(!!run);
-      if (run) {
+      if (fromList) {
+        const zoom = map.getZoom() >= 18 && point.marker?.matches(".map-cluster") ? 19 : 18;
+        map.setView(point.coords, Math.max(zoom, map.getZoom()), { animate: false });
+        details.focus({ preventScroll: true });
+      } else if (run) {
         const pos = map.latLngToContainerPoint(point.coords), size = map.getSize();
         if (map.getZoom() < 17 || pos.x < 44 || pos.y < 65 || pos.x > size.x - 44 || pos.y > size.y - 35)
           map.setView(point.coords, Math.max(map.getZoom(), 17), { animate: false });
       }
     }
+    backToList.onclick = () => {
+      const previous = overview;
+      overview = selected = preferred = null;
+      if (previous) map.setView(previous.center, previous.zoom, { animate: false });
+      limit = previous?.limit || batch;
+      refresh();
+      setExpanded(!!previous?.expanded && !!visible.size && expand.offsetWidth > 0);
+      results.scrollTop = previous?.top || 0;
+      (entries.get(previous?.point) || (browse.hidden ? stage : nearest)).focus({ preventScroll: true });
+    };
     summary.onclick = details.onclick = () => {
       if (!selected) return;
       const run = runOf(selected);
@@ -310,17 +384,112 @@
       const fresh = getRun(row, now(), run.stop);
       if (!fresh.at || +fresh.at !== +run.at) { refresh(true); return; }
       const point = addPoint(row);
-      bounds.extend(point.coords);
       if (settings.span && fresh.minutes > settings.span) settings.span = [30, 60].find(n => n >= fresh.minutes) || 0;
       choose(point, fresh);
       if (later.hidden) details.focus({ preventScroll: true });
     };
-    function renderSheet() {
+    // Only the visible stops are ranked. Bind rows to points so a clock tick
+    // won't discard focus or the user's place in a long, scrolled list.
+    function entryFor(point) {
+      const button = element("button", "map-entry");
+      const when = element("span", "map-when");
+      when.append(element("b", ""), element("small", ""));
+      const where = element("span", "map-where");
+      where.append(element("strong", ""), element("small", ""));
+      button.append(when, where);
+      button.onclick = () => choose(point, null, true);
+      button.onmouseenter = button.onfocus = () => point.marker?.classList.add("map-highlight");
+      button.onmouseleave = button.onblur = () => point.marker?.classList.remove("map-highlight");
+      return button;
+    }
+    function renderList(resetList = false) {
+      nearest.setAttribute("aria-pressed", String(!settings.byTime));
+      earliest.setAttribute("aria-pressed", String(settings.byTime));
+      earliest.disabled = !valid();
+      if (resetList) {
+        limit = batch;
+        results.scrollTop = 0;
+      }
+      const middle = map.getCenter();
+      const origin = hasCenter ? center : [middle.lat, middle.lng];
+      const prefix = hasCenter ? (located ? copy.fromYou : copy.center) : copy.fromMap;
+      const ranked = [];
+      for (const { group } of visible.values()) {
+        for (const point of group) {
+          const meters = hasCenter && point.row.d != null ? point.row.d : map.distance(origin, point.coords);
+          const at = settings.byTime ? runOf(point).at?.getTime() ?? Infinity : 0;
+          ranked.push({ point, meters, at });
+        }
+      }
+      ranked.sort((a, b) => a.at - b.at || a.meters - b.meters);
+      const page = ranked.slice(0, limit);
+      const shown = new Set(page.map(({ point }) => point));
+      for (const [point, button] of entries) {
+        if (shown.has(point)) continue;
+        button.remove();
+        entries.delete(point);
+      }
+      for (const [i, { point }] of page.entries()) {
+        const run = runOf(point);
+        const button = entries.get(point) || entryFor(point);
+        entries.set(point, button);
+        const when = button.firstChild, where = button.lastChild;
+        const soon = !settings.clock && run.minutes > 0 && run.minutes <= 60;
+        setText(when.firstChild, run.at ? run.clock : copy.check);
+        setText(when.lastChild, run.active ? copy.now : soon ? run.minutes + " " + copy.unit : shortDay(run));
+        when.classList.toggle("soon", !!run.active || (run.minutes > 0 && run.minutes <= 15));
+        when.classList.toggle("future", !run.today || !run.at);
+        setText(where.firstChild, briefName(nameOf(point)));
+        const distLabel = distance ? prefix + " " + distance(point.stop, origin) : "";
+        setText(where.lastChild, [point.row.data?.city, distLabel].filter(Boolean).join(" · "));
+        button.title = [nameOf(point), run.label, where.lastChild.textContent].filter(Boolean).join(" · ");
+        button.setAttribute("aria-label", button.title);
+        if (point === selected) button.setAttribute("aria-current", "location");
+        else button.removeAttribute("aria-current");
+        if (results.children[i] !== button) results.insertBefore(button, results.children[i] || null);
+      }
+      if (ranked.length <= limit) more.remove();
+      else if (!more.isConnected) results.append(more);
+      return ranked.length;
+    }
+    more.onclick = () => {
+      const index = limit;
+      limit += batch;
+      renderList();
+      results.children[index]?.focus({ preventScroll: true });
+    };
+    // A time filter can leave the current block empty. Offer the nearest
+    // matching stop to the viewport without changing the filter or panning.
+    function offerClosest() {
+      const middle = map.getCenter();
+      let closest, best = Infinity;
+      for (const point of filtered) {
+        const meters = middle.distanceTo(point.coords);
+        if (meters < best) { closest = point; best = meters; }
+      }
+      if (!closest) return;
+      const run = runOf(closest);
+      const from = distance ? copy.fromMap + " " + distance(closest.stop, [middle.lat, middle.lng]) : copy.nearest;
+      setText(jump.firstChild, from);
+      setText(jump.children[1], run.at ? run.clock : copy.check);
+      setText(jump.lastChild, briefName(nameOf(closest)));
+      jump.title = [from, nameOf(closest), run.label].join(" · ");
+      jump.setAttribute("aria-label", jump.title);
+      jump.onclick = () => choose(closest, null, true);
+      jump.hidden = false;
+    }
+    function renderSheet(resetList = false) {
       const empty = !filtered.length || !visible.size;
       const picked = !!selected;
-      summary.hidden = details.hidden = !picked;
+      sheet.classList.toggle("has-preview", picked);
+      sheet.classList.toggle("no-stops", !picked && empty);
+      preview.hidden = details.hidden = !picked;
       guide.hidden = picked;
+      browse.hidden = empty;
+      if (empty) setExpanded(false);
+      const count = renderList(resetList);
       reset.hidden = picked || !empty;
+      jump.hidden = true;
       suggestion = null;
       if (picked) {
         const run = runOf(selected);
@@ -334,8 +503,10 @@
         summary.setAttribute("aria-label", [copy.selected, nameOf(selected), copy.next, run.label, copy.details].join(" · "));
         suggestion = getLater?.(selected.row, run, current);
       } else {
-        setText(headline, !filtered.length ? copy.none : empty ? copy.outside : copy.start);
-        setText(tip, copy.help);
+        setText(headline, !filtered.length ? copy.none : empty ? copy.outside : copy.count(count.toLocaleString()));
+        if (empty && filtered.length && valid()) offerClosest();
+        tip.hidden = empty;
+        setText(reset, settings.span ? copy.reset : copy.fit);
       }
       later.hidden = !suggestion;
       if (suggestion) {
@@ -364,7 +535,7 @@
           b.classList.toggle("map-future", !run.today || !run.at);
           b.classList.toggle("map-active", !!run.active);
           b.lastChild.hidden = !run.at || run.today || minutes;
-          setText(b.lastChild, !b.lastChild.hidden ? run.day : "");
+          setText(b.lastChild, !b.lastChild.hidden ? shortDay(run) : "");
           label = nameOf(point) + " · " + run.label;
         } else {
           label = group.length + " " + copy.group + " · " + (chooseGroup ? copy.choose : copy.zoomIn);
@@ -380,6 +551,7 @@
       runs.clear();
       if (!valid()) {
         settings.span = 0;
+        settings.byTime = false;
         active.message(copy.paused);
       }
       for (const [button, span] of buttons) {
@@ -393,7 +565,7 @@
       const next = settings.span ? points.filter(allowed) : points;
       const changed = next.length !== filtered.length || next.some((p, i) => filtered[i] !== p);
       filtered = next;
-      if (selected && !allowed(selected)) { preferred = selected = null; }
+      if (selected && !allowed(selected)) { overview = preferred = selected = null; }
       if (rebuild || changed) draw();
       else { labelPins(); renderSheet(); }
     }
@@ -418,16 +590,35 @@
     }
     function draw() {
       const hadFocus = stage.querySelector(".map-marker:focus-within") || choices.contains(document.activeElement);
+      for (const { group } of visible.values()) for (const point of group) point.marker = null;
       markers.clearLayers();
       visible.clear();
       hideChoices();
-      for (const { group, position } of TrashStreets.groups(map, filtered)) {
+      // Keep labels tappable at the edges, clear of the zoom control and
+      // attribution. Bin the adjusted labels, never change the stop coordinates.
+      const { min, max } = map.getPixelBounds();
+      const creditWidth = map.attributionControl.getContainer().offsetWidth;
+      const place = pos => {
+        const x = Math.max(min.x + 37, Math.min(pos.x, max.x - 37));
+        const margin = x < min.x + 82 ? 83 : x > max.x - creditWidth - 36 ? 28 : 10;
+        return L.point(x, Math.max(min.y + 48, Math.min(pos.y, max.y - margin)));
+      };
+      for (const { group, position } of TrashStreets.groups(map, filtered, 74, 55, place)) {
         const multiple = group.length > 1;
         const chooseGroup = multiple && (map.getZoom() === map.getMaxZoom() || group.every(p =>
           p.coords[0] === group[0].coords[0] && p.coords[1] === group[0].coords[1]));
         const b = element("button", multiple ? "map-cluster" : "map-pin");
+        for (const point of group) point.marker = b;
         if (multiple) b.append(element("b", "", String(group.length)), element("small", "", copy.stops));
-        else b.append(element("b", ""), element("small", ""));
+        else {
+          b.append(element("b", ""), element("small", ""));
+          const offset = map.project(group[0].coords).subtract(position);
+          if (offset.x || offset.y) {
+            b.classList.add("map-offset");
+            b.style.setProperty("--post", Math.hypot(offset.x, offset.y + 9) + "px");
+            b.style.setProperty("--angle", Math.atan2(-offset.x, offset.y + 9) + "rad");
+          }
+        }
         visible.set(b, { group, chooseGroup });
         b.onclick = event => {
           event.stopPropagation();
@@ -444,10 +635,13 @@
         }).addTo(markers);
       }
       labelPins();
-      renderSheet();
+      renderSheet(true);
       if (hadFocus) stage.focus({ preventScroll: true });
     }
-    map.on("moveend", draw);
+    map.on("moveend", () => {
+      if (selected && !map.getBounds().contains(selected.coords)) overview = preferred = selected = null;
+      draw();
+    });
     active.select = stop => {
       const match = findPoint(stop);
       if (selected === match && (!stop || runOf(match).stop === stop)) return;
@@ -457,7 +651,7 @@
         runs.clear();
         if (!allowed(match)) settings.span = 0;
         if (!map.getBounds().contains(match.coords)) map.setView(match.coords, 17, { animate: false });
-      } else selected = preferred = null;
+      } else overview = selected = preferred = null;
       refresh();
     };
     active.refresh = refresh;
@@ -465,7 +659,10 @@
     stage.focus({ preventScroll: true });
     if (window.ResizeObserver) {
       active.observer = new ResizeObserver(() => {
-        if (dialog.open && stage.clientHeight) map.invalidateSize({ animate: false });
+        if (dialog.open && stage.clientHeight) {
+          if (dialog.classList.contains("list-open") && !expand.offsetWidth) setExpanded(false);
+          map.invalidateSize({ animate: false });
+        }
       });
       active.observer.observe(stage);
     }

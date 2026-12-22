@@ -512,7 +512,9 @@ async function findNearby([la, lo], request, version, fromMap, accuracy = 0) {
   }
   $("sortNext").checked = false;
   const walkable = !inNtpc && accuracy <= 100 ? distances.filter(row => row.d <= 800) : [];
-  setResultRows(nearest, "", [la, lo], !fromMap, walkable);
+  // Keep the short list on the home page. The map can pan across all the
+  // already-loaded districts without repeating a location or network request.
+  setResultRows(nearest, "", { center: [la, lo], located: !fromMap, walkable, mappable: distances });
   if ($("stopMap").hidden) {
     if (!$("geoMessage").hidden) reveal($("geoMessage"));
     else if (narrow() || $("resultsTop").getBoundingClientRect().bottom + 150 > innerHeight) reveal($("resultsTop"));
@@ -533,8 +535,8 @@ function mapFile(path) {
 }
 function loadMapAssets() {
   if (!mapAssets) mapAssets = Promise.all([
-    mapFile("assets/map.css?v=881503c19887"), mapFile("assets/map.js?v=d392ed43bea4"),
-    mapFile("assets/streets.js?v=9c1602a94ce0").then(() => TrashStreets.load())
+    mapFile("assets/map.css?v=83216eaa4e34"), mapFile("assets/map.js?v=e7d754d18e15"),
+    mapFile("assets/streets.js?v=c7ff5ea81ee8").then(() => TrashStreets.load())
   ]).catch(error => { mapAssets = null; throw error; });
   return mapAssets;
 }
@@ -546,14 +548,14 @@ async function updateStopMap() {
     const [_, results] = await Promise.all([loadMapAssets(), all ? Promise.allSettled(cityNames.map(getCity)) : []]);
     if (version !== mapVersion || (region && !region.useful())) return;
     const rows = all ? results.filter(r => r.status === "fulfilled")
-      .flatMap(({ value: data }) => data.groups.map(group => ({ data, group }))) : resultRows;
+      .flatMap(({ value: data }) => data.groups.map(group => ({ data, group }))) : mapRows;
     if (all && !rows.length) throw new Error("offline");
     window.TrashMap.show({
       container, rows, center: mapCenter, located: mapLocated, regionName: region?.name, lang: LANG, selectedStop: selStop,
       now: tpeNow, getRun: mapRun, getLater: laterStop, valid: (region || taipei).useful,
-      distance: (stop, center) => {
-        const meters = stopDistance(stop, ...center);
-        return fmtDist(meters) + (walkRows.length && meters <= 800
+      distance: (stop, origin) => {
+        const meters = stopDistance(stop, ...origin);
+        return fmtDist(meters) + (origin === mapCenter && walkRows.length && meters <= 800
           ? " · " + t("步行約 {m} 分鐘", { m: walkMinutes(meters) }) : "");
       },
       onSelect: ({ data }, stop) => openResult(data, stop, "map"),
@@ -910,10 +912,11 @@ function markSelected() {
   });
 }
 
-let resultRows = [], shownRows = [], resultHint = "", resultMinute = -1, walkRows = [];
-function setResultRows(rows, hint = "", center = null, located = false, walkable = []) {
+let resultRows = [], mapRows = [], shownRows = [], resultHint = "", resultMinute = -1, walkRows = [];
+function setResultRows(rows, hint = "", { center = null, located = false, walkable = [], mappable = rows } = {}) {
   mapCenter = center;
   mapLocated = located;
+  mapRows = mappable;
   walkRows = walkable;
   syncControls();
   resultRows = rows;

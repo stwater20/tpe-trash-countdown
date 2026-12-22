@@ -3,6 +3,90 @@ const { join } = require('node:path');
 const { chromium } = require('playwright');
 const { serveTaipeiStatus } = require('./health.cjs');
 
+async function testMapList(page) {
+  const daily = '1111111';
+  const stops = Array.from({ length: 32 }, (_, i) => [
+    '附近路' + (i + 1) + '號', '測試里', i === 31 ? '20:40' : '20:50',
+    121.521 + i % 8 * 0.00008, 25.032 + Math.floor(i / 8) * 0.00008,
+    daily, daily, daily, '測試線',
+  ]);
+  stops.push(['公園口', '測試里', '20:30', 121.536, 25.032, daily, daily, daily, '公園線']);
+  await serveTaipeiStatus(page, {
+    index: { updated: '2026/12/17', total: stops.length, cities: [{ name: '大安區', n: stops.length }] },
+    '大安區': { stops },
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.clock.setFixedTime(new Date('2026-12-17T12:20:00Z'));
+  await page.goto('http://localhost/index.html');
+  await page.evaluate(() => {
+    navigator.geolocation.getCurrentPosition = ok => ok({ coords: { latitude: 25.032, longitude: 121.521, accuracy: 8 } });
+  });
+  await page.click('#geoBtn');
+  await page.locator('.stop-item').nth(19).waitFor();
+  await page.click('#mapToggle');
+  const entries = page.locator('.map-entry');
+  const headline = page.locator('.map-headline');
+  const selected = page.locator('.stop-map-summary');
+  const stage = page.locator('.stop-map-stage');
+  await page.waitForSelector('.map-user');
+  assert.equal(await headline.innerText(), '地圖內 32 站', 'the map is not limited to the home page shortlist');
+  assert.equal(await entries.count(), 20);
+  assert.match(await entries.first().innerText(), /附近路1號[\s\S]*距你 0 m/);
+  await page.click('.map-earliest');
+  assert.match(await entries.first().innerText(), /20:40[\s\S]*附近路32號/);
+  await page.click('.map-expand');
+  assert(await stage.isHidden());
+  await page.keyboard.press('Escape');
+  assert(await stage.isVisible());
+  await page.click('.map-expand');
+  await page.click('.map-more');
+  assert.equal(await entries.count(), 32);
+  const row = entries.nth(24);
+  await row.focus();
+  const scrollTop = () => page.locator('.map-results').evaluate(el => el.scrollTop);
+  const top = await scrollTop();
+  assert(top > 0);
+  const address = await row.locator('strong').innerText();
+  await row.press('Enter');
+  assert((await selected.innerText()).includes(address));
+  assert(await stage.isVisible());
+  assert(!page.url().includes('#'), 'previewing from the list should not open details');
+  await page.click('.map-list-back');
+  assert.equal(await page.locator('.map-expand').getAttribute('aria-expanded'), 'true');
+  assert.equal(await scrollTop(), top);
+  assert(await row.evaluate(el => el === document.activeElement));
+  await page.click('.map-expand');
+  await page.click('.map-ranges button:nth-child(2)');
+  assert.match(await page.locator('.map-jump').innerText(), /20:30[\s\S]*公園口/);
+  await page.click('.map-jump');
+  assert.match(await selected.innerText(), /公園口/);
+  assert.equal(await page.locator('.map-ranges [aria-pressed=true]').innerText(), '15 分內');
+  await page.click('.map-list-back');
+  await page.click('.map-reset');
+  assert.equal(await headline.innerText(), '地圖內 32 站');
+
+  await page.setViewportSize({ width: 1130, height: 808 });
+  await page.click('.map-fit');
+  await page.waitForFunction(() => document.querySelector('.map-headline').innerText === '地圖內 33 站');
+  const listBox = await page.locator('.map-results').boundingBox();
+  assert(listBox.x + listBox.width <= (await stage.boundingBox()).x, 'desktop results should sit beside the map');
+  assert.match(await entries.first().innerText(), /公園口/, 'include the new area in time sorting');
+  await entries.first().hover();
+  assert(await stage.locator('.map-highlight').isVisible());
+  await entries.first().focus();
+  await page.clock.setFixedTime(new Date('2026-12-17T12:21:00Z'));
+  await page.evaluate(() => TrashMap.refresh());
+  assert(await entries.first().evaluate(el => el === document.activeElement));
+  assert.match(await entries.first().innerText(), /9 分/);
+  await page.clock.setFixedTime(new Date('2026-12-27T12:30:00Z'));
+  await page.evaluate(() => TrashMap.refresh());
+  assert(await page.locator('.map-earliest').isDisabled());
+  assert.doesNotMatch(await page.locator('.map-results').innerText(), /\d+ 分\n|停靠中|20:30/);
+  assert.match(await entries.first().innerText(), /待確認/);
+  await page.click('.map-collapse');
+  assert.equal(await page.locator('.stop-item').count(), 20);
+}
+
 async function testTimetableMap(page) {
   const daily = '1111111', line = '測試-1 第2車';
   const stops = [
@@ -247,8 +331,9 @@ async function main() {
     assert.equal(await page.locator('#stopMap > *').count(), 0);
     await testSameAddress(page);
     await testTimetableMap(page);
+    await testMapList(page);
     assert.deepEqual(errors, []);
-    console.log('PASS: mobile map, clusters, keyboard, stop selection, area lookup and tile recovery');
+    console.log('PASS: map, clusters, viewport lists, sorting, focus, stop selection, area lookup, expiry and tile recovery');
   } finally {
     await browser.close();
   }
