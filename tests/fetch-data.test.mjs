@@ -5,7 +5,17 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { stopServiceFlags, stopTimes } from "../scripts/fetch-data.mjs";
+import { stopCoordinates, stopServiceFlags, stopTimes } from "../scripts/fetch-data.mjs";
+
+test("normalize a single trailing comma in decimal coordinates without accepting partial values", () => {
+  const point = { _id: 3651, 行政區: "南港區", 經度: "121.6160628", 緯度: " 25.036617734018307," };
+  assert.deepEqual(stopCoordinates(point), [121.6160628, 25.036617734018307]);
+  assert.deepEqual(stopCoordinates({ 經度: 121.5, 緯度: "25.05" }), [121.5, 25.05]);
+  assert.deepEqual(stopCoordinates({}), [0, 0]);
+  for (const raw of ["25.03,,", "25,03", "25.03,121.6", "25.03x", "NaN", ["25.03"]]) {
+    assert.throws(() => stopCoordinates({ ...point, 緯度: raw }), /Invalid 緯度 in record 3651/);
+  }
+});
 
 test("set weekdays only from explicit collection rules", () => {
   for (const [note, flags] of [
@@ -68,6 +78,8 @@ test("a weekly sync keeps the existing snapshot if the payload is unchanged or i
           _importdate: { date: process.env.TPE_TEST_SOURCE_DATE },
           "行政區": districts[id % districts.length],
           "地點": "清運點" + id,
+          "經度": "121.5",
+          "緯度": id < Number(process.env.TPE_BAD_POINTS) ? "25.04,121" : "25.04",
           "抵達時間": "2350",
           "離開時間": "2410",
         };
@@ -77,11 +89,11 @@ test("a weekly sync keeps the existing snapshot if the payload is unchanged or i
     };
   `;
   const script = fileURLToPath(new URL("../scripts/fetch-data.mjs", import.meta.url));
-  function sync(sourceDate, partial = "no") {
+  function sync(sourceDate, partial = "no", badPoints = 0) {
     const run = spawnSync(process.execPath, ["--import", `data:text/javascript,${encodeURIComponent(mockFetch)}`, script], {
       cwd: dir,
       encoding: "utf8",
-      env: { ...process.env, TPE_TEST_SOURCE_DATE: sourceDate, TPE_TEST_PARTIAL: partial },
+      env: { ...process.env, TPE_TEST_SOURCE_DATE: sourceDate, TPE_TEST_PARTIAL: partial, TPE_BAD_POINTS: badPoints },
     });
     assert.ifError(run.error);
     return run;
@@ -104,4 +116,14 @@ test("a weekly sync keeps the existing snapshot if the payload is unchanged or i
   assert.equal(readFileSync(district, "utf8"), originalDistrict);
   assert.equal(statSync(district, { bigint: true }).mtimeNs, modified);
   assert.equal(readFileSync(bins, "utf8"), '{"unchanged":true}');
+
+  const multiple = sync("2026-12-18 09:00:00", "no", 2);
+  assert.notEqual(multiple.status, 0);
+  assert.equal(readFileSync(index, "utf8"), originalIndex);
+  const isolated = sync("2026-12-18 09:00:00", "no", 1);
+  assert.equal(isolated.status, 0, isolated.stderr);
+  assert.match(isolated.stderr, /Omitted from map/);
+  const { stops } = JSON.parse(readFileSync(join(dataDir, "中正區.json")));
+  assert.deepEqual(stops.find(s => s[0] === "清運點0").slice(2, 5), ["23:50", 0, 0]);
+  assert.equal(stops.filter(s => !s[3]).length, 1);
 });

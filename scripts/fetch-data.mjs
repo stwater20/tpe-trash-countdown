@@ -42,6 +42,26 @@ function parseTime(raw) {
   return match && Number(match[1]) <= 24 ? `${match[1].padStart(2, "0")}:${match[2]}` : null;
 }
 
+export function validCoordinates(lon, lat) {
+  return (lon === 0 && lat === 0) || (Number.isFinite(lon) && Number.isFinite(lat) &&
+    lon > 120 && lon < 122.2 && lat > 24 && lat < 26);
+}
+
+export function stopCoordinates(row) {
+  const pair = ["經度", "緯度"].map(field => {
+    const raw = row[field];
+    if (raw == null || (typeof raw === "string" && !raw.trim())) return 0;
+    // 市府的十進位座標偶有一個結尾逗號。只接受完整數字，範圍仍由整份班表驗證。
+    const value = String(raw).trim().replace(/^(\d{1,3}\.\d+),$/, "$1");
+    if (!["string", "number"].includes(typeof raw) || !/^\d{1,3}(?:\.\d+)?$/.test(value)) {
+      throw new RangeError(`Invalid ${field} in record ${row._id} (${row["行政區"]})`);
+    }
+    return Number(value);
+  });
+  if (!validCoordinates(...pair)) throw new RangeError(`Invalid coordinates in record ${row._id} (${row["行政區"]})`);
+  return pair;
+}
+
 // 官方以 24:xx 表示收運日隔天凌晨，沿用原時間和日期規則。
 export function stopTimes(row) {
   const arrival = parseTime(row["抵達時間"]);
@@ -105,11 +125,23 @@ async function readSnapshotFile(path) {
 async function main() {
   const rows = await fetchAll();
   const byCity = {};
+  let badPoint = false;
   for (const r of rows) {
     const city = (r["行政區"] || "").trim();
     const spot = (r["地點"] || "").trim();
     if (!DISTRICTS.has(city) || !spot) throw new Error(`Invalid district or stop name in record ${r._id}`);
     const [arrival, departure] = stopTimes(r);
+    let coordinates;
+    try {
+      coordinates = stopCoordinates(r);
+      if (!coordinates[0]) throw new RangeError(`Missing coordinates in record ${r._id} (${city})`);
+    } catch (error) {
+      // One malformed optional point can still have a valid timetable. Never guess its location.
+      if (badPoint || !(error instanceof RangeError)) throw error;
+      badPoint = true;
+      coordinates = [0, 0];
+      console.warn(`${error.message}. Omitted from map and distance search.`);
+    }
     let uncertainDays = false;
     const flags = stopServiceFlags(spot, note => {
       uncertainDays = true;
@@ -119,8 +151,7 @@ async function main() {
       spot,                                   // 0 名稱（地點）
       (r["里別"] || "").trim(),               // 1 里別
       arrival,                                // 2 抵達時間 HH:MM
-      +r["經度"] || 0,                        // 3 經度
-      +r["緯度"] || 0,                        // 4 緯度
+      ...coordinates,                          // 3–4 經度、緯度
       ...flags,                                // 5–7 一般垃圾、資源回收、廚餘的週別旗標
       `${(r["路線"] || "").trim()} ${(r["車次"] || "").trim()}`.trim(), // 8 路線車次
       departure,                              // 9 離開時間 HH:MM，無可靠來源時使用 null

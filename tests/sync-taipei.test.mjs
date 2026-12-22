@@ -89,6 +89,11 @@ test("failed, missing and invalid upstream candidates leave the last good Taipei
       index.updated = "2026/11/31";
       await save(candidate, "index", index);
     }, /Invalid Taipei schedule index/],
+    ["out-of-bounds latitude", async candidate => {
+      const district = await get(candidate, "南港區");
+      district.stops[0][4] = 0;
+      await save(candidate, "南港區", district);
+    }, /Invalid stop in 南港區/],
     ["invalid collection flags", async candidate => {
       const district = await get(candidate, "中山區");
       district.stops[0][5] = "0112111";

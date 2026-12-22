@@ -5,6 +5,7 @@ import { mkdir, mkdtemp, readFile, rename, rm, writeFile } from "node:fs/promise
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { validCoordinates } from "./fetch-data.mjs";
 
 const IMPORTER = fileURLToPath(new URL("./fetch-data.mjs", import.meta.url));
 const DISTRICTS = ["中正區", "大同區", "中山區", "松山區", "大安區", "萬華區",
@@ -31,11 +32,8 @@ function validateStop(stop, district) {
   if (!Array.isArray(stop) || stop.length < 9 || stop.length > 11 ||
       ![0, 1, 2, 5, 6, 7, 8].every(i => typeof stop[i] === "string")) throw new Error(`Invalid stop in ${district}`);
   const [address, , arrival, longitude, latitude, garbage, recycling, food, , departure, uncertain] = stop;
-  const validCoordinates = (longitude === 0 && latitude === 0) ||
-    (Number.isFinite(longitude) && Number.isFinite(latitude) &&
-      longitude > 120 && longitude < 122.2 && latitude > 24 && latitude < 26);
   const isTime = time => typeof time === "string" && time.length === 5 && CLOCK.test(time);
-  if (!address.trim() || !isTime(arrival) || !validCoordinates ||
+  if (!address.trim() || !isTime(arrival) || !validCoordinates(longitude, latitude) ||
       ![garbage, recycling, food].every(flags => flags.length === 7 && DAYS.test(flags)) ||
       !(departure == null || isTime(departure) && departure >= arrival) ||
       !(stop.length < 11 || typeof uncertain === "boolean")) throw new Error(`Invalid stop in ${district}`);
