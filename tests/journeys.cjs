@@ -180,6 +180,64 @@ async function main() {
     await page.locator("#unavailable").waitFor();
     assert(await page.locator("#dayPlan").isHidden());
     assert(await page.locator("table.week").isVisible());
+    // An earlier pickup can be unreachable while the next run at the same address is walkable.
+    const run = (name, hhmm, meters, items = [1,0,0], uncertain = false) => [
+      name, "測試里", hhmm, 121.51, 25 + meters / 110600,
+      ...items.map(n => n ? "0010000" : "0000000"), "測試線", null, uncertain
+    ];
+    const stops = [
+      run("同址", "19:02", 50), run("同址", "19:12", 50),
+      run("稍遠", "19:09", 500), run("太遠", "19:55", 830),
+      run("回收站", "19:14", 100, [0,1,0]), run("待確認", "19:20", 15, [1,0,0], true),
+      run("凌晨站", "24:11", 80)
+    ];
+    await serveTaipeiStatus(page, { index: { updated: "2026/12/1", total: stops.length,
+      cities: [{name:"中正區", n:stops.length}] }, 中正區: {stops} });
+    const previous = {city:"中正區", village:"測試里", name:"舊地址", stopKey:"舊地址|19:12|測試線"};
+    await page.evaluate(f => localStorage.setItem("tpe-trash-favs", JSON.stringify([f])), previous);
+    await page.clock.setFixedTime(new Date("2026-12-22T11:00:00Z"));
+    await go("");
+    await page.waitForSelector("#q:enabled");
+    await page.locator(".fav-change button").waitFor();
+    assert.match(await page.locator(".fav-change").innerText(), /請確認地點[\s\S]*同址/);
+    await page.click(".fav-change button");
+    assert.match(await page.locator(".route").innerText(), /19:12/);
+    assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem("tpe-trash-favs"))), [previous]);
+    await page.click("#backToResults");
+    await page.waitForFunction(() => document.activeElement.matches(".fav-change button"));
+    const locate = async accuracy => {
+      await page.evaluate(accuracy => {
+        navigator.geolocation.getCurrentPosition = ok => ok({coords:{latitude:25,longitude:121.51,accuracy}});
+      }, accuracy);
+      await page.click("#geoBtn");
+      await page.waitForSelector("#geoBtn:enabled");
+    };
+    await locate(250);
+    assert(await page.locator("#walkPanel").isHidden());
+    await locate(15);
+    const choices = page.locator(".walk-choice");
+    await choices.first().waitFor();
+    assert.equal(await choices.count(), 1);
+    assert.match(await choices.innerText(), /19:12[\s\S]*同址[\s\S]*步行約 1 分鐘[\s\S]*19:09/);
+    await fits();
+    await choices.click();
+    assert.match(await page.locator(".route").innerText(), /19:12/);
+    await page.click("#backToResults");
+    await page.waitForFunction(() => document.activeElement.matches(".walk-choice"));
+    await page.selectOption("#walkType", "6");
+    assert.match(await choices.innerText(), /回收站/);
+    await page.selectOption("#walkType", "7");
+    assert.equal(await choices.count(), 0);
+    await page.selectOption("#walkType", "5");
+    await page.clock.setFixedTime(new Date("2026-12-22T11:09:00Z"));
+    await choices.first().waitFor({state:"hidden"});
+    await page.clock.setFixedTime(new Date("2026-12-22T15:59:00Z"));
+    await choices.first().waitFor();
+    assert.match(await choices.innerText(), /明天 00:11[\s\S]*凌晨站/);
+    await page.clock.setFixedTime(new Date("2027-01-02T00:00:00Z"));
+    await page.locator("#scheduleWarning").waitFor();
+    assert(await page.locator("#walkPanel").isHidden());
+    assert.equal(await choices.count(), 0);
     assert.deepEqual(errors, []);
     console.log("PASS: district → road → map, scheduled departures, blocked location, guides and reminders, recycling-only and shared links");
   } finally {

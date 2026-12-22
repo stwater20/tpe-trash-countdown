@@ -33,12 +33,23 @@
 
 | 想查什麼 | 直接開啟 |
 | --- | --- |
+| 按星期、路名和收運項目找班次 | [新北板橋](https://tpe-trash-countdown.sectools.tw/new-taipei/板橋區/) · [台中西屯](https://tpe-trash-countdown.sectools.tw/taichung/西屯區/) · [高雄鳳山](https://tpe-trash-countdown.sectools.tw/kaohsiung/鳳山區/) |
 | 今天和明天收什麼、錯過垃圾車可以去哪裡 | [台北市 12 區收運時間](https://tpe-trash-countdown.sectools.tw/今天有垃圾車嗎/) · [限時收受點](https://tpe-trash-countdown.sectools.tw/今天有垃圾車嗎/#dropoff) |
 | 我家附近各站的到站與離站時間 | [大安區](https://tpe-trash-countdown.sectools.tw/大安區/) · [民輝里](https://tpe-trash-countdown.sectools.tw/大安區/民輝里/) · [復興南路沿線](https://tpe-trash-countdown.sectools.tw/大安區/復興南路/) |
 | 哪天停收、這件東西哪天回收 | [停收日曆](https://tpe-trash-countdown.sectools.tw/停收日曆/) · [資源回收分類](https://tpe-trash-countdown.sectools.tw/資源回收/) |
 | 如何設定提前 5、10、15 或 30 分鐘提醒 | [垃圾車提醒指南](https://tpe-trash-countdown.sectools.tw/垃圾車提醒/) |
 | 路邊哪裡能丟隨手小垃圾 | [行人專用清潔箱](https://tpe-trash-countdown.sectools.tw/行人清潔箱/) |
 | 附近哪裡有舊衣回收箱 | [舊衣回收箱](https://tpe-trash-countdown.sectools.tw/舊衣回收箱/) |
+
+### 現在出門還來得及嗎？
+
+台北、新北、宜蘭和台南可按「定位找附近」，或在地圖按「搜尋這一帶」後回到清單。選擇一般垃圾、資源回收或廚餘，查看 800 公尺內、未來一小時最多三個建議地點。系統會逐班檢查，同一站若有多個時段，會優先顯示來得及步行到達的第一班。定位誤差超過 100 公尺時不顯示步行推薦。
+
+步行時間以直線距離加三成、每分鐘 70 公尺估算，無條件進位至整分鐘，再預留 2 分鐘。請另行確認河道、橋梁和路口的實際路線。計算在瀏覽器內完成，車輛回報不會改動表定時間。
+
+### 收藏的班次有變動時
+
+下次開啟網站會比對收藏和已驗證的班表。同址同路線若有唯一的新時間，會提示新舊時間。原址消失時，只有同里、同路線、同時段可找到唯一候選站才會提示查看。網站會保留原收藏，請確認地址並自行調整日曆。
 
 ### 倒數怎麼看
 
@@ -83,6 +94,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 | --- | --- |
 | 首頁、搜尋、倒數、收藏與日曆 | [index.html](index.html) · [app.js](assets/app.js) · [app.css](assets/app.css) · [翻譯字典](scripts/i18n.json) |
 | 各縣市頁面與班表驗證 | [regions.py](scripts/regions.py) · [regions.js](assets/regions.js) · [sync_regions.py](scripts/sync_regions.py) |
+| 各縣市的行政區時刻表 | [行政區頁面](scripts/district_pages.py) · [收運日與班次篩選](assets/district.js) · [在地搜尋捷徑](scripts/districts.json) |
 | 縣市小車與頁尾風景 | [車色、車頂與構圖](scripts/trucks.py) · [北部地標](scripts/landmarks_north.py) · [中南部地標](scripts/landmarks_west.py) · [東部和離島地標](scripts/landmarks_east.py) |
 | 小車圖鑑、集章與分享 | [車名、故事與頁面](scripts/album.py) · [集章與分享](assets/album.js) · [樣式](assets/album.css) · [明信片產生器](scripts/truck_postcards.py) |
 | 車輛回報 | [live.js](assets/live.js) · [live.css](assets/live.css) |
@@ -97,9 +109,13 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 小車編號由 `scripts/album.py` 的 `THEMES` 順序決定，新增時請接在最後。調整插圖、車名或地標後，使用有繁體中文字型的環境，依下方測試步驟安裝 Playwright 與 Chromium，再執行 `python3 scripts/truck_postcards.py` 更新分享圖。也可指定 `python3 scripts/truck_postcards.py taipei album` 只重畫台北和封面，或用 `python3 scripts/truck_postcards.py sectools` 重畫隱藏款。請一併提交 `assets/postcards/` 內的 PNG。
 
+台北以外的 16 個縣市共提供 277 個行政區專頁。行政區目錄只保存地名和搜尋捷徑。每次開頁都會核對該縣市班表，僅在驗證成功後列出已知的收運日和時段。當行政區涵蓋範圍有變更時，執行 `node scripts/district-catalog.mjs` 重新整理地名，再執行 `python3 scripts/build-pages.py`。整理目錄需要有效的縣市快照，且須能連線到台中與台南市府。
+
 ### 資料更新
 
 伺服器排程採台灣時間。每次同步都會更新檢查狀態，班表內容有變更才替換快照。「最近同步檢查」表示本站成功讀取並驗證官方資料的時間，官方改班與臨時停收可能另行公告。
+
+台北班表匯入時會處理十進位座標末尾多出的一個逗號。若只有一筆座標無法辨識，會保留通過驗證的文字班表，略過該站的地圖標記和距離推薦。多筆座標異常、必要欄位錯誤或班表不完整時，仍會中止同步並暫停倒數與提醒。
 
 | 官方資料 | 檢查排程 | 手動更新指令 |
 | --- | --- | --- |

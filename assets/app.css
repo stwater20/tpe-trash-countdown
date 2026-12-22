@@ -160,6 +160,8 @@ footer { border-top:1px solid var(--line); padding-top:22px; color:var(--muted);
 .stop-item .t { font-size:15px; }
 .stop-item .tcol.active { color:var(--yellow); background:var(--soon-bg); padding:3px 6px; border-radius:9px; }
 .fav-item .fav-time { font-size:20px; white-space:nowrap; }
+.fav-change { margin:0 14px 14px; padding:10px 12px 0; background:#fff2d7; color:#674420; border-radius:12px; overflow-wrap:anywhere; font-size:14px; }
+.fav-change button { color:var(--green); border:0; background:none; font-weight:700; min-height:44px; text-decoration:underline; text-underline-offset:3px; }
 .fav-when { flex-wrap:wrap; }
 .quick-links { display:flex; flex-wrap:wrap; gap:4px 18px; font-size:14px; margin-top:14px; font-weight:600; }
 .quick-links a { padding:6px 0; text-underline-offset:4px; }
@@ -282,4 +284,29 @@ main[data-region] header { padding-bottom:14px; }
 }
 @media(max-width:319px) {
   .city-sheet section a .ic { display:none; }
+}
+
+/* Walking suggestions keep the original distance-sorted list directly below. */
+#walkPanel { margin:8px 0; padding:12px 14px 4px; background:#eff5ea; border-radius:16px; color:var(--text); scroll-margin-top:16px; }
+.walk-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.walk-heading h3 { color:#1a553d; font-size:16px; line-height:1.45; text-wrap:balance; }
+#walkType { width:auto; min-height:44px; max-width:47%; padding:5px 7px; font-size:14px; background:white; }
+#walkPanel p,#walkPanel small { display:block; color:#4e6559; font-size:13px; font-weight:500; }
+#walkOrigin { margin:6px 0 10px; }
+#walkResults { background:var(--card); padding:0 12px; border-radius:12px; }
+#walkResults p { padding:9px 0; }
+.walk-choice { width:100%; display:grid; grid-template-columns:70px minmax(0,1fr); gap:12px; padding:12px 0; border:0; color:inherit; background:none; text-align:left; font-size:15px; line-height:1.45; overflow-wrap:anywhere; }
+.walk-choice + .walk-choice { border-top:1px solid var(--line); }
+.walk-choice:hover b { text-decoration:underline; text-underline-offset:3px; }
+.walk-choice strong { color:#1a603d; display:block; font-size:14px; margin-top:3px; }
+.walk-time { font-size:19px; color:var(--green); font-variant-numeric:tabular-nums; font-weight:750; }
+#walkPanel summary { min-height:44px; cursor:pointer; font-size:13px; padding:11px 0 8px; color:var(--green); font-weight:650; }
+#walkPanel details p { padding-bottom:10px; }
+html:not([lang^="zh"]) .walk-heading { flex-wrap:wrap; }
+html:not([lang^="zh"]) #walkType { width:100%; max-width:none; }
+html:not([lang^="zh"]) .walk-choice { grid-template-columns:83px minmax(0,1fr); }
+@media(max-width:390px) {
+  #walkPanel { padding-inline:10px; }
+  .walk-heading h3 { font-size:15px; }
+  .walk-choice { grid-template-columns:60px minmax(0,1fr); gap:8px; }
 }

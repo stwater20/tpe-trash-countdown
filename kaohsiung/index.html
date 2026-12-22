@@ -19,7 +19,7 @@
 <meta name="twitter:description" content="輸入路名或選擇行政區，查高雄市垃圾車的收運日和下一班表定時間。可另看市府提供的 GPS 位置與回報時間，倒數依班表計算。">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
-<link rel="stylesheet" href="assets/app.css?v=ca570af283bd">
+<link rel="stylesheet" href="assets/app.css?v=8dbaa573e1f4">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "url": "https://tpe-trash-countdown.sectools.tw/kaohsiung/", "name": "高雄倒垃圾", "description": "輸入路名或選擇行政區，查高雄市垃圾車的收運日和下一班表定時間。可另看市府提供的 GPS 位置與回報時間，倒數依班表計算。", "inLanguage": "zh-Hant-TW", "areaServed": "高雄市", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Web"}</script>
 <link rel="stylesheet" href="assets/live.css?v=4d448c15dd7c">
 </head>
@@ -102,6 +102,19 @@
       <p id="status" role="status" data-i18n>可直接搜尋全高雄市，不必先選行政區。</p>
       <button type="button" class="text-link" id="resetLookup" hidden data-i18n>清除條件</button>
     </div>
+    <section id="walkPanel" aria-labelledby="walkTitle" data-nosnippet hidden>
+      <div class="walk-heading">
+        <h3 id="walkTitle" data-i18n>現在出門還來得及嗎？</h3>
+        <select id="walkType" aria-label="收運項目">
+          <option value="5" data-i18n>一般垃圾</option><option value="6" data-i18n>資源回收</option><option value="7" data-i18n>廚餘</option>
+        </select>
+      </div>
+      <p id="walkOrigin"></p>
+      <div id="walkResults"></div>
+      <details><summary data-i18n>步行時間怎麼算？</summary>
+        <p data-i18n>直線距離加三成估算路程，每分鐘走 70 公尺，另留 2 分鐘。過橋、等紅燈或車輛提早到站都可能影響結果，請先確認路線。</p>
+      </details>
+    </section>
     <label class="result-sort" id="sortLabel" hidden><input type="checkbox" id="sortNext"><span data-i18n>按下次收運排序</span></label>
     <div class="stops" id="stops" aria-labelledby="status" role="region" data-nosnippet></div>
   </section>
@@ -117,6 +130,11 @@
       <p class="exception">依官方班表計算，臨時調整以清潔隊公告為準。</p>
     </section>
   </div></div>
+<section class="districts" aria-label="行政區時刻表">
+    <h2>各區垃圾車時間表</h2>
+    <p>按星期和收運項目查班次，也可以把常用的鄉鎮市區加入瀏覽器書籤。</p>
+    <div class="district-links"><a href="kaohsiung/%E4%B8%89%E6%B0%91%E5%8D%80/">三民區</a><a href="kaohsiung/%E4%BB%81%E6%AD%A6%E5%8D%80/">仁武區</a><a href="kaohsiung/%E5%85%A7%E9%96%80%E5%8D%80/">內門區</a><a href="kaohsiung/%E5%85%AD%E9%BE%9C%E5%8D%80/">六龜區</a><a href="kaohsiung/%E5%89%8D%E9%87%91%E5%8D%80/">前金區</a><a href="kaohsiung/%E5%89%8D%E9%8E%AE%E5%8D%80/">前鎮區</a><a href="kaohsiung/%E5%A4%A7%E5%AF%AE%E5%8D%80/">大寮區</a><a href="kaohsiung/%E5%A4%A7%E6%A8%B9%E5%8D%80/">大樹區</a><a href="kaohsiung/%E5%A4%A7%E7%A4%BE%E5%8D%80/">大社區</a><a href="kaohsiung/%E5%B0%8F%E6%B8%AF%E5%8D%80/">小港區</a><a href="kaohsiung/%E5%B2%A1%E5%B1%B1%E5%8D%80/">岡山區</a><a href="kaohsiung/%E5%B7%A6%E7%87%9F%E5%8D%80/">左營區</a><a href="kaohsiung/%E5%BD%8C%E9%99%80%E5%8D%80/">彌陀區</a><a href="kaohsiung/%E6%96%B0%E8%88%88%E5%8D%80/">新興區</a><a href="kaohsiung/%E6%97%97%E5%B1%B1%E5%8D%80/">旗山區</a><a href="kaohsiung/%E6%97%97%E6%B4%A5%E5%8D%80/">旗津區</a><a href="kaohsiung/%E6%9D%89%E6%9E%97%E5%8D%80/">杉林區</a><a href="kaohsiung/%E6%9E%97%E5%9C%92%E5%8D%80/">林園區</a><a href="kaohsiung/%E6%A1%83%E6%BA%90%E5%8D%80/">桃源區</a><a href="kaohsiung/%E6%A2%93%E5%AE%98%E5%8D%80/">梓官區</a><a href="kaohsiung/%E6%A5%A0%E6%A2%93%E5%8D%80/">楠梓區</a><a href="kaohsiung/%E6%A9%8B%E9%A0%AD%E5%8D%80/">橋頭區</a><a href="kaohsiung/%E6%B0%B8%E5%AE%89%E5%8D%80/">永安區</a><a href="kaohsiung/%E6%B9%96%E5%85%A7%E5%8D%80/">湖內區</a><a href="kaohsiung/%E7%87%95%E5%B7%A2%E5%8D%80/">燕巢區</a><a href="kaohsiung/%E7%94%B0%E5%AF%AE%E5%8D%80/">田寮區</a><a href="kaohsiung/%E7%94%B2%E4%BB%99%E5%8D%80/">甲仙區</a><a href="kaohsiung/%E7%BE%8E%E6%BF%83%E5%8D%80/">美濃區</a><a href="kaohsiung/%E8%8B%93%E9%9B%85%E5%8D%80/">苓雅區</a><a href="kaohsiung/%E8%8C%82%E6%9E%97%E5%8D%80/">茂林區</a><a href="kaohsiung/%E8%8C%84%E8%90%A3%E5%8D%80/">茄萣區</a><a href="kaohsiung/%E8%B7%AF%E7%AB%B9%E5%8D%80/">路竹區</a><a href="kaohsiung/%E9%82%A3%E7%91%AA%E5%A4%8F%E5%8D%80/">那瑪夏區</a><a href="kaohsiung/%E9%98%BF%E8%93%AE%E5%8D%80/">阿蓮區</a><a href="kaohsiung/%E9%B3%A5%E6%9D%BE%E5%8D%80/">鳥松區</a><a href="kaohsiung/%E9%B3%B3%E5%B1%B1%E5%8D%80/">鳳山區</a><a href="kaohsiung/%E9%B9%BD%E5%9F%95%E5%8D%80/">鹽埕區</a><a href="kaohsiung/%E9%BC%93%E5%B1%B1%E5%8D%80/">鼓山區</a></div>
+  </section>
   <div class="explore" data-nosnippet>
     <a href="./" target="_blank" rel="noopener noreferrer"><img src="assets/icon.svg" alt="" width="26" height="26"><span><b>台北倒垃圾</b><small>查台北市各區垃圾車班次</small></span></a>
     <a href="https://sectools.tw/tools" target="_blank" rel="noopener noreferrer">
@@ -180,8 +198,8 @@
 
 
 
-<script src="assets/regions.js?v=1cfc340e9e17"></script>
-<script src="assets/app.js?v=6e2333af3718"></script>
+<script src="assets/regions.js?v=8a69cf7112df"></script>
+<script src="assets/app.js?v=e94a964ebf64"></script>
 <script src="assets/live.js?v=b330bc35add6" defer></script>
 </body>
 </html>

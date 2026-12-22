@@ -250,6 +250,54 @@ async function main() {
     }
     assert.equal(trucks.size, slugs.length + 1, 'each city must have its own truck');
     assert.equal(scenes.size, slugs.length + 1, 'each city must have its own landmark');
+    // Each district link opens the exact verified run in the city lookup, even with saved stops.
+    const areaPage = await context.newPage();
+    for (const [slug, district] of [['new-taipei','板橋區'], ['kaohsiung','鳳山區'],
+                                   ['taichung','西屯區'], ['tainan','永康區']]) {
+      await areaPage.goto(home + slug + '/');
+      const link = areaPage.locator('.districts a', { hasText: district });
+      await link.click();
+      await areaPage.waitForSelector('#areaResults a');
+      assert.equal(await areaPage.getAttribute('link[rel="canonical"]','href'),
+        areaPage.url().replace(home, 'https://tpe-trash-countdown.sectools.tw/'));
+      assert((await areaPage.title()).includes(district + '垃圾車時間'));
+      assert.equal(await areaPage.locator('#days button').count(), 7);
+      assert.equal(await areaPage.locator('#days [aria-pressed=true] span').innerText(), '今天');
+      if (slug === 'new-taipei') {
+        await areaPage.locator('.places button', { hasText: '文化路' }).click();
+        assert.equal(await areaPage.inputValue('#areaQuery'), '文化路');
+        await areaPage.locator('#days button[value="3"]').click();
+        await areaPage.locator('#days button[value="2"]').click();
+        await areaPage.selectOption('#material', '6');
+        assert.match(await areaPage.locator('#areaResults a').first().innerText(), /文化路[\s\S]*資源回收/);
+        await areaPage.click('#more');
+        assert((await areaPage.locator('#areaResults a').count()) > 30);
+        await areaPage.fill('#areaQuery', 'NO_MATCH_TEST');
+        assert.equal(await areaPage.locator('#areaResults a').count(), 0);
+        await areaPage.click('#resetArea');
+        assert.equal(await areaPage.inputValue('#areaQuery'), '');
+      }
+      assert(await areaPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      const firstStop = areaPage.locator('#areaResults a').first();
+      const name = await firstStop.locator('b').textContent();
+      await firstStop.click();
+      await areaPage.waitForSelector('.countdown');
+      assert.equal(await areaPage.textContent('.sname'), name);
+      assert.equal(await areaPage.inputValue('#city'), district);
+    }
+    override = { ok: false };
+    await areaPage.goto(home + 'new-taipei/板橋區/');
+    await paused(areaPage);
+    assert.equal(await areaPage.locator('#areaResults a').count(), 0);
+    override = {};
+    await areaPage.click('#retrySync');
+    await areaPage.waitForSelector('#areaResults a');
+    override = { version: 'f'.repeat(64) };
+    await areaPage.evaluate(() => dispatchEvent(new Event('online')));
+    await paused(areaPage);
+    assert(await areaPage.locator('#areaResults').isHidden());
+    override = {};
+    await areaPage.close();
     await taipei.reload();
     assert.equal(await taipei.textContent('.fav-name'), address);
     await taipei.waitForSelector('.countdown');

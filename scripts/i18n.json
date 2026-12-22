@@ -257,7 +257,21 @@
    "到新北市頁查看這個清運點": "See this stop on the New Taipei page",
    "今天回收{kind}": "Recycling today: {kind}",
    "停收日哪裡可以倒垃圾？": "Where can I drop off trash today?",
-   "台北市垃圾車每週三、週日例行停收。": "Taipei has no regular pickups on Wednesdays or Sundays."
+   "台北市垃圾車每週三、週日例行停收。": "Taipei has no regular pickups on Wednesdays or Sundays.",
+   "現在出門還來得及嗎？": "Can I walk there in time?",
+   "收運項目": "Pickup type",
+   "步行時間怎麼算？": "How is walking time estimated?",
+   "直線距離加三成估算路程，每分鐘走 70 公尺，另留 2 分鐘。過橋、等紅燈或車輛提早到站都可能影響結果，請先確認路線。": "We add 30% to the straight-line distance, assume 70 m per minute and allow 2 extra minutes. Check for bridges, crossings and early arrivals.",
+   "從定位點出發，找 800 公尺內、未來一小時的班次。": "Within 800 m of your location over the next hour.",
+   "從地圖選點出發，找 800 公尺內、未來一小時的班次。": "Within 800 m of your map pin over the next hour.",
+   "表定到站": "Scheduled",
+   "步行約 {m} 分鐘": "About {m} min on foot",
+   "建議 {time} 前出發": "Leave by {time}",
+   "班次已更新，請重新選擇。": "Times have changed. Please choose again.",
+   "這段時間沒有預留足夠步行時間的班次，可查看下方完整清單。": "No pickups leave enough time to walk. See all nearby stops below.",
+   "原站已不在班表。同路線、同時段有另一站，請確認地點。": "Your stop is no longer listed. Check this other stop on the same route at the same time.",
+   "這班原訂 {old}，現改為 {time}。已匯入的日曆請另外更新。": "This pickup moved from {old} to {time}. Update any imported calendar events.",
+   "查看班次": "Check schedule"
   },
   "vi": {
    "台北倒垃圾": "Xe rác Đài Bắc",
@@ -493,7 +507,21 @@
    "到新北市頁查看這個清運點": "Xem điểm này trên trang Tân Bắc",
    "今天回收{kind}": "Hôm nay thu gom {kind}",
    "停收日哪裡可以倒垃圾？": "Hôm nay có thể đổ rác ở đâu?",
-   "台北市垃圾車每週三、週日例行停收。": "Đài Bắc không thu gom rác định kỳ vào thứ Tư và Chủ nhật."
+   "台北市垃圾車每週三、週日例行停收。": "Đài Bắc không thu gom rác định kỳ vào thứ Tư và Chủ nhật.",
+   "現在出門還來得及嗎？": "Đi bộ có kịp không?",
+   "收運項目": "Loại rác",
+   "步行時間怎麼算？": "Cách tính thời gian đi bộ",
+   "直線距離加三成估算路程，每分鐘走 70 公尺，另留 2 分鐘。過橋、等紅燈或車輛提早到站都可能影響結果，請先確認路線。": "Ước tính quãng đường bằng khoảng cách thẳng cộng 30%, đi 70 m mỗi phút và dự phòng 2 phút. Hãy kiểm tra đường đi, cầu và đèn đỏ. Xe có thể đến sớm.",
+   "從定位點出發，找 800 公尺內、未來一小時的班次。": "Trong vòng 800 m từ vị trí của bạn trong một giờ tới.",
+   "從地圖選點出發，找 800 公尺內、未來一小時的班次。": "Trong vòng 800 m từ điểm đã chọn trong một giờ tới.",
+   "表定到站": "Dự kiến",
+   "步行約 {m} 分鐘": "Đi bộ khoảng {m} phút",
+   "建議 {time} 前出發": "Nên đi trước {time}",
+   "班次已更新，請重新選擇。": "Lịch đã thay đổi. Vui lòng chọn lại.",
+   "這段時間沒有預留足夠步行時間的班次，可查看下方完整清單。": "Không có chuyến nào đủ thời gian đi bộ. Xem danh sách bên dưới.",
+   "原站已不在班表。同路線、同時段有另一站，請確認地點。": "Điểm cũ không còn trong lịch. Hãy kiểm tra điểm khác cùng tuyến và cùng giờ.",
+   "這班原訂 {old}，現改為 {time}。已匯入的日曆請另外更新。": "Giờ thu gom đổi từ {old} sang {time}. Vui lòng cập nhật sự kiện đã nhập vào lịch.",
+   "查看班次": "Xem lịch"
   },
   "id": {
    "台北倒垃圾": "Truk Sampah Taipei",
@@ -729,7 +757,21 @@
    "到新北市頁查看這個清運點": "Lihat titik ini di halaman New Taipei",
    "今天回收{kind}": "Daur ulang hari ini: {kind}",
    "停收日哪裡可以倒垃圾？": "Di mana saya bisa membuang sampah hari ini?",
-   "台北市垃圾車每週三、週日例行停收。": "Di Taipei tidak ada pengangkutan rutin setiap hari Rabu dan Minggu."
+   "台北市垃圾車每週三、週日例行停收。": "Di Taipei tidak ada pengangkutan rutin setiap hari Rabu dan Minggu.",
+   "現在出門還來得及嗎？": "Masih sempat jalan kaki?",
+   "收運項目": "Jenis sampah",
+   "步行時間怎麼算？": "Cara memperkirakan waktu jalan kaki",
+   "直線距離加三成估算路程，每分鐘走 70 公尺，另留 2 分鐘。過橋、等紅燈或車輛提早到站都可能影響結果，請先確認路線。": "Perkiraan memakai jarak lurus ditambah 30%, kecepatan 70 m per menit dan cadangan 2 menit. Periksa rute, jembatan dan lampu merah. Truk bisa tiba lebih awal.",
+   "從定位點出發，找 800 公尺內、未來一小時的班次。": "Dalam radius 800 m dari lokasi Anda selama satu jam ke depan.",
+   "從地圖選點出發，找 800 公尺內、未來一小時的班次。": "Dalam radius 800 m dari pin peta selama satu jam ke depan.",
+   "表定到站": "Jadwal tiba",
+   "步行約 {m} 分鐘": "Sekitar {m} menit jalan kaki",
+   "建議 {time} 前出發": "Berangkat sebelum {time}",
+   "班次已更新，請重新選擇。": "Jadwal berubah. Silakan pilih lagi.",
+   "這段時間沒有預留足夠步行時間的班次，可查看下方完整清單。": "Waktu jalan kaki tidak cukup. Lihat semua titik terdekat di bawah.",
+   "原站已不在班表。同路線、同時段有另一站，請確認地點。": "Titik lama sudah tidak terdaftar. Periksa titik lain pada rute dan waktu yang sama.",
+   "這班原訂 {old}，現改為 {time}。已匯入的日曆請另外更新。": "Waktu berubah dari {old} ke {time}. Perbarui acara yang sudah diimpor ke kalender.",
+   "查看班次": "Lihat jadwal"
   }
  }
 }

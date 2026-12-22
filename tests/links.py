@@ -3,13 +3,30 @@ import html
 import json
 import re
 from pathlib import Path
-from urllib.parse import unquote, urljoin, urlsplit
+from urllib.parse import quote, unquote, urljoin, urlsplit
 from xml.etree import ElementTree
 
 
 site = "https://tpe-trash-countdown.sectools.tw/"
 urls = [node.text for node in ElementTree.parse("sitemap.xml").findall(".//{*}loc")]
 assert len(urls) == len(set(urls)), "Duplicate sitemap URL"
+catalog = json.loads(Path("scripts/districts.json").read_bytes())
+for slug, areas in catalog.items():
+    city = Path(slug, "index.html").read_text("utf-8")
+    snapshot = Path("data/tw", slug + ".json")
+    if snapshot.is_file():
+        stops = json.loads(snapshot.read_bytes())["stops"]
+        confirmed = {s[1] for s in stops if any("1" in flags for flags in s[5:8])}
+        recycling = {s[1] for s in stops if "1" in s[6]}
+        assert set(areas) <= confirmed, (slug, set(areas) - confirmed)
+    for area in areas:
+        route = f"{slug}/{quote(area)}/"
+        assert site + route in urls and f'href="{route}"' in city, route
+        page = Path(slug, area, "index.html").read_text("utf-8")
+        assert f'data-region="{slug}" data-district="{area}"' in page, route
+        if snapshot.is_file() and area not in recycling:
+            assert "資源回收日" not in page, route
+        assert 'src="assets/regions.js?v=' in page and 'src="assets/district.js?v=' in page, route
 keys = set()
 for district in Path("data").glob("*區.json"):
     for stop in json.loads(district.read_text("utf-8"))["stops"]:

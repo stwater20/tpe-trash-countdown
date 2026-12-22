@@ -19,7 +19,7 @@
 <meta name="twitter:description" content="輸入路名或選擇行政區，查台中市垃圾車的收運日和下一班表定時間。可另看市府提供的 GPS 位置與回報時間，倒數依班表計算。">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
-<link rel="stylesheet" href="assets/app.css?v=ca570af283bd">
+<link rel="stylesheet" href="assets/app.css?v=8dbaa573e1f4">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "url": "https://tpe-trash-countdown.sectools.tw/taichung/", "name": "台中倒垃圾", "description": "輸入路名或選擇行政區，查台中市垃圾車的收運日和下一班表定時間。可另看市府提供的 GPS 位置與回報時間，倒數依班表計算。", "inLanguage": "zh-Hant-TW", "areaServed": "台中市", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Web"}</script>
 <link rel="stylesheet" href="assets/live.css?v=4d448c15dd7c">
 </head>
@@ -102,6 +102,19 @@
       <p id="status" role="status" data-i18n>可直接搜尋全台中市，不必先選行政區。</p>
       <button type="button" class="text-link" id="resetLookup" hidden data-i18n>清除條件</button>
     </div>
+    <section id="walkPanel" aria-labelledby="walkTitle" data-nosnippet hidden>
+      <div class="walk-heading">
+        <h3 id="walkTitle" data-i18n>現在出門還來得及嗎？</h3>
+        <select id="walkType" aria-label="收運項目">
+          <option value="5" data-i18n>一般垃圾</option><option value="6" data-i18n>資源回收</option><option value="7" data-i18n>廚餘</option>
+        </select>
+      </div>
+      <p id="walkOrigin"></p>
+      <div id="walkResults"></div>
+      <details><summary data-i18n>步行時間怎麼算？</summary>
+        <p data-i18n>直線距離加三成估算路程，每分鐘走 70 公尺，另留 2 分鐘。過橋、等紅燈或車輛提早到站都可能影響結果，請先確認路線。</p>
+      </details>
+    </section>
     <label class="result-sort" id="sortLabel" hidden><input type="checkbox" id="sortNext"><span data-i18n>按下次收運排序</span></label>
     <div class="stops" id="stops" aria-labelledby="status" role="region" data-nosnippet></div>
   </section>
@@ -117,6 +130,11 @@
       <p class="exception">依官方班表計算，臨時調整以清潔隊公告為準。</p>
     </section>
   </div></div>
+<section class="districts" aria-label="行政區時刻表">
+    <h2>各區垃圾車時間表</h2>
+    <p>按星期和收運項目查班次，也可以把常用的鄉鎮市區加入瀏覽器書籤。</p>
+    <div class="district-links"><a href="taichung/%E4%B8%AD%E5%8D%80/">中區</a><a href="taichung/%E5%8C%97%E5%8D%80/">北區</a><a href="taichung/%E5%8C%97%E5%B1%AF%E5%8D%80/">北屯區</a><a href="taichung/%E5%8D%97%E5%8D%80/">南區</a><a href="taichung/%E5%8D%97%E5%B1%AF%E5%8D%80/">南屯區</a><a href="taichung/%E5%90%8E%E9%87%8C%E5%8D%80/">后里區</a><a href="taichung/%E5%92%8C%E5%B9%B3%E5%8D%80/">和平區</a><a href="taichung/%E5%A4%96%E5%9F%94%E5%8D%80/">外埔區</a><a href="taichung/%E5%A4%A7%E5%AE%89%E5%8D%80/">大安區</a><a href="taichung/%E5%A4%A7%E7%94%B2%E5%8D%80/">大甲區</a><a href="taichung/%E5%A4%A7%E8%82%9A%E5%8D%80/">大肚區</a><a href="taichung/%E5%A4%A7%E9%87%8C%E5%8D%80/">大里區</a><a href="taichung/%E5%A4%A7%E9%9B%85%E5%8D%80/">大雅區</a><a href="taichung/%E5%A4%AA%E5%B9%B3%E5%8D%80/">太平區</a><a href="taichung/%E6%96%B0%E7%A4%BE%E5%8D%80/">新社區</a><a href="taichung/%E6%9D%B1%E5%8B%A2%E5%8D%80/">東勢區</a><a href="taichung/%E6%9D%B1%E5%8D%80/">東區</a><a href="taichung/%E6%A2%A7%E6%A3%B2%E5%8D%80/">梧棲區</a><a href="taichung/%E6%B2%99%E9%B9%BF%E5%8D%80/">沙鹿區</a><a href="taichung/%E6%B8%85%E6%B0%B4%E5%8D%80/">清水區</a><a href="taichung/%E6%BD%AD%E5%AD%90%E5%8D%80/">潭子區</a><a href="taichung/%E7%83%8F%E6%97%A5%E5%8D%80/">烏日區</a><a href="taichung/%E7%9F%B3%E5%B2%A1%E5%8D%80/">石岡區</a><a href="taichung/%E7%A5%9E%E5%B2%A1%E5%8D%80/">神岡區</a><a href="taichung/%E8%A5%BF%E5%8D%80/">西區</a><a href="taichung/%E8%A5%BF%E5%B1%AF%E5%8D%80/">西屯區</a><a href="taichung/%E8%B1%90%E5%8E%9F%E5%8D%80/">豐原區</a><a href="taichung/%E9%9C%A7%E5%B3%B0%E5%8D%80/">霧峰區</a><a href="taichung/%E9%BE%8D%E4%BA%95%E5%8D%80/">龍井區</a></div>
+  </section>
   <div class="explore" data-nosnippet>
     <a href="./" target="_blank" rel="noopener noreferrer"><img src="assets/icon.svg" alt="" width="26" height="26"><span><b>台北倒垃圾</b><small>查台北市各區垃圾車班次</small></span></a>
     <a href="https://sectools.tw/tools" target="_blank" rel="noopener noreferrer">
@@ -180,8 +198,8 @@
 
 
 <script src="assets/municipal.js?v=6093f8c4edac"></script>
-<script src="assets/regions.js?v=1cfc340e9e17"></script>
-<script src="assets/app.js?v=6e2333af3718"></script>
+<script src="assets/regions.js?v=8a69cf7112df"></script>
+<script src="assets/app.js?v=e94a964ebf64"></script>
 <script src="assets/live.js?v=b330bc35add6" defer></script>
 </body>
 </html>

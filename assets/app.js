@@ -170,8 +170,7 @@ const normalize = text => String(text).normalize("NFKC").toLowerCase()
 // ===== 行政區資料（快取，定位與收藏共用）=====
 const cityCache = new Map(), loadedCities = new Map();
 // Some cities publish different weekday schedules with the same stop, vehicle and time.
-const stopKey = s => s[0] + "|" + s[2] + "|" + s[8] +
-  (region ? "|" + [s[1], s[5], s[6], s[7], s[9], s[3], s[4]].join("|") : "");
+const stopKey = s => region ? region.stopKey(s) : s[0] + "|" + s[2] + "|" + s[8];
 function findSavedStop(data, key) {
   const exact = data.stops.find(stop => stopKey(stop) === key);
   if (exact || region) return exact;
@@ -244,6 +243,12 @@ async function init() {
   $("updated").textContent = region ? (region.direct ? "班表檢查日 " : "班表整理日 ") + idx.updated : t("資料更新日：{date}・共 {n} 班｜", { date: idx.updated, n: idx.total.toLocaleString() });
   cityNames = idx.cities.map(c => c.name);
   if (region) {
+    if (canLocate) {
+      for (const option of Array.from($("walkType").options)) {
+        const index = Number(option.value);
+        if (![...region.districts.values()].some(stops => stops.some(s => s[index].includes("1")))) option.remove();
+      }
+    }
     for (const name of cityNames) {
       const button = document.createElement("button");
       button.type = "button";
@@ -340,8 +345,13 @@ function returnToOrigin() {
   }
   if (from === "fav" && !$("favPanel").hidden) {
     const card = originView.trigger;
-    const target = card?.isConnected && card.matches(".fav-open") ? card : $("favList").querySelector(".fav-open");
+    const target = card?.isConnected && card.matches(".fav-open,.fav-change button") ? card : $("favList").querySelector(".fav-open");
     if (target) { reveal(target, target); return; }
+  }
+  if (from === "walk" && !$("walkPanel").hidden) {
+    const trigger = originView.trigger;
+    reveal($("walkPanel"), trigger?.isConnected && trigger.closest("#walkResults") ? trigger : $("walkType"));
+    return;
   }
   const list = $("stops"), row = list.querySelector(".stop-item.sel");
   if (!row && !list.children.length) { reveal($("lookup"), canLocate ? $("geoBtn") : $("q")); return; }
@@ -444,7 +454,7 @@ function geoLocate() {
   const version = loadVersion;
   navigator.geolocation.getCurrentPosition(async pos => {
     if (request !== geoVersion || version !== loadVersion) return;
-    await findNearby([pos.coords.latitude, pos.coords.longitude], request, version, false);
+    await findNearby([pos.coords.latitude, pos.coords.longitude], request, version, false, pos.coords.accuracy ?? Infinity);
   }, err => {
     if (request !== geoVersion || version !== loadVersion) return;
     resetGeoBtn();
@@ -461,7 +471,7 @@ function geoLocate() {
   }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
 }
 
-async function findNearby([la, lo], request, version, fromMap) {
+async function findNearby([la, lo], request, version, fromMap, accuracy = 0) {
   searchVersion++;
   $("geoMessage").hidden = true;
   $("geoBtn").disabled = true;
@@ -471,9 +481,10 @@ async function findNearby([la, lo], request, version, fromMap) {
   if (request !== geoVersion || version !== loadVersion) return;
   const cities = results.filter(r => r.status === "fulfilled").map(r => r.value);
   if (!cities.length) { resetGeoBtn(); showGeoMessage(t("資料載入失敗，請檢查網路後再試。")); return; }
-  const nearest = cities.flatMap(data => data.groups.map(group => ({
+  const distances = cities.flatMap(data => data.groups.map(group => ({
     data, group, d: Math.min(...group.map(s => s[3] > 0 && s[4] > 0 ? stopDistance(s, la, lo) : Infinity))
-  }))).filter(row => Number.isFinite(row.d)).sort((a, b) => a.d - b.d).slice(0, 20);
+  }))).filter(row => Number.isFinite(row.d)).sort((a, b) => a.d - b.d);
+  const nearest = distances.slice(0, 20);
   // 離台北清運點有點遠時，順便看看新北的清運點是不是更近（姊妹站資料允許跨網域讀取）
   let ntpc = null;
   if (!region && nearest[0] && nearest[0].d > 400) {
@@ -500,7 +511,8 @@ async function findNearby([la, lo], request, version, fromMap) {
     showGeoMessage(t("最近的清運點在 {d} 外，你可能不在台北市。可改用行政區與路名查詢。", { d: fmtDist(nearest[0].d) }));
   }
   $("sortNext").checked = false;
-  setResultRows(nearest, "", [la, lo], !fromMap);
+  const walkable = !inNtpc && accuracy <= 100 ? distances.filter(row => row.d <= 800) : [];
+  setResultRows(nearest, "", [la, lo], !fromMap, walkable);
   if ($("stopMap").hidden) {
     if (!$("geoMessage").hidden) reveal($("geoMessage"));
     else if (narrow() || $("resultsTop").getBoundingClientRect().bottom + 150 > innerHeight) reveal($("resultsTop"));
@@ -539,7 +551,11 @@ async function updateStopMap() {
     window.TrashMap.show({
       container, rows, center: mapCenter, located: mapLocated, regionName: region?.name, lang: LANG, selectedStop: selStop,
       now: tpeNow, getRun: mapRun, getLater: laterStop, valid: (region || taipei).useful,
-      distance: (stop, center) => fmtDist(stopDistance(stop, ...center)),
+      distance: (stop, center) => {
+        const meters = stopDistance(stop, ...center);
+        return fmtDist(meters) + (walkRows.length && meters <= 800
+          ? " · " + t("步行約 {m} 分鐘", { m: walkMinutes(meters) }) : "");
+      },
       onSelect: ({ data }, stop) => openResult(data, stop, "map"),
       onLocate: geoPolicyBlocked() ? null : geoLocate,
       geoNote: mapCenter && !$("geoMessage").hidden ? $("geoMessage").querySelector("p")?.textContent : "",
@@ -715,6 +731,7 @@ function renderFavs() {
         <span class="fav-addr">${f.label ? esc(f.name.replace(/^臺北市/, "")) : esc(cityLabel(f.city)) + esc(f.village)}</span>
         <span class="fav-when"><span><span class="fav-day">　</span><span class="fav-time">--:--</span></span><span class="fav-next" data-i="${i}">${esc(t("載入中…"))}</span></span>
       </button>
+      <div class="fav-change" hidden></div>
       <span class="fav-acts">
         <button type="button" class="fav-act" data-rename="${i}" title="${esc(t("重新命名"))}" aria-label="${esc(t("重新命名 {name}", { name: f.label || f.name }))}">${icon("pencil")}</button>
         <button type="button" class="fav-act" data-x="${i}" title="${esc(t("移除"))}" aria-label="${esc(t("移除此常用清運點"))}">${icon("x")}</button>
@@ -754,6 +771,36 @@ function renderFavs() {
   }
   updateFavTimes();
 }
+// Compare a saved identity once per load. A matching route alone never replaces a saved address.
+function checkFavorite(card, saved, data, current) {
+  const box = card.querySelector(".fav-change");
+  if (!(region || taipei).useful()) { box.hidden = true; return; }
+  if (box.dataset.checked) return;
+  box.dataset.checked = "1";
+  if (current && stopKey(current) === saved.stopKey) return;
+  const [address, oldTime, route] = saved.stopKey.split("|");
+  if (!route || !/^\d\d:\d\d$/.test(oldTime)) return;
+  const sameRun = data.stops.filter(s => s[8] === route && s[1] === saved.village);
+  const samePlace = sameRun.filter(s => s[0] === address);
+  const moved = !samePlace.length;
+  if (moved && (!saved.village || data.stops.some(s => s[0] === address))) return;
+  const candidates = moved ? sameRun.filter(s => s[2] === oldTime) : samePlace;
+  if (candidates.length !== 1) return;
+  const [candidate] = candidates;
+  if (hasUnconfirmedSchedule(candidate) || (!moved && oldTime === candidate[2])) return;
+  const message = document.createElement("p");
+  message.textContent = moved
+    ? t("原站已不在班表。同路線、同時段有另一站，請確認地點。") + " " + candidate[0]
+    : t("這班原訂 {old}，現改為 {time}。已匯入的日曆請另外更新。", { old: oldTime, time: candidate[2] });
+  const review = document.createElement("button");
+  review.type = "button";
+  review.textContent = t("查看班次");
+  review.onclick = () => {
+    if (!hasUnconfirmedSchedule(candidate)) openResult(data, candidate, "fav");
+  };
+  box.replaceChildren(message, review);
+  box.hidden = false;
+}
 function updateFavTimes() {
   const set = (el, text) => { if (el.textContent !== text) el.textContent = text; };
   $("favList").querySelectorAll(".fav-item").forEach(card => {
@@ -761,6 +808,7 @@ function updateFavTimes() {
     let day = "　", time = "--:--", next = t("載入中…"), soon = false;
     if (data) {
       const s = findSavedStop(data, f.stopKey);
+      checkFavorite(card, f, data, s);
       if (!s) next = t("已不在最新資料中");
       else {
         const n = describeNext(s);
@@ -862,10 +910,11 @@ function markSelected() {
   });
 }
 
-let resultRows = [], shownRows = [], resultHint = "", resultMinute = -1;
-function setResultRows(rows, hint = "", center = null, located = false) {
+let resultRows = [], shownRows = [], resultHint = "", resultMinute = -1, walkRows = [];
+function setResultRows(rows, hint = "", center = null, located = false, walkable = []) {
   mapCenter = center;
   mapLocated = located;
+  walkRows = walkable;
   syncControls();
   resultRows = rows;
   resultHint = hint;
@@ -878,6 +927,7 @@ function refreshResultTimes(rebuild = false) {
   const now = tpeNow(), minute = Math.floor(now.getTime() / 60000);
   if (!rebuild && minute === resultMinute) return;
   resultMinute = minute;
+  refreshWalk(now);
   if (!rebuild) window.TrashMap?.refresh();
   const sort = $("sortNext").checked;
   const canReorder = sort && !$("stops").contains(document.activeElement);
@@ -900,6 +950,66 @@ function refreshResultTimes(rebuild = false) {
     el.querySelector(".t").textContent = at || uncertain ? scheduleRange(stop) : "";
   });
 }
+const walkMinutes = meters => Math.max(1, Math.ceil(meters * 1.3 / 70));
+// Check each departure, even when another run at the same address is too early.
+// The time budget is based on the actual arrival minute, never the departure grace period.
+function walkSuggestions(now) {
+  if (!walkRows.length || !(region || taipei).useful()) return [];
+  const type = Number($("walkType").value);
+  const choices = [];
+  for (const { data, group } of walkRows) {
+    let best = null;
+    for (const stop of group) {
+      const meters = stopDistance(stop, ...mapCenter);
+      if (!(meters <= 800)) continue;
+      const walk = walkMinutes(meters);
+      const allowance = (walk + 2) * 60000;
+      const at = nextOccur(stop, type, 0, new Date(+now + allowance));
+      if (!at || at - now > 3600000 || (best && best.at <= at)) continue;
+      best = { data, stop, at, walk, meters, leave: new Date(+at - allowance) };
+    }
+    if (best) choices.push(best);
+  }
+  return choices.sort((a, b) => a.at - b.at || a.meters - b.meters).slice(0, 3);
+}
+function refreshWalk(now) {
+  const box = $("walkPanel"), results = $("walkResults");
+  box.hidden = !walkRows.length || !(region || taipei).useful();
+  if (box.hidden) { results.replaceChildren(); return; }
+  $("walkOrigin").textContent = mapLocated
+    ? t("從定位點出發，找 800 公尺內、未來一小時的班次。")
+    : t("從地圖選點出發，找 800 公尺內、未來一小時的班次。");
+  const options = walkSuggestions(now);
+  const keep = document.activeElement?.closest("#walkResults button");
+  const nodes = options.map(({ data, stop, at, leave, meters, walk }) => {
+    const item = document.createElement("button");
+    item.type = "button";
+    item.className = "walk-choice";
+    item.dataset.key = data.city + "~" + stopKey(stop);
+    const arrival = (dayNum(at) !== dayNum(now) ? dayLabel(at, now) + " " : "") + clockLabel(at);
+    const depart = dayNum(leave) !== dayNum(now) ? dayLabel(leave, now) + " " + clockLabel(leave) : clockLabel(leave);
+    item.innerHTML = `<span class="walk-time">${esc(arrival)}<small>${esc(t("表定到站"))}</small></span>
+      <span><b>${esc(stop[0].replace(/^臺北市/, ""))}</b><small>${esc(t("步行約 {m} 分鐘", { m: walk }))} · ${fmtDist(meters)}</small>
+      <strong>${esc(t("建議 {time} 前出發", { time: depart }))}</strong></span>`;
+    item.onclick = () => {
+      const current = tpeNow();
+      if (!walkSuggestions(current).some(run => run.stop === stop && +run.at === +at)) {
+        refreshWalk(current);
+        return toast(t("班次已更新，請重新選擇。"));
+      }
+      openResult(data, stop, "walk");
+    };
+    return item;
+  });
+  if (!nodes.length) {
+    const note = document.createElement("p");
+    note.textContent = t("這段時間沒有預留足夠步行時間的班次，可查看下方完整清單。");
+    nodes.push(note);
+  }
+  results.replaceChildren(...nodes);
+  if (keep) (nodes.find(item => item.dataset.key === keep.dataset.key) || $("walkType")).focus({ preventScroll: true });
+}
+$("walkType").onchange = () => refreshWalk(tpeNow());
 $("sortNext").onchange = () => refreshResultTimes(true);
 $("stops").onclick = async e => {
   const button = e.target.closest(".stop-item");

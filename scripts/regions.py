@@ -4,10 +4,11 @@ import json
 import re
 
 from hwms import CITY, INDEX
+import district_pages
 import trucks
 
 # Date of the last change to the public lookup pages, independent of feed checks.
-LOOKUP_UPDATED = "2026-12-18"
+LOOKUP_UPDATED = "2026-12-22"
 NAMES = {
     "": "台北市", "new-taipei": "新北市", "hsinchu-city": "新竹市",
     "taichung": "台中市", "tainan": "台南市", "yilan": "宜蘭縣",
@@ -126,7 +127,7 @@ def search_copy(slug, districts):
             f"查{city} {districts} {area}的垃圾車時間。輸入路名或地標，查看清運路線、每週收運日和下一班表定時間。收藏常用地點，下次開啟就能看倒數。")
 
 
-def render(root, site, asset, src, slug):
+def render(root, site, asset, src, slug, areas):
     title, city, url = brand(slug), NAMES[slug], site + slug + "/"
     weekly = slug in CITY
     agency = "環境部環境管理署" if weekly else city + "政府環境保護局"
@@ -202,7 +203,10 @@ def render(root, site, asset, src, slug):
     footer = between(src, '<div class="footer-links">', '<script src="assets/app.js')
     license_url = "https://www.moenv.gov.tw/announcement/publicdeclare/913.html" if weekly else "https://data.gov.tw/license"
     live_script = f'<script src="{asset("assets/live.js")}" defer></script>' if live else ""
-    return f"""{head}
+    # The municipal feed validator requires recycling coverage in every published district.
+    recycling = set(areas) if slug in DIRECT else {s[1] for s in snapshot["stops"] if "1" in s[6]}
+    pages = district_pages.build(root, site, asset, slug, city, areas, agency, source, flags, schedule_script, recycling)
+    return pages, f"""{head}
 </head>
 <body>
 <main class="wrap pending" data-region="{slug}" data-name="{city}" data-agency="{agency}"{flags}>
@@ -223,6 +227,7 @@ def render(root, site, asset, src, slug):
   </div>
   {lookup}
   {detail}
+{district_pages.directory(slug, areas)}
   <div class="explore" data-nosnippet>
     <a href="./" target="_blank" rel="noopener noreferrer"><img src="assets/icon.svg" alt="" width="26" height="26"><span><b>台北倒垃圾</b><small>查台北市各區垃圾車班次</small></span></a>
 {tools}  </div>
@@ -246,12 +251,15 @@ def build(root, site, asset):
     src = src.replace(between(src, '<a class="hero-art', '  </header>'), album_link("") + "\n")
     src = src.replace(between(src, '<div class="skyline"', '  <footer>'), trucks.skyline("") + "\n")
     home.write_text(src, "utf-8")
+    catalog = json.loads((root / "scripts/districts.json").read_bytes())
     urls = {}
     for slug in NAMES:
         if not slug or not published(root, slug):
             continue
         out = root / slug / "index.html"
         out.parent.mkdir(exist_ok=True)
-        out.write_text(render(root, site, asset, src, slug), "utf-8")
+        pages, html = render(root, site, asset, src, slug, catalog.get(slug, {}))
+        out.write_text(html, "utf-8")
         urls[site + slug + "/"] = LOOKUP_UPDATED
+        urls.update(dict.fromkeys(pages, LOOKUP_UPDATED))
     return urls

@@ -277,6 +277,7 @@ const { serveTaipeiStatus } = require('./health.cjs');
   await timing.reload();
   await timing.getByRole('button', { name: '移除常用', exact: true }).waitFor();
   assert.equal(await timing.locator('.fav-time').innerText(), '00:11–00:13');
+  assert.match(await timing.locator('.fav-change').innerText(), /23:59.*24:11/);
   await timing.selectOption('#city', '');
   await timing.fill('#q', '大安區 安和路2段69巷2號');
   await timing.locator('button.stop-item', { hasText: '安和路2段69巷2號' }).waitFor();

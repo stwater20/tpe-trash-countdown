@@ -19,7 +19,7 @@
 <meta name="twitter:description" content="查花蓮縣 13 個鄉鎮市的垃圾車時間。輸入路名或地標，查看清運路線、每週收運日和下一班表定時間。收藏常用地點，下次開啟就能看倒數。">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
-<link rel="stylesheet" href="assets/app.css?v=ca570af283bd">
+<link rel="stylesheet" href="assets/app.css?v=8dbaa573e1f4">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "url": "https://tpe-trash-countdown.sectools.tw/hualien/", "name": "花蓮倒垃圾", "description": "查花蓮縣 13 個鄉鎮市的垃圾車時間。輸入路名或地標，查看清運路線、每週收運日和下一班表定時間。收藏常用地點，下次開啟就能看倒數。", "inLanguage": "zh-Hant-TW", "areaServed": "花蓮縣", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Web"}</script>
 </head>
 <body>
@@ -100,6 +100,19 @@
       <p id="status" role="status" data-i18n>可直接搜尋全花蓮縣，不必先選行政區。</p>
       <button type="button" class="text-link" id="resetLookup" hidden data-i18n>清除條件</button>
     </div>
+    <section id="walkPanel" aria-labelledby="walkTitle" data-nosnippet hidden>
+      <div class="walk-heading">
+        <h3 id="walkTitle" data-i18n>現在出門還來得及嗎？</h3>
+        <select id="walkType" aria-label="收運項目">
+          <option value="5" data-i18n>一般垃圾</option><option value="6" data-i18n>資源回收</option><option value="7" data-i18n>廚餘</option>
+        </select>
+      </div>
+      <p id="walkOrigin"></p>
+      <div id="walkResults"></div>
+      <details><summary data-i18n>步行時間怎麼算？</summary>
+        <p data-i18n>直線距離加三成估算路程，每分鐘走 70 公尺，另留 2 分鐘。過橋、等紅燈或車輛提早到站都可能影響結果，請先確認路線。</p>
+      </details>
+    </section>
     <label class="result-sort" id="sortLabel" hidden><input type="checkbox" id="sortNext"><span data-i18n>按下次收運排序</span></label>
     <div class="stops" id="stops" aria-labelledby="status" role="region" data-nosnippet></div>
   </section>
@@ -115,6 +128,11 @@
       <p class="exception">依官方班表計算，臨時調整以清潔隊公告為準。</p>
     </section>
   </div></div>
+<section class="districts" aria-label="行政區時刻表">
+    <h2>各區垃圾車時間表</h2>
+    <p>按星期和收運項目查班次，也可以把常用的鄉鎮市區加入瀏覽器書籤。</p>
+    <div class="district-links"><a href="hualien/%E5%85%89%E5%BE%A9%E9%84%89/">光復鄉</a><a href="hualien/%E5%8D%93%E6%BA%AA%E9%84%89/">卓溪鄉</a><a href="hualien/%E5%90%89%E5%AE%89%E9%84%89/">吉安鄉</a><a href="hualien/%E5%A3%BD%E8%B1%90%E9%84%89/">壽豐鄉</a><a href="hualien/%E5%AF%8C%E9%87%8C%E9%84%89/">富里鄉</a><a href="hualien/%E6%96%B0%E5%9F%8E%E9%84%89/">新城鄉</a><a href="hualien/%E7%8E%89%E9%87%8C%E9%8E%AE/">玉里鎮</a><a href="hualien/%E7%91%9E%E7%A9%97%E9%84%89/">瑞穗鄉</a><a href="hualien/%E7%A7%80%E6%9E%97%E9%84%89/">秀林鄉</a><a href="hualien/%E8%8A%B1%E8%93%AE%E5%B8%82/">花蓮市</a><a href="hualien/%E8%90%AC%E6%A6%AE%E9%84%89/">萬榮鄉</a><a href="hualien/%E8%B1%90%E6%BF%B1%E9%84%89/">豐濱鄉</a><a href="hualien/%E9%B3%B3%E6%9E%97%E9%8E%AE/">鳳林鎮</a></div>
+  </section>
   <div class="explore" data-nosnippet>
     <a href="./" target="_blank" rel="noopener noreferrer"><img src="assets/icon.svg" alt="" width="26" height="26"><span><b>台北倒垃圾</b><small>查台北市各區垃圾車班次</small></span></a>
     <a href="https://sectools.tw/tools" target="_blank" rel="noopener noreferrer">
@@ -178,8 +196,8 @@
 
 
 
-<script src="assets/regions.js?v=1cfc340e9e17"></script>
-<script src="assets/app.js?v=6e2333af3718"></script>
+<script src="assets/regions.js?v=8a69cf7112df"></script>
+<script src="assets/app.js?v=e94a964ebf64"></script>
 
 </body>
 </html>

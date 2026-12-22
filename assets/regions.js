@@ -13,6 +13,8 @@ window.RegionalSchedule = (() => {
   const halfDay = 12 * 3600000;
   let expires = 0, version, checking = false, disabled = false;
   const useful = () => !disabled && Date.now() < expires;
+  // Keep the district directory and the city search on the same stop identity.
+  const stopKey = s => [s[0], s[2], s[8], s[1], s[5], s[6], s[7], s[9], s[3], s[4]].join("|");
 
   function suspend(message = "班表檢查失敗或已過期") {
     if (disabled) return;
@@ -77,7 +79,8 @@ window.RegionalSchedule = (() => {
     const time = new Intl.DateTimeFormat("zh-TW", {
       timeZone: "Asia/Taipei", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23"
     }).format(Date.parse(stamp.checked));
-    document.getElementById("syncNote").textContent = "最近同步檢查 " + time + " · " + stamp.count.toLocaleString() + " 筆時段";
+    document.getElementById("syncNote").textContent = "最近同步檢查 " + time +
+      (main.dataset.district ? "" : " · " + stamp.count.toLocaleString() + " 筆時段");
   }
   async function verify() {
     if (disabled || checking || !version) return;
@@ -118,5 +121,5 @@ window.RegionalSchedule = (() => {
   document.addEventListener("visibilitychange", () => { if (!document.hidden) verify(); });
   addEventListener("pageshow", event => { if (event.persisted) verify(); });
   addEventListener("online", verify);
-  return { slug, name, title, agency, hasMap, source, districts, direct, useful, load, suspend };
+  return { slug, name, title, agency, hasMap, source, districts, direct, useful, load, suspend, stopKey };
 })();
