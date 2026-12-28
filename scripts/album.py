@@ -1,5 +1,6 @@
 """Build the truck album and the public postcard page for each city."""
 import regions
+import stickers
 import trucks
 
 
@@ -139,7 +140,7 @@ def reward():
   </dialog>"""
 
 
-def album_page(groups):
+def album_page(groups, promo):
     cards = []
     for n, (slug, (name, place, _)) in enumerate(THEMES.items(), 1):
         city = key(slug)
@@ -165,6 +166,7 @@ def album_page(groups):
     {bonus_notice()}
     <button id="achievements" aria-haspopup="dialog"><span class="seals">{''.join(map(badge, BADGES))}</span>我的成就{icon('next')}</button>
   </section>
+  {promo}
   <section id="collection" aria-label="小車圖鑑">
     <div class="filters" role="group" aria-label="篩選小車" hidden>
       <button data-filter="all" aria-pressed="true">全部</button>{filters}
@@ -265,16 +267,17 @@ def page(site, asset, groups, slug=""):
     root = site + "trucks/"
     url = root + (slug + "/" if slug else "")
     image = "assets/postcards/" + (slug or "album") + ".png"
+    promo = stickers.banner(asset, slug, up)
     if slug:
         name, _, story = THEMES[slug]
         title = f"{regions.NAMES[key(slug)]}・{name}｜{TITLE}"
         desc = story
-        content = detail_page(slug, image) + achievements(groups)
+        content = detail_page(slug, image) + "\n  " + promo + achievements(groups)
         brand = f'{icon("prev")}小車圖鑑'
     else:
         title = f"{TITLE}｜{len(THEMES)} 款縣市小車圖鑑與集章"
         desc = f"從台北小籠包號到馬祖的浪花號，收集 {len(THEMES)} 款垃圾車與在地風景，解鎖成就、分享專屬明信片。"
-        content = album_page(groups) + achievements(groups)
+        content = album_page(groups, promo) + achievements(groups)
         brand = '<img src="../assets/icon.svg" alt="" width="32" height="32">小車圖鑑'
     return f"""<!DOCTYPE html>
 <html lang="zh-Hant-TW">
@@ -297,6 +300,8 @@ def page(site, asset, groups, slug=""):
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="{up}assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="{up}{asset('assets/album.css')}">
+<link rel="stylesheet" href="{up}{asset('assets/stickers.css')}">
+<script src="{up}{asset('assets/stickers.js')}" defer></script>
 <script src="{up}{asset('assets/album.js')}" defer></script>
 </head>
 <body>
@@ -345,5 +350,5 @@ def build(root, site, asset):
         folder = root / "trucks" / slug
         folder.mkdir(parents=True, exist_ok=True)
         (folder / "index.html").write_text(page(site, asset, groups, slug), "utf-8")
-        urls[site + "trucks/" + (slug + "/" if slug else "")] = "2026-12-15"
+        urls[site + "trucks/" + (slug + "/" if slug else "")] = "2026-12-28"
     return urls

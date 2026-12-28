@@ -19,6 +19,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../assets/album.css?v=4cb0d8c90d8e">
+<link rel="stylesheet" href="../../assets/stickers.css?v=6c61bab9b83a">
+<script src="../../assets/stickers.js?v=00b3a20c32b0" defer></script>
 <script src="../../assets/album.js?v=68a36245cde6" defer></script>
 </head>
 <body>
@@ -59,7 +61,24 @@
   <dialog id="zoom" aria-label="放大明信片">
     <form method="dialog"><button aria-label="關閉"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 6 12 12M6 18 18 6"/></svg></button></form>
     <div><img src="../../assets/postcards/taitung.png" alt="熱氣球號明信片" width="1200" height="630"></div>
-  </dialog><dialog id="badges" aria-labelledby="badgeTitle">
+  </dialog>
+  <div class="sticker-promo" id="stickers" data-nosnippet>
+    <div class="sticker-art" lang="zh-Hant">
+      <img src="../../assets/stickers/taipei.webp?v=cc339de8bf88" data-motion="../../assets/stickers/taipei-motion.webp?v=2cb3c5c9b08c" alt="垃圾車來了" width="192" height="162" loading="lazy" decoding="async">
+      <img src="../../assets/stickers/wait.webp?v=a7f691e87eb9" data-motion="../../assets/stickers/wait-motion.webp?v=8f95e90589af" alt="等等我！" width="192" height="162" loading="lazy" decoding="async">
+    </div>
+    <div class="sticker-copy">
+      <strong data-i18n>跟著垃圾車逛台灣</strong>
+      <span data-i18n>24 張 LINE 動態貼圖・碳吉的家</span>
+    </div>
+    <div class="sticker-actions">
+      <button type="button" class="sticker-play" hidden>
+        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M4 2a1 1 0 0 1 1.5-.8l9 6a1 1 0 0 1 0 1.6l-9 6A1 1 0 0 1 4 14z"/></svg>
+        <span data-i18n>試播</span>
+      </button>
+      <a href="https://store.line.me/stickershop/product/39010232/zh-Hant" target="_blank" rel="noopener noreferrer" data-i18n>到 LINE STORE 看全套</a>
+    </div>
+  </div><dialog id="badges" aria-labelledby="badgeTitle">
     <form method="dialog"><h2 id="badgeTitle">我的成就</h2><button aria-label="關閉"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 6 12 12M6 18 18 6"/></svg></button></form>
     <ul><li class="badge" data-members="taipei new-taipei keelung taoyuan hsinchu-city hsinchu-county yilan miaoli taichung yunlin chiayi-city chiayi-county tainan kaohsiung hualien taitung penghu kinmen lienchiang" data-goal="1">
           <span class="seal" data-medal="啟程" style="--ink:#317457" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20V4m0 1c6-4 9 4 16 0v10c-7 4-10-4-16 0"/></svg></span><span><b>出發囉</b><small>收集第一台小車</small></span><strong></strong></li><li class="badge" data-members="taipei new-taipei keelung taoyuan hsinchu-city hsinchu-county yilan" data-goal="7">

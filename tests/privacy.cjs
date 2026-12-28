@@ -11,6 +11,7 @@ async function main() {
     });
     page.setDefaultTimeout(5000);
     const external = [], errors = [];
+    const motions = [];
     page.on("pageerror", error => errors.push(error.message));
     await page.route("**/*", route => {
       const url = new URL(route.request().url());
@@ -19,6 +20,7 @@ async function main() {
         return route.abort();
       }
       const path = decodeURIComponent(url.pathname).replace(/\/$/, "/index.html");
+      if (path.endsWith("-motion.webp")) motions.push(path);
       return route.fulfill({ path: join(__dirname, "..", path) });
     });
     await serveTaipeiStatus(page);
@@ -31,6 +33,16 @@ async function main() {
       assert(await tools.isVisible());
       assert(await tools.evaluate(a => a.target === "_blank" && a.relList.contains("noreferrer")));
       if (await page.locator("#q").count()) {
+        const promo = page.locator("#stickers");
+        await promo.scrollIntoViewIfNeeded();
+        await promo.locator("img").evaluateAll(images => Promise.all(images.map(img => img.decode())));
+        assert.equal(motions.length, 0, "the sticker animations are opt-in");
+        const shop = promo.locator("a");
+        assert.equal(await shop.count(), 1);
+        assert.equal(await shop.getAttribute("href"), "https://store.line.me/stickershop/product/39010232/zh-Hant");
+        assert(await shop.evaluate(a => a.target === "_blank" && a.relList.contains("noreferrer")));
+        assert((await shop.boundingBox()).height >= 44);
+        assert((await promo.locator("button").boundingBox()).height >= 44);
         const support = path === "en/" ? "https://sectools.tw/en/support" : "https://sectools.tw/support";
         const coffee = page.locator('a[href="' + support + '"]');
         assert(await coffee.isVisible(), path);
@@ -57,6 +69,25 @@ async function main() {
         }
       }
     }
+    await page.fill("#q", "復興南路");
+    await page.locator(".stop-item").first().waitFor();
+    const before = page.url();
+    await page.click(".sticker-play");
+    await page.locator("#stickers img").evaluateAll(images => Promise.all(images.map(img => img.decode())));
+    assert.deepEqual(motions.sort(), ["/assets/stickers/taipei-motion.webp", "/assets/stickers/wait-motion.webp"]);
+    assert.equal(page.url(), before);
+    let referer;
+    await page.context().route("https://store.line.me/**", route => {
+      referer = route.request().headers().referer || "";
+      return route.fulfill({ contentType: "text/html", body: "LINE STORE" });
+    });
+    const [store] = await Promise.all([page.waitForEvent("popup"), page.click("#stickers a")]);
+    await store.waitForLoadState();
+    assert.equal(store.url(), "https://store.line.me/stickershop/product/39010232/zh-Hant");
+    assert.equal(referer, "");
+    await store.close();
+    assert.equal(page.url(), before);
+    assert.equal(await page.inputValue("#q"), "復興南路");
     await page.locator('footer a[href="privacy/"]').click();
     await page.waitForURL("http://localhost/privacy/");
     assert(await page.getByRole("heading", { name: "隱私權聲明", exact: true }).isVisible());

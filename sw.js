@@ -1,6 +1,7 @@
 // 離線可用：頁面與資料走網路優先（拿得到就用最新），斷線時改用快取
 const CACHE = "tpe-trash-v3";
 const SHELL = ["./", "index.html", "privacy/", "data/index.json", "manifest.webmanifest", "assets/icon.svg", "assets/icon-192.png",
+  "assets/stickers.css?v=6c61bab9b83a", "assets/stickers.js?v=00b3a20c32b0",
   "assets/app.js?v=1168fbaa5863", "assets/app.css?v=8dbaa573e1f4", "assets/ntpc.js?v=60b6a1778745", "assets/ntpc.css?v=83c2dd46798b"];
 
 self.addEventListener("install", e => {

@@ -5,10 +5,12 @@ import re
 
 from hwms import CITY, INDEX
 import district_pages
+import stickers
 import trucks
 
 # Date of the last change to the public lookup pages, independent of feed checks.
-LOOKUP_UPDATED = "2026-12-22"
+LOOKUP_UPDATED = "2026-12-28"
+DISTRICTS_UPDATED = "2026-12-22"
 NAMES = {
     "": "台北市", "new-taipei": "新北市", "hsinchu-city": "新竹市",
     "taichung": "台中市", "tainan": "台南市", "yilan": "宜蘭縣",
@@ -162,6 +164,8 @@ def render(root, site, asset, src, slug, areas):
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
 <link rel="stylesheet" href="{asset('assets/app.css')}">
+<link rel="stylesheet" href="{asset('assets/stickers.css')}">
+<script src="{asset('assets/stickers.js')}" defer></script>
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>"""
     if live:
         head += f'\n<link rel="stylesheet" href="{asset("assets/live.css")}">'
@@ -227,6 +231,7 @@ def render(root, site, asset, src, slug, areas):
   </div>
   {lookup}
   {detail}
+  {stickers.banner(asset, slug)}
 {district_pages.directory(slug, areas)}
   <div class="explore" data-nosnippet>
     <a href="./" target="_blank" rel="noopener noreferrer"><img src="assets/icon.svg" alt="" width="26" height="26"><span><b>台北倒垃圾</b><small>查台北市各區垃圾車班次</small></span></a>
@@ -249,6 +254,7 @@ def build(root, site, asset):
     home = root / "index.html"
     src = with_menu(home.read_text("utf-8"), root)
     src = src.replace(between(src, '<a class="hero-art', '  </header>'), album_link("") + "\n")
+    src = src.replace(between(src, '<div class="sticker-promo"', '  <section class="districts"'), stickers.banner(asset) + "\n")
     src = src.replace(between(src, '<div class="skyline"', '  <footer>'), trucks.skyline("") + "\n")
     home.write_text(src, "utf-8")
     catalog = json.loads((root / "scripts/districts.json").read_bytes())
@@ -261,5 +267,5 @@ def build(root, site, asset):
         pages, html = render(root, site, asset, src, slug, catalog.get(slug, {}))
         out.write_text(html, "utf-8")
         urls[site + slug + "/"] = LOOKUP_UPDATED
-        urls.update(dict.fromkeys(pages, LOOKUP_UPDATED))
+        urls.update(dict.fromkeys(pages, DISTRICTS_UPDATED))
     return urls

@@ -10,6 +10,8 @@
 
 點查詢頁的小車，就能翻閱 19 張縣市明信片。從[台北小籠包號](https://tpe-trash-countdown.sectools.tw/trucks/taipei/)到[台中珍奶號](https://tpe-trash-countdown.sectools.tw/trucks/taichung/)，每張都有在地地標、故事和專屬分享網址。
 
+小車也能在 LINE 裡跟朋友說「垃圾車來了」和「等等我！」。到[圖鑑試播](https://tpe-trash-countdown.sectools.tw/trucks/#stickers)，或在 [LINE STORE 看《跟著垃圾車逛台灣》全套 24 張動態貼圖](https://store.line.me/stickershop/product/39010232/zh-Hant)。
+
 - 開啟縣市查詢頁會自動蓋章，也可以到明信片頁按「蓋章收集」。第一次集章、集齊各區和全套小車，合計能解鎖六枚徽章。
 - 集滿 19 個縣市還能打開[第 20 台隱藏款](https://tpe-trash-countdown.sectools.tw/trucks/#bonus)，獲得額外成就和限定明信片。「分享挑戰」會讓朋友從自己的集章進度接著玩。
 - 「我的成就」可以分享數量和下載進度卡。集章不需要帳號或定位，紀錄只留在目前的瀏覽器，可從[隱私權頁面](https://tpe-trash-countdown.sectools.tw/privacy/#settings)一併清除本站設定。
@@ -176,6 +178,7 @@ node tests/offline.cjs
 - **本專案程式碼**採用 [MIT License](LICENSE)，可商用、改作與再散布。複製全部或實質部分程式碼時，請保留著作權與授權聲明。最簡單的做法是隨附完整的 `LICENSE` 檔案。
 - **網站原創說明文字與原創插圖**採用[姓名標示 4.0 國際授權（CC BY 4.0）](https://creativecommons.org/licenses/by/4.0/deed.zh-hant)，可商用、分享與改作。請標示 Sheng-Shan Chen／SecTools.tw「台北倒垃圾」，附上作品來源與授權連結，改作時註明變更。此授權僅涵蓋上述文字與插圖，程式碼、市府資料及第三方內容各依其授權條款使用。
 - **環境部路線資料**取自環境部環境管理署「全國垃圾車清運路線查詢網」，使用時請參閱[環境部政府網站資料開放宣告](https://www.moenv.gov.tw/announcement/publicdeclare/913.html)。
+- **LINE 貼圖預覽**（`assets/stickers/`）©2026 Tanji's Home（碳吉的家）。貼圖獨立於本站原創插圖的 CC BY 4.0 授權。
 - **地方政府資料**另依[政府資料開放授權條款第 1 版](https://data.gov.tw/license)提供。使用原始資料或衍生資料時，請依條款標示提供機關、資料集名稱、版本與授權來源。
 - **地圖**使用 [Leaflet（BSD 2-Clause）](assets/vendor/leaflet/LICENSE)、[Protomaps Leaflet 5.1.0（BSD 3-Clause）](assets/vendor/protomaps-leaflet/LICENSE) 及 [OpenStreetMap 貢獻者](https://www.openstreetmap.org/copyright)提供的資料。使用圖磚服務請遵守[向量圖磚使用政策](https://operations.osmfoundation.org/policies/vector/)和[一般圖磚使用政策](https://operations.osmfoundation.org/policies/tiles/)。底圖僅按需載入，請勿預先批次下載。
 

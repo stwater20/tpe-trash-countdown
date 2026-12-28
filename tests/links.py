@@ -59,6 +59,14 @@ for url in urls:
     canonical = re.search('<link rel="canonical" href="(.*?)"', src)[1]
     assert url == canonical, (path, canonical, url)
     body = src.split("<body>")[1].split("<script>")[0]
+    if 'id="q"' in body or path.parts[0] == "trucks":
+        assert body.count('id="stickers"') == 1, path
+        assert body.count('href="https://store.line.me/stickershop/product/39010232/zh-Hant"') == 1, path
+        samples = re.findall(r'(?:src|data-motion)="([^"]*assets/stickers/[^"]+)"', body)
+        assert len(set(samples)) == 4, path
+        for sample in samples:
+            media = urlsplit(urljoin(site if "<base" in src else url, sample))
+            assert media.netloc == urlsplit(site).netloc and Path(media.path[1:]).is_file(), (path, sample)
     if path != Path("privacy/index.html"):
         assert re.search(r'<a href="(?:\.\./)*privacy/"', body), ("missing privacy link", path)
     for href in re.findall('href="([^"]+)"', body):

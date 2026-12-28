@@ -29,7 +29,7 @@ TODAY_DIR = "今天有垃圾車嗎"
 TODAY_UPDATED = "2026-12-18"
 BINS_DIR = "行人清潔箱"
 PRIVACY_URL = SITE + "privacy/"
-PRIVACY_UPDATED = "2026-12-17"
+PRIVACY_UPDATED = "2026-12-28"
 BINS_DATASET = "https://data.gov.tw/dataset/121355"
 CLOTHES_DIR = "舊衣回收箱"
 CLOTHES_PUBLISHED = "2026-12-18"
@@ -82,7 +82,7 @@ def asset(path):
 
 def refresh_shell_assets():
     # Keep the original homepage, its translated copies and the offline cache in sync.
-    pattern = r'(assets/(?:streets|map|ntpc|app)\.(?:js|css))(?:\?v=[a-f0-9]+)?(?=")'
+    pattern = r'(assets/(?:streets|map|ntpc|stickers|app)\.(?:js|css))(?:\?v=[a-f0-9]+)?(?=")'
     for path in [ROOT / "assets/live.js", ROOT / "assets/app.js", ROOT / "index.html", ROOT / "sw.js"]:
         asset.cache_clear()
         original = path.read_text("utf-8")
