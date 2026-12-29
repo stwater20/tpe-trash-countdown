@@ -1446,10 +1446,9 @@ function renderDetail() {
   const uncertain = hasUnconfirmedSchedule(s);
   const official = region ? (s[11] && /^\d+$/.test(s[11]) ? region.source.replace("ddsPageID=ROUTE", "ddsPageID=LINEINFO") + "&dbid=" + s[11] : region.source) : "https://www.dep-trash-can.gov.taipei/tcr/";
   const siblings = selectedData.groupOf.get(s) || [s];
-  const route = region?.slug === "taichung" && $("liveBtn")?.getAttribute("aria-haspopup") === "dialog" &&
-      /^[a-z0-9]{2,4}-[a-z0-9]{2,4}$/i.test(s[8])
-    ? `<button type="button" class="plate-link" data-live-plate="${esc(s[8])}" aria-haspopup="dialog">${esc(s[8])} 查位置</button>`
-    : esc(s[8]);
+  const plate = !uncertain && $("liveBtn")?.getAttribute("aria-haspopup") === "dialog" && region?.plateFor(s);
+  const route = plate && plate === s[8] ? "" : esc(s[8]) + "・";
+  const vehicle = plate ? `<button type="button" class="plate-link" data-live-plate="${esc(plate)}" aria-haspopup="dialog">${esc(plate)} 查位置</button>` : "";
   const prefs = getCalPrefs();
   if (region) prefs.types = prefs.types.filter(id => TYPES.some(type => type.id === id && s[type.idx].includes("1")));
   const inAppNote = IN_APP === "line"
@@ -1462,7 +1461,7 @@ function renderDetail() {
         <button type="button" id="saveStop" class="btn fav" onclick="toggleFav()"></button>
       </div>
       <div class="sname">${icon("pin")}${esc(s[0])}</div>
-      <div class="route">${esc(cityLabel(selectedData.city))}${esc(s[1])}・${route}・${esc(t("表定 {time}", { time: scheduleRange(s) }))}</div>
+      <div class="route">${esc(cityLabel(selectedData.city))}${esc(s[1])}・${route}<span>${esc(t("表定 {time}", { time: scheduleRange(s) }))}</span> ${vehicle}</div>
       ${siblings.length > 1 ? `<div class="slots" role="group" aria-label="${esc(t("此地點的收運時段"))}"><span>${esc(t("這裡共有 {n} 班：", { n: siblings.length }))}</span>${siblings.map((x, i) =>
         `<button type="button" class="slot${x === s ? " sel" : ""}" data-slot="${i}" aria-pressed="${x === s}">${esc(scheduleRange(x))}<small>${esc(x[8])}</small></button>`).join("")}</div>` : ""}
       ${uncertain ? `<p class="today-box"><b>${esc(t("收運項目待確認"))}</b><br>${region ? "此站沒有可確認的每週班表，暫停倒數和提醒。請先查看官方資料。" : !taipei.useful() ? esc(t("無法確認最新班表，暫停倒數與提醒。可查閱上次的時刻表，連線後請重新載入。")) : esc(t("官方備註有列星期及表定時間，請向清潔隊確認收運項目。本站暫停這一班的倒數、日曆與提醒。"))}</p>` : `

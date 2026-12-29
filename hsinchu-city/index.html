@@ -26,6 +26,7 @@
 <link rel="stylesheet" href="assets/stickers.css?v=0ddda5bcb9fa">
 <script src="assets/stickers.js?v=00b3a20c32b0" defer></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "url": "https://tpe-trash-countdown.sectools.tw/hsinchu-city/", "name": "新竹市倒垃圾", "description": "輸入光復路、東大路、中華路等路名，查新竹市垃圾車幾點到。查看各站清運路線、每週收運日與下一班表定時間，也能收藏常用地點。", "inLanguage": "zh-Hant-TW", "areaServed": "新竹市", "alternateName": "新竹市垃圾車時間查詢", "image": "https://tpe-trash-countdown.sectools.tw/assets/postcards/hsinchu-city.png", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Web"}</script>
+<link rel="stylesheet" href="assets/live.css?v=d921cd2d3362">
 </head>
 <body>
 <main class="wrap pending" data-region="hsinchu-city" data-name="新竹市" data-agency="新竹市政府環境保護局">
@@ -79,9 +80,9 @@
     </a>
   </header>
   <div class="sync-state" role="status" data-nosnippet>
-    <span id="syncNote">正在核對最新班表…</span>
+    <span id="syncNote">正在核對班表…</span>
     <a id="officialSource" href="https://data.gov.tw/dataset/67582" target="_blank" rel="noopener noreferrer">官方班表</a>
-    <button type="button" id="retrySync" hidden>重新檢查</button>
+    <button type="button" id="retrySync" hidden>重新檢查</button><a id="liveBtn" href="https://7966.hccg.gov.tw/WEB/cleanPoint.html" target="_blank" rel="noopener noreferrer" aria-label="新竹市官方清運動態（另開分頁）">官方清運動態</a>
   </div>
   <div class="workspace" inert><div>
   <section class="panel" id="lookup" aria-labelledby="searchTitle">
@@ -237,9 +238,9 @@
 
 
 
-<script src="assets/regions.js?v=55d86172f038"></script>
+<script src="assets/regions.js?v=832ed47278ab"></script>
 <script src="assets/address.js?v=b2070d8bf181"></script>
-<script src="assets/app.js?v=40b3b552d230"></script>
 
+<script src="assets/app.js?v=d531b75a9594"></script>
 </body>
 </html>

@@ -20,17 +20,13 @@
       api: "https://openapi.kcg.gov.tw/Api/Service/Get/aaf4ce4b-4ca8-43de-bfaf-6dc97e89cac0",
       source: "https://data.gov.tw/dataset/138256",
       official: "https://ksepb.kcg.gov.tw/WasteCollectionStatus", label: "高雄市環保局"
-    },
-    ntpc: {
-      name: "新北市", official: "https://crd-rubbish.epd.ntpc.gov.tw/dispPageBox/Ntpcepd/NtpMP.aspx?ddsPageID=MAP"
     }
   };
   const slug = opener.dataset.city;
-  const city = cities[slug === "new-taipei" ? "ntpc" : slug];
+  const city = cities[slug];
   if (!city?.official) { opener.hidden = true; return; }
 
-  // 新北的資料端點未提供跨來源讀取，直接前往市府即時地圖。
-  if (!city.api || typeof HTMLDialogElement === "undefined" || !HTMLDialogElement.prototype.showModal) {
+  if (typeof HTMLDialogElement === "undefined" || !HTMLDialogElement.prototype.showModal) {
     opener.textContent = city.label || city.name + "官方即時地圖";
     opener.addEventListener("click", () => window.open(city.official, "_blank", "noopener,noreferrer"));
     return;
@@ -55,7 +51,7 @@
     if (!Array.isArray(rows)) throw new Error("Unexpected format");
     const now = Date.now();
     const cars = new Map();
-    let outdated = false;
+    let outdated = 0;
     for (const row of rows) {
       const car = String(row?.car ?? "").trim();
       if (!car) continue;
@@ -63,14 +59,15 @@
       if (!(lat > 21.8 && lat < 25.5 && lon > 119.8 && lon < 122.1)) continue;
       const time = reportTime(row.time);
       if (!Number.isFinite(time) || time > now) continue;
-      if (now - time >= maxAge) { outdated = true; continue; }
-      if (cars.has(car) && cars.get(car).time >= time) continue;
+      if (now - time >= maxAge) { outdated = Math.max(outdated, time); continue; }
+      const identity = norm(car);
+      if (!identity || (cars.has(identity) && cars.get(identity).time >= time)) continue;
       const route = String(row.lineid ?? row.linid ?? "").trim();
       const location = String(row.location ?? "").trim();
-      cars.set(car, { car, route, location, time, coords: [lat, lon], key: norm([car, route, location].join("|")) });
+      cars.set(identity, { car, route, location, time, coords: [lat, lon], key: norm([car, route, location].join("|")) });
     }
     const empty = !rows.length ? "目前市府沒有提供車輛回報。"
-      : outdated ? "最近的車輛回報已過期，暫不顯示位置。"
+      : outdated ? "市府最新回報為 " + new Date(outdated + 8 * 3600000).toISOString().slice(0, 16).replace("T", " ") + "，已過期，暫不顯示位置。"
       : "目前沒有時間與座標都有效的回報，請稍後再試。";
     return { cars: [...cars.values()].sort((a, b) => b.time - a.time), empty };
   }
@@ -89,10 +86,10 @@
   }
 
   opener.addEventListener("click", () => openFleet(opener));
-  if (slug === "taichung") {
+  if (slug === "taichung" || slug === "kaohsiung") {
     document.getElementById("detail")?.addEventListener("click", event => {
       const trigger = event.target.closest("button[data-live-plate]");
-      if (trigger) openFleet(trigger, trigger.dataset.livePlate);
+      if (trigger && (!window.RegionalSchedule || window.RegionalSchedule.useful())) openFleet(trigger, trigger.dataset.livePlate);
     });
   }
   function openFleet(trigger, plate = "") {
@@ -102,7 +99,7 @@
     dialog.innerHTML = [
       '<div class="live-head"><h2 id="liveTitle"></h2><button id="liveClose" type="button" aria-label="關閉車輛位置" autofocus>×</button></div>',
       '<p id="liveHint"></p>',
-      '<div class="live-tools"><input type="search" id="liveSearch" placeholder="搜尋車號、路線編號或地點" aria-label="搜尋車號、路線編號或地點" autocomplete="off" enterkeyhint="search">',
+      '<div class="live-tools"><input type="search" id="liveSearch" placeholder="搜尋車號或地點" aria-label="搜尋車號、編號或地點" autocomplete="off" enterkeyhint="search">',
       '<button type="button" id="liveRefresh">更新</button></div>',
       '<div class="live-controls"><p id="liveStatus" role="status"></p>',
       '<label><input type="checkbox" id="liveWatch"> 每分鐘更新</label></div>',
@@ -303,7 +300,9 @@
           const plate = document.createElement("strong"), at = document.createElement("time"), detail = document.createElement("span");
           plate.textContent = car.car;
           at.textContent = clock(car.time);
-          detail.textContent = [car.location, car.route && "路線 " + car.route].filter(Boolean).join(" · ");
+          // linid in the southern feeds does not identify a timetable route.
+          const idLabel = slug === "taichung" ? "路線 " : "編號 ";
+          detail.textContent = [car.location, car.route && idLabel + car.route].filter(Boolean).join(" · ");
           button.append(plate, at, detail);
           button.addEventListener("click", () => select(car, false));
           buttons.set(car, button);

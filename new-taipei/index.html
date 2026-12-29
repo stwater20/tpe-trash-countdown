@@ -26,7 +26,7 @@
 <link rel="stylesheet" href="assets/stickers.css?v=0ddda5bcb9fa">
 <script src="assets/stickers.js?v=00b3a20c32b0" defer></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "url": "https://tpe-trash-countdown.sectools.tw/new-taipei/", "name": "新北倒垃圾", "description": "在地圖上找新北市 29 區的垃圾車停靠點，查每週收運日和下一班表定時間。想知道車在哪裡，也可前往新北市環保局的即時地圖。", "inLanguage": "zh-Hant-TW", "areaServed": "新北市", "alternateName": "新北市垃圾車時間查詢", "image": "https://tpe-trash-countdown.sectools.tw/assets/postcards/new-taipei.png", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Web"}</script>
-<link rel="stylesheet" href="assets/live.css?v=f1974b2cf33c">
+<link rel="stylesheet" href="assets/live.css?v=d921cd2d3362">
 </head>
 <body>
 <main class="wrap pending" data-region="new-taipei" data-name="新北市" data-agency="新北市政府環境保護局" data-map>
@@ -80,15 +80,14 @@
     </a>
   </header>
   <div class="sync-state" role="status" data-nosnippet>
-    <span id="syncNote">正在核對最新班表…</span>
+    <span id="syncNote">正在核對班表…</span>
     <a id="officialSource" href="https://data.gov.tw/dataset/125664" target="_blank" rel="noopener noreferrer">官方班表</a>
-    <button type="button" id="retrySync" hidden>重新檢查</button>
+    <button type="button" id="retrySync" hidden>重新檢查</button><a id="liveBtn" href="https://crd-rubbish.epd.ntpc.gov.tw/dispPageBox/Ntpcepd/NtpMP.aspx?ddsPageID=MAP" target="_blank" rel="noopener noreferrer" aria-label="新北市官方清運動態（另開分頁）">官方清運動態</a>
   </div>
   <div class="workspace" inert><div>
   <section class="panel" id="lookup" aria-labelledby="searchTitle">
     <div class="search-head">
       <h2 class="section-heading" id="searchTitle" data-i18n>找清運點</h2>
-      <button type="button" id="liveBtn" data-city="new-taipei">車輛即時位置</button>
     </div>
     <div class="query-field">
       <label class="sr-only" for="q" data-i18n>搜尋清運點（路名、地標、里名）</label>
@@ -243,9 +242,9 @@
 
 
 
-<script src="assets/regions.js?v=55d86172f038"></script>
+<script src="assets/regions.js?v=832ed47278ab"></script>
 <script src="assets/address.js?v=b2070d8bf181"></script>
-<script src="assets/app.js?v=40b3b552d230"></script>
-<script src="assets/live.js?v=071e81b4b2a5" defer></script>
+
+<script src="assets/app.js?v=d531b75a9594"></script>
 </body>
 </html>

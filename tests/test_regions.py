@@ -114,6 +114,26 @@ class RegionSyncTests(TestCase):
             "version": hashlib.sha256(raw).hexdigest(), "count": 1, "catalog": "2026-01-02",
         })
 
+    def test_vehicle_changes_refresh_the_same_kaohsiung_stops(self):
+        record = [["1", STOP[0], "18:30", "一、四", "日", "0"]]
+        detail = self.cache / "123-1.html"
+        revisions = [
+            ("KEP7653(備用車號:992N6)", {"123": "KEP-7653"}),
+            ("095-BR(備用車號:)", {"123": "095-BR"}),
+            ("877T7(備用車號:992N6)", {"123": "877-T7"}),
+            ("KEM3609(備用車號:) KEP6195(備用車號:)", {}),
+            ("(備用車號:KEP7653)", {}),
+            ("KEP-5790-1", {}),
+            ("", {}),
+        ]
+        for text, expected in revisions:
+            with self.subTest(text=text), patch.object(hwms, "download", side_effect=local_download):
+                detail.write_text(detail_page(ROUTE, record) + f"<dt>清運車輛車號</dt>\n<dd>{text} </dd>", encoding="utf-8")
+                self.assertTrue(self.refresh("kaohsiung", ({"高雄市": [ROUTE]}, date(2026, 1, 2))))
+                raw = (self.data / "kaohsiung.json").read_bytes()
+                self.assertEqual(json.loads(raw).get("plates", {}), expected)
+                self.assertEqual(self.get_status("kaohsiung")["version"], hashlib.sha256(raw).hexdigest())
+
     def test_failed_import_does_not_replace_last_valid_snapshot(self):
         path = self.data / "yilan.json"
         stops = [STOP, ["清運點乙", "鼓山區", *STOP[2:]]]
@@ -221,8 +241,13 @@ class HwmsTests(TestCase):
         different_route = (ROUTE[0], "鼓山區", *ROUTE[2:])
         start = detail_page(ROUTE, first, last=2)
         with patch.object(hwms, "download", side_effect=[start, detail_page(ROUTE, last)]) as get:
-            self.assertEqual(hwms.route_pages(Path("unused-cache"), ROUTE), first + last)
+            self.assertEqual(hwms.route_pages(Path("unused-cache"), ROUTE), (first + last, None))
             self.assertEqual(get.call_args.args[0], f"{hwms.BASE}LINEINFO&dbid=123&p=2")
+        plates = ["<dt>清運車輛車號</dt><dd>KEP7653</dd>", "<dt>清運車輛車號</dt><dd>KEP7654</dd>"]
+        for second, expected in [(plates[0], "KEP-7653"), (plates[1], None), ("", None)]:
+            pages = [start + plates[0], detail_page(ROUTE, last) + second]
+            with patch.object(hwms, "download", side_effect=pages):
+                self.assertEqual(hwms.route_pages(Path("unused-cache"), ROUTE), (first + last, expected))
         for page, message in ((detail_page(different_route, last), "明細與清單不符"),
                               (detail_page(ROUTE, []), "重複或遺漏"),
                               (detail_page(ROUTE, first), "重複或遺漏"),
@@ -252,7 +277,7 @@ class HwmsTests(TestCase):
         valid = [[str(i), f"測試街{i}號", "16:30", "一", "0", "六"] for i in range(1, 4)]
 
         def load_route(_cache, route):
-            return [["1", "無資料", "", "", "", ""]] if route[1] == "鼓山區" else valid
+            return ([["1", "無資料", "", "", "", ""]] if route[1] == "鼓山區" else valid), None
 
         with patch.object(hwms, "route_pages", side_effect=load_route):
             with self.assertRaisesRegex(ValueError, "行政區未取得"):

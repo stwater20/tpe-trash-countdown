@@ -73,11 +73,13 @@
 
 台中、台南及高雄的「車輛即時位置」會用各地小車標出市府最近的 GPS 回報。預設在開啟或手動更新時讀取。可勾選「每分鐘更新」，切換分頁時暫停，關閉視窗即停止。超過有效時間的回報會隱藏，兩次回報之間不推算位置。車輛位置不會改動班表倒數。
 
-在[台中](https://tpe-trash-countdown.sectools.tw/taichung/)選好清運點後，可點表定車號查近 15 分鐘的回報。車號在瀏覽器內比對，無符合資料時可清除車號查看全市。車輛可能臨時調度，請以現場為準。
+在[台中](https://tpe-trash-countdown.sectools.tw/taichung/)或[高雄](https://tpe-trash-countdown.sectools.tw/kaohsiung/)選好清運點後，點車號旁的「查位置」就能查看同一車號最近的 GPS 回報。台中只顯示近 15 分鐘的回報，高雄為 5 分鐘。沒有符合的車輛時可清除車號查看全市。車輛可能臨時調度，請以現場為準。
+
+高雄每週從[環境部路線明細](https://hwms.moenv.gov.tw/dispPageBox/route/routeCP.aspx?ddsPageID=ROUTE)讀取清運車號，與班表一起驗證。只有各分頁都列出同一台主車時，才會提供該車的查詢按鈕。備用車號不列入比對。[台南](https://tpe-trash-countdown.sectools.tw/tainan/)的市府班表只有路線編號，可開啟全市車輛地圖，按車號或地點搜尋近 10 分鐘的回報。
 
 [台中市府元旦公告](https://www.taichung.gov.tw/3438622/post)列出的 2027 年 1 月 1 日和 3 日不提供沿街收運。網站倒數、提醒和新下載的日曆檔會略過這兩天。已匯入的行程與 Google 日曆每週重複提醒仍需自行調整。公告提示於台灣時間 1 月 4 日自動隱藏。
 
-在新北市可按首頁的「查新北市」搜尋[新北倒垃圾](https://ntpc-trash-countdown.sectools.tw/)的表定班次。若要確認新北垃圾車目前的位置，請開啟[新北市環保局即時動態地圖](https://crd-rubbish.epd.ntpc.gov.tw/dispPageBox/Ntpcepd/NtpMP.aspx?ddsPageID=MAP)。
+台北首頁的「查新北市」可搜尋[新北倒垃圾](https://ntpc-trash-countdown.sectools.tw/)的表定班次。[新北](https://crd-rubbish.epd.ntpc.gov.tw/dispPageBox/Ntpcepd/NtpMP.aspx?ddsPageID=MAP)、[桃園](https://route.tyoem.gov.tw/)、[新竹市](https://7966.hccg.gov.tw/WEB/cleanPoint.html)和[基隆](https://green-cycle.klcg.gov.tw/)各縣市頁也提供「官方清運動態」，點選後會另開市府查詢頁。
 
 ## 隱私與離線使用
 

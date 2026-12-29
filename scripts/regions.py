@@ -22,7 +22,13 @@ GROUPS = {
     "南部": ("chiayi-city", "chiayi-county", "tainan", "kaohsiung", "pingtung"),
     "東部與離島": ("hualien", "taitung", "penghu", "kinmen", "lienchiang"),
 }
-LIVE = {"new-taipei", "taichung", "tainan", "kaohsiung"}
+LIVE = {"taichung", "tainan", "kaohsiung"}
+OFFICIAL_MAPS = {
+    "new-taipei": "https://crd-rubbish.epd.ntpc.gov.tw/dispPageBox/Ntpcepd/NtpMP.aspx?ddsPageID=MAP",
+    "taoyuan": "https://route.tyoem.gov.tw/",
+    "hsinchu-city": "https://7966.hccg.gov.tw/WEB/cleanPoint.html",
+    "keelung": "https://green-cycle.klcg.gov.tw/",
+}
 GEO = {"new-taipei", "tainan", "yilan"}
 DIRECT = {
     "taichung": "https://data.gov.tw/dataset/84004",
@@ -185,7 +191,7 @@ def render(root, site, asset, src, slug, areas):
 <link rel="stylesheet" href="{asset('assets/stickers.css')}">
 <script src="{asset('assets/stickers.js')}" defer></script>
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>"""
-    if live:
+    if live or slug in OFFICIAL_MAPS:
         head += f'\n<link rel="stylesheet" href="{asset("assets/live.css")}">'
     flags = (" data-map" if geo else "") + (" data-weekly" if weekly else "")
     if slug in DIRECT:
@@ -201,15 +207,18 @@ def render(root, site, asset, src, slug, areas):
     art = album_link(slug)
     lookup = between(src, '<div class="workspace">', '  <div id="detail"')
     lookup = lookup.replace('<div class="workspace">', '<div class="workspace" inert>')
-    live_button = f'<button type="button" id="liveBtn" data-city="{slug}">車輛即時位置</button>' if live else ""
     # GPS and the timetable have separate sources and separate failure states.
     quick_live = ""
-    if slug == "taichung":
-        quick_live, live_button = live_button, ""
+    if live:
+        quick_live = f'<button type="button" id="liveBtn" data-city="{slug}">車輛即時位置</button>'
+    elif slug in OFFICIAL_MAPS:
+        quick_live = (f'<a id="liveBtn" href="{escape(OFFICIAL_MAPS[slug])}" target="_blank" rel="noopener noreferrer" '
+                      f'aria-label="{city}官方清運動態（另開分頁）">官方清運動態</a>')
+    if quick_live:
         progress = "正在核對班表…"
+    if slug == "taichung":
         lookup = lookup.replace("找清運點</h2>", "查清運時間</h2>").replace("輸入路名、門牌、里名或地標", "輸入路名、門牌或里名")
-    lookup = re.sub(r'\n      <button type="button" id="ntpcBtn".*?</button>',
-                    "\n      " + live_button if live_button else "", lookup)
+    lookup = re.sub(r'\n      <button type="button" id="ntpcBtn".*?</button>', "", lookup)
     lookup = lookup.replace("台北市", city).replace("輸入路名、門牌、里名或地標", "輸入路名、門牌或地標")
     explanation = "選擇一個清運點，就能看各班次的收運日與下一班時間。"
     if slug in {"chiayi-city", "hsinchu-city"}:
@@ -232,7 +241,7 @@ def render(root, site, asset, src, slug, areas):
     tools = between(src, '    <a href="https://sectools.tw/tools"', '  </div>\n  <div class="share-site"')
     footer = between(src, '<div class="footer-links">', '<script src="assets/address.js')
     license_url = "https://www.moenv.gov.tw/announcement/publicdeclare/913.html" if weekly else "https://data.gov.tw/license"
-    live_script = f'<script src="{asset("assets/live.js")}" defer></script>' if live else ""
+    live_script = f'<script src="{asset("assets/live.js")}"></script>' if live else ""
     # The municipal feed validator requires recycling coverage in every published district.
     recycling = set(areas) if slug in DIRECT else {s[1] for s in snapshot["stops"] if "1" in s[6]}
     pages = district_pages.build(root, site, asset, slug, city, areas, agency, source, flags, schedule_script, recycling, snapshot)
@@ -270,8 +279,8 @@ def render(root, site, asset, src, slug, areas):
 {schedule_script}
 <script src="{asset('assets/regions.js')}"></script>
 <script src="{asset('assets/address.js')}"></script>
-<script src="{asset('assets/app.js')}"></script>
 {live_script}
+<script src="{asset('assets/app.js')}"></script>
 </body>
 </html>
 """

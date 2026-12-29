@@ -65,7 +65,7 @@ function snapshot(slug) {
   if (slug === 'taichung' || slug === 'tainan') return municipalFeed(slug);
   const raw = readFileSync(join(root, 'data/tw', slug + '.json'));
   const published = JSON.parse(readFileSync(join(root, 'data/tw', slug + '.status.json')));
-  const { stops } = JSON.parse(raw);
+  const { stops, plates } = JSON.parse(raw);
   const weekly = readFileSync(join(root, slug, 'index.html'), 'utf8').includes('data-weekly');
   const status = {
     ok: true, checked: iso(0), expires: iso((weekly ? 9 : 2) * 86400000),
@@ -83,7 +83,7 @@ function snapshot(slug) {
   const addresses = new Set(stops.filter(known).map(s => s[0]));
   const uncertain = stops.find(s => !addresses.has(s[0]));
   const geocoded = stops.some(row => Number.isFinite(row[3]) && Number.isFinite(row[4]));
-  return { status, districts, scheduled, uncertain, geocoded };
+  return { status, districts, scheduled, uncertain, geocoded, plates };
 }
 
 // HTML parsing converts CRLF and lone CR in official addresses to LF, including data-addr.
@@ -107,17 +107,28 @@ async function selectStop(page, [address, district]) {
   assert(decodeURIComponent(page.url()).includes(district + '~'));
 }
 
-async function checkRegion(page, slug, { scheduled, uncertain, districts, geocoded, endpoint }) {
+async function checkRegion(page, slug, { scheduled, uncertain, districts, geocoded, endpoint, plates }) {
   await page.waitForSelector('#districtChoices button');
   const city = await page.getAttribute('main', 'data-name');
   if (slug === 'taichung') {
     assert.match(await page.title(), /^台中垃圾車幾點到？.*清運時間.*回收日.*即時位置/);
     assert.match(await page.getAttribute('meta[name="description"]', 'content'), /^台中市垃圾車.*29 區.*GPS/);
     assert.equal(await page.locator('h1').innerText(), '台中垃圾車幾點到？');
-    assert.equal(await page.locator('.workspace #liveBtn').count(), 0);
-    assert(await page.locator('#liveBtn').isVisible());
   } else {
     assert((await page.title()).startsWith(city + '垃圾車時間查詢｜'), slug);
+  }
+  const official = {
+    'new-taipei': 'crd-rubbish.epd.ntpc.gov.tw', taoyuan: 'route.tyoem.gov.tw',
+    'hsinchu-city': '7966.hccg.gov.tw', keelung: 'green-cycle.klcg.gov.tw'
+  }[slug];
+  if (official) {
+    const map = page.locator('.sync-state a#liveBtn');
+    assert.equal(new URL(await map.getAttribute('href')).hostname, official);
+    assert.equal(await map.getAttribute('target'), '_blank');
+    assert.match(await map.getAttribute('rel'), /noreferrer/);
+    assert.equal(await page.locator('script[src*="assets/live.js"]').count(), 0);
+  } else if (['taichung', 'tainan', 'kaohsiung'].includes(slug)) {
+    assert(await page.locator('.sync-state button#liveBtn').isVisible());
   }
   assert.equal(await page.title(), await page.getAttribute('meta[property="og:title"]', 'content'));
   assert.equal(await page.locator('#syncNote').evaluate(el => !!el.closest('[data-nosnippet]')), true);
@@ -136,6 +147,20 @@ async function checkRegion(page, slug, { scheduled, uncertain, districts, geocod
     await page.click('#resetLookup');
   }
   await selectStop(page, scheduled);
+  if (slug === 'kaohsiung') {
+    const plate = plates?.[scheduled[11]];
+    assert.equal(await page.locator('.plate-link').count(), plate ? 1 : 0);
+    if (plate) assert.equal(await page.getAttribute('.plate-link', 'data-live-plate'), plate);
+    assert((await page.innerText('.route')).includes(scheduled[8]));
+    assert.equal(await page.evaluate(() => {
+      const stop = [...selStop];
+      stop[8] = 'KEP-7653';
+      stop[11] = 'unknown';
+      return RegionalSchedule.plateFor(stop);
+    }), '', 'a route that looks like a plate must not select a truck');
+  } else if (slug !== 'taichung') {
+    assert.equal(await page.locator('.plate-link').count(), 0);
+  }
   assert.match(await page.textContent('.countdown .big'), /\d/);
   assert(await page.locator('#alarmBtn').isVisible());
   assert(await page.locator('.wtable .wt-on').count() > 0);

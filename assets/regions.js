@@ -7,6 +7,7 @@ window.RegionalSchedule = (() => {
   const pageTitle = document.title;
   const source = document.getElementById("officialSource").href;
   const districts = new Map();
+  let plates;
   const path = "data/tw/" + slug;
   const hasMap = main.hasAttribute("data-map");
   const direct = main.hasAttribute("data-direct");
@@ -15,6 +16,15 @@ window.RegionalSchedule = (() => {
   const useful = () => !disabled && Date.now() < expires;
   // Keep the district directory and the city search on the same stop identity.
   const stopKey = s => [s[0], s[2], s[8], s[1], s[5], s[6], s[7], s[9], s[3], s[4]].join("|");
+
+  function plateFor(stop) {
+    if (!useful()) return "";
+    // Taichung supplies car_licence directly. Kaohsiung route labels are
+    // not unique, so only use the vehicle assigned to this exact route ID.
+    if (slug === "taichung" && /^[a-z0-9]{2,4}-[a-z0-9]{2,4}$/i.test(stop[8])) return stop[8];
+    const plate = plates?.[stop[11]];
+    return typeof plate === "string" && /^(?:[A-Z]{3}-\d{4}|\d{3}-[A-Z][A-Z0-9])$/.test(plate) ? plate : "";
+  }
 
   // https://www.taichung.gov.tw/3438622/post — only the explicitly announced dates.
   // As in app.js, UTC fields of the supplied Date represent the Taipei wall clock.
@@ -115,7 +125,7 @@ window.RegionalSchedule = (() => {
     const time = new Intl.DateTimeFormat("zh-TW", {
       timeZone: "Asia/Taipei", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23"
     }).format(Date.parse(stamp.checked));
-    document.getElementById("syncNote").textContent = slug === "taichung" && !main.dataset.district
+    document.getElementById("syncNote").textContent = document.getElementById("liveBtn")
       ? time + " 已核對"
       : "最近同步檢查 " + time + (main.dataset.district ? "" : " · " + stamp.count.toLocaleString() + " 筆時段");
   }
@@ -139,6 +149,7 @@ window.RegionalSchedule = (() => {
   }
   async function load() {
     const { stamp, data } = await (direct ? fromCity() : fromSite());
+    if (slug === "kaohsiung") plates = data.plates;
     for (const row of data.stops) {
       const [address, district, at, lon, lat, garbage, recycling, food, route, leave, village, ref] = row;
       if (!districts.has(district)) districts.set(district, []);
@@ -162,5 +173,5 @@ window.RegionalSchedule = (() => {
   addEventListener("pageshow", event => { if (event.persisted) verify(); });
   addEventListener("online", verify);
   return { slug, name, title, agency, hasMap, source, districts, direct, useful, load, suspend,
-    stopKey, serviceException, exceptionDays: exceptions ? [...exceptions.keys()] : [] };
+    stopKey, plateFor, serviceException, exceptionDays: exceptions ? [...exceptions.keys()] : [] };
 })();

@@ -26,6 +26,7 @@
 <link rel="stylesheet" href="assets/stickers.css?v=0ddda5bcb9fa">
 <script src="assets/stickers.js?v=00b3a20c32b0" defer></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "url": "https://tpe-trash-countdown.sectools.tw/keelung/", "name": "基隆倒垃圾", "description": "查基隆市 7 區的垃圾車時間。輸入路名或地標，查看清運路線、每週收運日和下一班表定時間。收藏常用地點，下次開啟就能看倒數。", "inLanguage": "zh-Hant-TW", "areaServed": "基隆市", "alternateName": "基隆市垃圾車時間查詢", "image": "https://tpe-trash-countdown.sectools.tw/assets/postcards/keelung.png", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Web"}</script>
+<link rel="stylesheet" href="assets/live.css?v=d921cd2d3362">
 </head>
 <body>
 <main class="wrap pending" data-region="keelung" data-name="基隆市" data-agency="環境部環境管理署" data-weekly>
@@ -79,9 +80,9 @@
     </a>
   </header>
   <div class="sync-state" role="status" data-nosnippet>
-    <span id="syncNote">正在核對最新班表…</span>
+    <span id="syncNote">正在核對班表…</span>
     <a id="officialSource" href="https://hwms.moenv.gov.tw/dispPageBox/route/routeCP.aspx?ddsPageID=ROUTE" target="_blank" rel="noopener noreferrer">官方班表</a>
-    <button type="button" id="retrySync" hidden>重新檢查</button>
+    <button type="button" id="retrySync" hidden>重新檢查</button><a id="liveBtn" href="https://green-cycle.klcg.gov.tw/" target="_blank" rel="noopener noreferrer" aria-label="基隆市官方清運動態（另開分頁）">官方清運動態</a>
   </div>
   <div class="workspace" inert><div>
   <section class="panel" id="lookup" aria-labelledby="searchTitle">
@@ -241,9 +242,9 @@
 
 
 
-<script src="assets/regions.js?v=55d86172f038"></script>
+<script src="assets/regions.js?v=832ed47278ab"></script>
 <script src="assets/address.js?v=b2070d8bf181"></script>
-<script src="assets/app.js?v=40b3b552d230"></script>
 
+<script src="assets/app.js?v=d531b75a9594"></script>
 </body>
 </html>

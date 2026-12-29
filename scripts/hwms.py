@@ -81,25 +81,42 @@ def catalog(cache):
     return routes, stamp
 
 
+def primary_plate(page):
+    """Use one explicitly assigned vehicle, never route names or reserve vehicles."""
+    fields = re.findall(r"<dt>\s*清運車輛車號\s*</dt>\s*<dd>(.*?)</dd>", page, re.S)
+    if len(fields) != 1:
+        return None
+    # The registry mixes KEP7653, 095-BR and 877T7. Several routes list
+    # multiple primary vehicles with no stop-to-vehicle assignment.
+    match = re.fullmatch(r"([A-Z]{3}-?[0-9]{4}|[0-9]{3}-?[A-Z][A-Z0-9])"
+                         r"(?:\s*\(備用車號:[A-Z0-9-]*\))?", unescape(fields[0]).strip())
+    if match:
+        plate = match[1].replace("-", "")
+        return plate[:3] + "-" + plate[3:]
+    return None
+
+
 def route_pages(cache, route):
     county, district, code, label, dbid = route
     url = BASE + "LINEINFO&dbid=" + dbid
     page = download(url, cache / f"{dbid}-1.html")
     last = last_page(page, "LINEINFO&dbid=" + dbid)
-    result = []
+    result, plates = [], set()
     for n in range(1, last + 1):
         if n != 1:
             page = download(url + f"&p={n}", cache / f"{dbid}-{n}.html")
         meta = [unescape(m).strip() for m in re.findall(r"<dd>(.*?)</dd>", page, re.S)]
         if meta[:3] != [county, district, code]:
             raise ValueError("明細與清單不符 " + dbid)
+        if county == "高雄市":
+            plates.add(primary_plate(page))
         items = [c for c, _ in rows(page)]
         if (n < last and len(items) != 50) or any(len(c) != 6 for c in items):
             raise ValueError("明細不完整 " + dbid)
         if n > 1 and (not items or result[-len(items):] == items):
             raise ValueError("明細頁重複或遺漏 " + dbid)
         result.extend(items)
-    return result
+    return result, plates.pop() if len(plates) == 1 else None
 
 
 def weekdays(raw):
@@ -138,17 +155,19 @@ def parse_route(meta, records):
 
 def collect(cache, routes):
     """A bad HTTP response, mismatched ID or missing page invalidates the entire county."""
-    stops = []
+    stops, plates = [], {}
     empty, total = [], 0
     with ThreadPoolExecutor(max_workers=4) as pool:
-        for meta, raw in zip(routes, pool.map(lambda r: route_pages(cache, r), routes)):
+        for meta, (raw, plate) in zip(routes, pool.map(lambda r: route_pages(cache, r), routes)):
             parsed = parse_route(meta, raw)
             total += len(raw)
             if not parsed:
                 empty.append(meta[-1])
+            elif plate:
+                plates[meta[-1]] = plate
             stops.extend(parsed)
     if not stops or len(stops) < .98 * total or len(empty) > .05 * len(routes):
         raise ValueError(f"清運點不完整 {len(stops)}/{total}，無有效時刻路線數 {len(empty)}")
     if {s[1] for s in stops} != {area(*m[:2]) for m in routes}:
         raise ValueError("清單內有行政區未取得時刻")
-    return sorted(stops, key=lambda s: (s[1], s[0], s[2], s[8], s[5:8]))
+    return sorted(stops, key=lambda s: (s[1], s[0], s[2], s[8], s[5:8])), plates

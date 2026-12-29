@@ -63,11 +63,15 @@ def fetch(slug, path, cache, catalog):
     if not catalog:
         raise ValueError("缺少有效的全國路線清單")
     routes, stamp = catalog
-    stops = hwms.collect(cache, routes[hwms.CITY[slug]])
+    stops, plates = hwms.collect(cache, routes[hwms.CITY[slug]])
     previous = json.loads(path.read_bytes()) if path.exists() else {}
-    if stops == previous.get("stops"):
+    if stops == previous.get("stops") and plates == previous.get("plates", {}):
         return
-    prefix = json.dumps({"updated": str(stamp), "source": hwms.INDEX}, separators=(",", ":"))
+    metadata = {"updated": str(stamp), "source": hwms.INDEX}
+    if plates:
+        # Keep the route-to-plate mapping inside the same verified snapshot.
+        metadata["plates"] = plates
+    prefix = json.dumps(metadata, separators=(",", ":"))
     body = ",\n".join(json.dumps(s, ensure_ascii=False, separators=(",", ":")) for s in stops)
     write(path, (prefix[:-1] + ',"stops":[\n' + body + "\n]}\n").encode())
 

@@ -77,6 +77,28 @@ async function main() {
     await page.click("#liveClose");
     await page.clock.runFor(50);
     assert(await plate.evaluate(el => el === document.activeElement));
+    // Kaohsiung can report the same car using two plate formats, and stale
+    // reports for that car must not be replaced by a similar plate or route.
+    const kh = fixtures.kaohsiung;
+    const other = { ...kh, car: "KED-13850", linid: "KED-1385" };
+    response = { json: { data: [other,
+      { ...kh, car: "KED1385", time: "2026-12-15T12:29:20" },
+      { ...kh, car: "KED-1385" }] } };
+    await page.goto("http://localhost/site/kaohsiung/");
+    await plate.click();
+    await status(/1 輛車.*12:29:50/);
+    await pins.first().waitFor();
+    assert.equal(await pins.count(), 1);
+    assert.equal(await rows.count(), 1);
+    await fit();
+    response = { json: { data: [other, { ...kh, car: "KED-1385", time: "2026-12-15T12:25:00" }] } };
+    await page.click("#liveRefresh");
+    await status(/這個車號最近沒有回報/);
+    assert.equal(await pins.count(), 0);
+    assert.equal(await rows.count(), 0);
+    await page.click("#liveClose");
+    await page.clock.runFor(50);
+    assert(await plate.evaluate(el => el === document.activeElement));
     for (const [city, row] of Object.entries(fixtures)) {
       const raw = [row, { ...row, time: "2026-12-15 12:28:40" },
         { ...row, car: "STALE", time: "20261215T120000" }, { ...row, car: "FUTURE", time: "20261215T130000" },
@@ -106,7 +128,7 @@ async function main() {
     await status(/沒有提供/);
     response = { json: { data: [{ ...fixtures.kaohsiung, time: "2026-12-15T12:25:00" }] } };
     await page.click("#liveRefresh");
-    await status(/過期/);
+    await status(/2026-12-15 12:25.*過期/);
     assert.equal(await pins.count(), 0);
     response = { status: 503 };
     await page.click("#liveRefresh");
@@ -122,12 +144,6 @@ async function main() {
     assert.equal(await pins.count(), 0);
     assert.equal(requests.length, loaded, "expiry should not trigger an unsolicited API request");
     await page.click("#liveClose");
-    await page.addInitScript(() => { window.open = (url, target) => { window.destination = [url, target]; }; });
-    await open("new-taipei");
-    const [url, target] = await page.evaluate(() => window.destination);
-    assert.equal(new URL(url).hostname, "crd-rubbish.epd.ntpc.gov.tw");
-    assert.equal(target, "_blank");
-    assert.equal(requests.length, loaded);
     response = { json: [fixtures.taichung] };
     await open("taichung");
     await pins.first().waitFor();
@@ -144,7 +160,7 @@ async function main() {
     await page.clock.fastForward(65000);
     assert.equal(requests.length, loaded + 2, "closing the map stops updates");
     assert.deepEqual(errors, []);
-    console.log("PASS: opt-in vehicle GPS, three response formats, Taipei time, expiry, filters, map and official fallback");
+    console.log("PASS: opt-in vehicle GPS, exact plates, three response formats, Taipei time, expiry, filters and map");
   } finally {
     await browser.close();
   }

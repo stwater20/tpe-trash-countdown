@@ -82,10 +82,12 @@ html:has(.live-dialog[open]){overflow:hidden}
   .live-dialog .live-controls { grid-area:4 / 1 / 5 / 3; }
 }
 
-/* 車輛位置不必等整份台中班表下載完畢。 */
-.sync-state #liveBtn { min-height:44px; margin-left:auto; }
+/* 車輛查詢獨立於班表，下載中或暫停倒數時也可使用。 */
+.sync-state #liveBtn { display:inline-flex; align-items:center; min-height:44px; margin-left:auto; text-decoration:none; }
+.sync-state #liveBtn[hidden] { display:none; }
+.route:has(.plate-link) > span { white-space:nowrap; }
 .plate-link {
-  border:0; padding:0 2px; min-height:36px; background:none; color:var(--green);
+  border:0; padding:0 4px; min-height:44px; background:none; color:var(--green);
   font-weight:600; white-space:nowrap; text-decoration:underline; text-underline-offset:3px;
 }
 .sync-state:has(#liveBtn) #officialSource { display:inline-flex; align-items:center; min-height:44px; }
