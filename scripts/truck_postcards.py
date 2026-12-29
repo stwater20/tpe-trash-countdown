@@ -175,27 +175,30 @@ def cover():
       {postmark("台灣", cover=True)}""")
 
 
-def sticker_cover():
+def sticker_cover(scene):
     samples = []
-    for scene in stickers.SCENES.values():
-        for name in (scene["opening"][2], scene["reply"][0]):
-            data = b64encode((ROOT / f"assets/stickers/{name}.webp").read_bytes()).decode("ascii")
-            samples.append(f'<img src="data:image/webp;base64,{data}" width="192" height="162" alt="">')
+    for name in stickers.pair(scene):
+        data = b64encode((ROOT / f"assets/stickers/{name}.webp").read_bytes()).decode("ascii")
+        samples.append(f'<img src="data:image/webp;base64,{data}" width="228" alt="">')
+    heading, punch = scene["headline"]
+    region = stickers.landscape(scene)
+    color = trucks.THEMES[region].light
     return f"""<!doctype html><html lang="zh-Hant-TW"><meta charset="utf-8">
     <style>
-      body {{ margin:0; background:#fffaf0; color:#193f35; font:700 34px/1.4 "PingFang TC","Noto Sans CJK TC",sans-serif; }}
-      main {{ display:flex; height:516px; align-items:center; gap:40px; margin:6px 50px 0; }}
-      b {{ color:#17734c; display:block; font-size:76px; margin:15px 0; font-weight:900; }}
-      span {{ background:linear-gradient(transparent 72%, #ffcf64 72%, #ffcf64 94%, transparent 94%); }}
-      article {{ display:grid; grid-template-columns:repeat(3,1fr); gap:30px 12px; background:#dceee6; padding:26px;
+      body {{ margin:0; background:#fffaf0; color:#193f35; font:700 32px/1.4 "PingFang TC","Noto Sans CJK TC",sans-serif; }}
+      main {{ display:flex; height:516px; align-items:center; justify-content:space-between; margin:6px 48px 0; }}
+      b {{ display:block; font-size:62px; margin:16px 0; font-weight:900; }}
+      span {{ color:#17734c; background:linear-gradient(transparent 76%, #ffcf64 76%, #ffcf64 93%, transparent 93%); }}
+      section {{ font-size:28px; }}
+      article {{ display:flex; gap:18px; justify-content:center; align-items:center; background:#{color}80; padding:44px 22px;
         border:3px solid #193f35; border-radius:38px; box-shadow:7px 8px #193f35; }}
       .panorama {{ width:1200px; height:108px; }}
       .mini-truck {{ width:62px; position:absolute; left:300px; bottom:4px; }}
     </style><body>
     <main>
-      <section>貼圖小劇場<b>跟著垃圾車<br><span>逛台灣</span></b>24 張 LINE 動態貼圖</section>
+      <section>貼圖小劇場　／　{scene["tab"]}<b>{heading}<br><span>{punch}</span></b>跟著垃圾車逛台灣 · LINE 動態貼圖</section>
       <article>{"".join(samples)}</article>
-    </main>{trucks.skyline("")}
+    </main>{trucks.skyline(region)}
     </body></html>"""
 
 
@@ -208,6 +211,7 @@ const { chromium } = require('playwright');
     const page = await browser.newPage({ viewport: {width: 1200, height: 630}, offline: true });
     for (const [key, html] of Object.entries(cards)) {
       await page.setContent(html);
+      await page.evaluate(() => Promise.all([...document.images].map(img => img.decode())));
       await page.screenshot({ path: 'assets/postcards/' + key + '.png' });
     }
   } finally {
@@ -217,7 +221,12 @@ const { chromium } = require('playwright');
 """
 
 if __name__ == "__main__":
-    special = {"album": cover, "sectools": night_patrol, "stickers": sticker_cover}
-    keys = sys.argv[1:] or [*special, *THEMES]
-    postcards = {key: special[key]() if key in special else postcard(key) for key in keys}
+    special = {"album": cover, "sectools": night_patrol}
+    keys = sys.argv[1:] or [*special, *THEMES, "stickers"]
+    postcards = {}
+    for key in keys:
+        if key == "stickers":
+            postcards.update({f"stickers-{k}": sticker_cover(scene) for k, scene in stickers.SCENES.items()})
+        else:
+            postcards[key] = special[key]() if key in special else postcard(key)
     subprocess.run(["node", "-e", RENDER], cwd=ROOT, input=json.dumps(postcards), text=True, check=True)

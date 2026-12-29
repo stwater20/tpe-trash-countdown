@@ -63,10 +63,20 @@ for url in urls:
         assert body.count('id="stickers"') == 1, path
         assert body.count('class="support-note"') == 1, path
         assert "碳吉的家" not in body and "Tanji’s Home" not in body, path
-        assert re.search(r'class="sticker-stories" href="(?:\.\./)*stickers/"', body), path
+        story = re.search(r'class="sticker-stories" href="((?:\.\./)*stickers/(?:[a-z]+/)?)"', body)
+        assert story, path
+        episode = urljoin(site if "<base" in src else url, story[1])
+        assert episode in urls, path
+        if 'id="q"' in body:
+            assert body.index('id="lookup"') < body.index('id="stickers"'), path
+            if 'class="districts' in body:
+                assert body.index('class="districts') < body.index('id="stickers"'), path
         assert body.count('href="https://store.line.me/stickershop/product/39010232/zh-Hant"') == 1, path
         samples = re.findall(r'(?:src|data-motion)="([^"]*assets/stickers/[^"]+)"', body)
         assert len(set(samples)) == 4, path
+        episode_path = Path(urlsplit(episode).path[1:]) / "index.html"
+        art = re.findall(r'data-motion="[^"]*assets/stickers/([^"]+)"', episode_path.read_text("utf-8"))
+        assert sorted(art) == sorted(s.split("/")[-1] for s in samples if "-motion.webp" in s), path
         for sample in samples:
             media = urlsplit(urljoin(site if "<base" in src else url, sample))
             assert media.netloc == urlsplit(site).netloc and Path(media.path[1:]).is_file(), (path, sample)

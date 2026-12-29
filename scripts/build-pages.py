@@ -25,6 +25,7 @@ import trucks
 ROOT = Path(__file__).resolve().parent.parent
 SITE = "https://tpe-trash-countdown.sectools.tw/"
 DISTRICT_DIR = re.compile(r"^[一-鿿]+區$")
+TAIPEI_PAGES_UPDATED = "2026-12-29"
 DATASET = "https://data.taipei/dataset/detail?id=6bb3304b-4f46-4bb0-8cd1-60c66dcd1cae"
 TODAY_DIR = "今天有垃圾車嗎"
 TODAY_UPDATED = "2026-12-18"
@@ -246,16 +247,26 @@ def page_attrs(stops, city, digest):
 
 
 TODAY = '<p id="today" class="today" role="status" hidden></p>'
+SECTIONS = "一二三四五六七八九"
+SECTION_NAMES = str.maketrans("123456789", SECTIONS)
+
+
+def primary_road(city, address):
+    """只採用地址開頭的主要道路，路口另一側和地標不推測歸屬。"""
+    pattern = rf"^(?:[臺台]北市)?(?:{re.escape(city)})?([一-鿿]{{1,6}}?(?:大道|路|街))(?:([1-9{SECTIONS}])段)?"
+    match = re.match(pattern, address)
+    if not match:
+        return "", ""
+    section = (match[2] or "").translate(SECTION_NAMES)
+    return match[1], section + "段" if section else ""
 
 
 def road_groups(city, stops):
-    """只採用地址開頭的主要道路，路口另一側和地標不推測歸屬。"""
-    pattern = re.compile(rf"^(?:[臺台]北市)?(?:{re.escape(city)})?([一-鿿]{{1,6}}?(?:大道|路|街))")
     roads = {}
     for stop in stops:
-        match = pattern.match(stop[0])
-        if match:
-            roads.setdefault(match[1], []).append(stop)
+        road, _ = primary_road(city, stop[0])
+        if road:
+            roads.setdefault(road, []).append(stop)
     # 跨里且有足夠多的不同地址，避免一條路只有一兩班或重複同一里的資料。
     return {road: rows for road, rows in sorted(roads.items())
             if len({s[0] for s in rows}) >= 12 and len({s[1] for s in rows if s[1]}) >= 3}
@@ -266,6 +277,32 @@ def road_links(roads, prefix=""):
         return ""
     links = "".join(f'<a href="{prefix}{quote(road)}/">{esc(road)}</a>' for road in roads)
     return f'<h2>跨里道路時間表</h2><div class="roads">{links}</div>'
+
+
+def cross_district_links(city, road, districts):
+    links = []
+    for other, sections in districts.items():
+        if other == city:
+            continue
+        href = f"../../{quote(other)}/{quote(road)}/"
+        links.append(f'<a href="{href}">{esc(other + road + sections)}</a>')
+    if not links:
+        return ""
+    return f'<nav class="shortcuts" aria-label="其他行政區的{esc(road)}時間表">跨區查詢{"".join(links)}</nav>'
+
+
+def local_examples(city, stops, road):
+    """各里列路段、道路列里別。同址多班只算一次，避免班次多的站點重複加權。"""
+    places = {}
+    for stop in stops:
+        label = stop[1] if road else "".join(primary_road(city, stop[0]))
+        if label:
+            places.setdefault(label, set()).add(stop[0])
+    if not places:
+        return ""
+    examples = sorted(places, key=lambda name: (-len(places[name]), name))[:3]
+    more = "等地" if len(places) > len(examples) else ""
+    return f"可查{'、'.join(examples)}{more}的清運點。"
 
 
 def iso_date(updated):
@@ -289,6 +326,15 @@ def webpage_ld(name, url, updated):
         "dateModified": iso_date(updated),
         "isBasedOn": DATASET,
     }
+
+
+def timetable_ld(title, desc, url, updated, city, name=None, road=False):
+    area = {"@type": "AdministrativeArea", "name": city, "containedInPlace": {"@type": "City", "name": "台北市"}}
+    if name and name != "其他":
+        area = {"@type": "Place" if road else "AdministrativeArea",
+                "name": city + name if road else name, "containedInPlace": area}
+    return {**webpage_ld(title, url, max(TAIPEI_PAGES_UPDATED, iso_date(updated))),
+            "description": desc, "spatialCoverage": area}
 
 
 def time_range(stops):
@@ -320,23 +366,30 @@ def write_village_redirect(city, old, new):
 """, "utf-8")
 
 
-def build_local(city, city_url, name, stops, updated, related, digest, road=False):
+def build_local(city, city_url, name, stops, updated, related, digest, districts=None):
     """里與道路共用同一份時刻表，確保到離站、收運日和首頁深層連結一致。"""
     url = f"{city_url}{quote(name)}/"
     first, last = time_range(stops)
     places = len({s[0] for s in stops})
     count = f"{places} 個地址、{len(stops)} 班"
+    road = districts is not None
+    examples = local_examples(city, stops, road)
+    cross_links = ""
     if road:
+        cross_links = cross_district_links(city, name, districts)
+        if districts[city]:
+            examples = f"本區班表包含{districts[city]}，" + examples
         count = f"沿線跨 {len({s[1] for s in stops if s[1]})} 個里，共 {count}"
         cta = f'<a class="cta" href="../#filter">{icon("locate")}搜尋{esc(city)}其他清運點</a>'
     else:
         cta = f'<a class="cta" href="../../#{quote(f"{city}~{name}", safe="")}">{icon("truck")}開啟垃圾車倒數</a>'
     title = f"台北市{city}{name}垃圾車時間表｜{places} 個地址的清運時間與地圖"
-    desc = (f"台北市{city}{name}垃圾車幾點到？{count}，表定 {first}～{last} 抵達。"
-            "可搜尋門牌、里別與路線，看清運點地圖、下一班倒數或加入日曆。")
+    desc = (f"台北市{city}{name}垃圾車幾點到？{examples}{count}，表定 {first}～{last} 抵達。"
+            "搜尋門牌，查看地圖、下一班倒數或加入日曆。")
     body = f"""<p class="crumb"><a href="../../">台北市</a> › <a href="../">{esc(city)}</a> › {esc(name)}</p>
 <h1>{esc(city)}{esc(name)}垃圾車時間表</h1>
-<p class="lead">{count}，表定 {esc(first)}～{esc(last)} 抵達。資料更新 {esc(updated)}</p>
+<p class="lead">{esc(examples)}{count}，表定 {esc(first)}～{esc(last)} 抵達。資料更新 {esc(updated)}</p>
+{cross_links}
 {TODAY}
 {stop_table(city, stops, 2)}
 {cta}
@@ -345,7 +398,7 @@ def build_local(city, city_url, name, stops, updated, related, digest, road=Fals
 {source_line(updated)}"""
     ld = [
         breadcrumbs([("台北市垃圾車時間查詢", SITE), (city, city_url), (name, url)]),
-        webpage_ld(title, url, updated),
+        timetable_ld(title, desc, url, updated, city, name, road),
     ]
     out = ROOT / city / name / "index.html"
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -378,18 +431,27 @@ def main():
         if child.is_dir() and DISTRICT_DIR.match(child.name):
             shutil.rmtree(child)
 
-    urls = [SITE]
+    # 先確定各區實際產生的道路頁。相同路段可以同時出現在兩個行政區。
+    district_data, road_index = {}, {}
     for c in index["cities"]:
         city = c["name"]
         raw = (ROOT / f"data/{city}.json").read_bytes()
         digest = hashlib.sha256(raw).hexdigest()
         stops = json.loads(raw)["stops"]
+        roads = road_groups(city, stops)
+        district_data[city] = (stops, digest, roads)
+        for road, rows in roads.items():
+            sections = {primary_road(city, s[0])[1] for s in rows} - {""}
+            ordered = sorted(sections, key=lambda part: SECTIONS.index(part[0]))
+            road_index.setdefault(road, {})[city] = "、".join(ordered)
+
+    urls = [SITE]
+    for city, (stops, digest, roads) in district_data.items():
         villages = {}
         for s in stops:
             villages.setdefault(s[1] or "其他", []).append(s)
         city_url = f"{SITE}{quote(city)}/"
         urls.append(city_url)
-        roads = road_groups(city, stops)
         names = sorted(villages)
 
         for v in names:
@@ -402,7 +464,7 @@ def main():
             along = sorted({s[1] or "其他" for s in rows})
             links = "".join(f'<a href="../{quote(v)}/">{esc(v)}</a>' for v in along)
             related = f'<h2>{esc(road)}沿線各里時間表</h2><div class="links">{links}</div>'
-            urls.append(build_local(city, city_url, road, rows, updated, related, digest, road=True))
+            urls.append(build_local(city, city_url, road, rows, updated, related, digest, districts=road_index[road]))
 
         # ---- 行政區頁 ----
         first, last = time_range(stops)
@@ -442,12 +504,14 @@ def main():
                 },
             ],
         }
-        ld = [breadcrumbs([("台北市垃圾車時間查詢", SITE), (city, city_url)]), faq, webpage_ld(title, city_url, updated)]
+        ld = [breadcrumbs([("台北市垃圾車時間查詢", SITE), (city, city_url)]), faq,
+              timetable_ld(title, desc, city_url, updated, city)]
         (ROOT / city / "index.html").write_text(page(title, desc, city_url, 1, body, ld, page_attrs(stops, city, digest)), "utf-8")
         for old, new in VILLAGE_REDIRECTS.get(city, {}).items():
             if old not in villages and new in villages:
                 write_village_redirect(city, old, new)
 
+    timetable_urls = set(urls[1:])
     today_url = build_today(index, updated)
     urls.append(today_url)
     urls.extend(build_guides(ROOT, SITE, page, updated, asset))
@@ -467,6 +531,8 @@ def main():
     for u in urls:
         # 清潔箱、舊衣回收箱的上游資料與垃圾車不同步。
         stamp = iso_date(json.loads((ROOT / "data/bins.json").read_text("utf-8"))["updated"]) if u == bins_url else lastmod
+        if u in timetable_urls:
+            stamp = max(stamp, TAIPEI_PAGES_UPDATED)
         if u == clothes_url:
             stamp = max(CLOTHES_PUBLISHED, iso_date(json.loads((ROOT / "data/clothes.json").read_bytes())["updated"]))
         if u == today_url:

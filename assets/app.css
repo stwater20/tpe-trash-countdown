@@ -334,3 +334,11 @@ html:not([lang^="zh"]) .walk-choice { grid-template-columns:83px minmax(0,1fr); 
   .walk-heading h3 { font-size:15px; }
   .walk-choice { grid-template-columns:60px minmax(0,1fr); gap:8px; }
 }
+
+/* 保留可直接分享的區頁連結，避免重複列出上方的選區按鈕。 */
+.schedule-index.districts { margin-top:18px; padding:0; }
+.schedule-index summary {
+  min-height:44px; padding:13px 4px; font-size:16px; font-weight:700; color:var(--green); cursor:pointer;
+}
+.schedule-index summary:hover { text-decoration:underline; text-underline-offset:4px; }
+.schedule-index[open] { padding-bottom:12px; }

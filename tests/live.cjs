@@ -33,6 +33,7 @@ async function main() {
           '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">',
           '<base href="../"><link rel="stylesheet" href="assets/page.css"><link rel="stylesheet" href="assets/live.css">',
           '<button id="liveBtn" type="button" data-city="' + url.pathname.split("/")[2] + '">車輛即時位置</button>',
+          '<div id="detail"><button data-live-plate="KED-1385">KED-1385 查位置</button></div>',
           '<script src="assets/live.js" defer></script>'
         ].join("") });
       }
@@ -58,6 +59,24 @@ async function main() {
       return rect.left >= 0 && rect.right <= innerWidth && el.scrollWidth <= el.clientWidth;
     }));
 
+    const similar = { ...fixtures.taichung, car: "KED-13850" };
+    response = { json: [fixtures.taichung, similar] };
+    await page.goto("http://localhost/site/taichung/");
+    const plate = page.locator("[data-live-plate]");
+    await plate.click();
+    await status(/1 輛車/);
+    assert.equal(await page.inputValue("#liveSearch"), "KED-1385");
+    assert.equal(await rows.count(), 1);
+    response = { json: [similar] };
+    await page.click("#liveRefresh");
+    await status(/這個車號最近沒有回報/);
+    assert.equal(await rows.count(), 0);
+    await page.fill("#liveSearch", "");
+    await status(/1 輛車/);
+    assert.match(await rows.first().innerText(), /KED-13850/);
+    await page.click("#liveClose");
+    await page.clock.runFor(50);
+    assert(await plate.evaluate(el => el === document.activeElement));
     for (const [city, row] of Object.entries(fixtures)) {
       const raw = [row, { ...row, time: "2026-12-15 12:28:40" },
         { ...row, car: "STALE", time: "20261215T120000" }, { ...row, car: "FUTURE", time: "20261215T130000" },

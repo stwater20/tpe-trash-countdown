@@ -4,11 +4,13 @@
   const el = id => document.getElementById(id);
   const area = document.querySelector("main").dataset.district;
   const query = el("areaQuery"), material = el("material"), list = el("areaResults");
+  const places = document.querySelector(".places");
   const labels = { 5: "一般垃圾", 6: "資源回收", 7: "廚餘" };
   const types = [5, 6, 7], week = "日一二三四五六";
-  const today = () => new Date(Date.now() + 8 * 3600000).getUTCDay();
+  const dayMs = 86400000;
+  const today = () => Math.floor((Date.now() + 8 * 3600000) / dayMs);
   const clock = t => t.startsWith("24:") ? "隔日 00:" + t.slice(3) : t;
-  let rows, matches, offset, selected = null, current;
+  let rows, matches, offset, selected = null, current, currentDate;
   function node(tag, text) {
     const item = document.createElement(tag);
     item.textContent = text;
@@ -37,26 +39,33 @@
   }
   function render() {
     if (!feed.useful()) return feed.suspend();
-    current = today();
+    currentDate = today();
+    current = new Date(currentDate * dayMs).getUTCDay();
     const day = selected ?? current;
     const filter = material.value ? [Number(material.value)] : types;
     const terms = TrashAddress.terms(query.value);
+    for (const button of places.children) {
+      button.setAttribute("aria-pressed", button.textContent === query.value.trim());
+    }
     const subset = rows.filter(row => terms.every(t => row.key.includes(t)));
-    const perDay = Array.from({ length: 7 }, (_, d) => subset.filter(row =>
+    // Each weekday tab represents its next occurrence, including today.
+    const exceptions = Array.from({ length: 7 }, (_, d) =>
+      feed.serviceException(new Date((currentDate + (d + 7 - current) % 7) * dayMs)));
+    const perDay = Array.from({ length: 7 }, (_, d) => exceptions[d] ? [] : subset.filter(row =>
       filter.some(i => row.stop[i][d] === "1")));
     matches = perDay[day];
     for (const button of el("days").children) {
       const d = Number(button.value);
       button.setAttribute("aria-pressed", day === d);
-      button.setAttribute("aria-label", "週" + week[d] + "，" + perDay[d].length + " 班");
+      button.setAttribute("aria-label", "週" + week[d] + "，" + (exceptions[d] || perDay[d].length + " 班"));
       button.firstChild.textContent = d === current ? "今天" : "週" + week[d];
       button.lastChild.textContent = perDay[d].length.toLocaleString("zh-TW");
     }
-    el("dayLead").textContent = "週" + week[day] + " · " + matches.length.toLocaleString("zh-TW") + " 班表定收運";
+    el("dayLead").textContent = "週" + week[day] + " · " + (exceptions[day] || matches.length.toLocaleString("zh-TW") + " 班表定收運");
     list.replaceChildren();
     offset = 0;
     if (!matches.length) {
-      list.append(node("p", "這天沒有符合條件的已確認班次。"));
+      list.append(node("p", exceptions[day] ? "這天暫停沿街收運。" : "這天沒有符合條件的已確認班次。"));
       const next = [1,2,3,4,5,6].map(i => (i + day) % 7).find(d => perDay[d].length);
       if (next !== undefined) {
         const button = node("button", "查看週" + week[next] + "的班次");
@@ -84,10 +93,13 @@
       button.onclick = () => { selected = d; render(); };
       el("days").append(button);
     }
-    document.querySelectorAll(".places button").forEach(button => {
+    places.querySelectorAll("button").forEach(button => {
       const terms = TrashAddress.terms(button.textContent);
       if (!rows.some(row => terms.every(term => row.key.includes(term)))) return button.remove();
-      button.onclick = () => { query.value = button.textContent; render(); };
+      button.onclick = () => {
+        query.value = button.getAttribute("aria-pressed") === "true" ? "" : button.textContent;
+        render();
+      };
     });
     query.oninput = material.onchange = render;
     el("more").onclick = more;
@@ -99,9 +111,9 @@
     render();
     const refresh = () => {
       if (!feed.useful()) return feed.suspend();
-      if (today() !== current) render();
+      if (today() !== currentDate) render();
     };
-    setInterval(refresh, 15000);
+    setInterval(refresh, feed.slug === "taichung" ? 1000 : 15000);
     document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
     addEventListener("pageshow", refresh);
     try { localStorage.setItem("tpe-trash-stamp/" + feed.slug, "1"); } catch {}

@@ -101,6 +101,10 @@ def search_copy(slug, districts):
     """Return the page title, short visible introduction and search description."""
     city = NAMES[slug]
     prefix = city + "垃圾車時間查詢｜"
+    if slug == "taichung":
+        return ("台中垃圾車幾點到？查今天清運時間、回收日與即時位置",
+                f"輸入路名或門牌，查台中市 {districts} 區的清運時間與資源回收日。車輛位置依市府 GPS 回報顯示。",
+                f"台中市垃圾車今天有收嗎？輸入路名、門牌或里名，查西屯、北屯等 {districts} 區的清運點、下一班表定時間和資源回收日。開啟車輛即時位置，可看市府最近的 GPS 回報。")
     if slug == "new-taipei":
         lead = "用定位或路名找附近清運點，查看下一班表定時間。"
         return (prefix + "清運點地圖與下一班倒數", lead,
@@ -135,12 +139,23 @@ def render(root, site, asset, src, slug, areas):
     agency = "環境部環境管理署" if weekly else city + "政府環境保護局"
     snapshot = None if slug in DIRECT else json.loads((root / f"data/tw/{slug}.json").read_bytes())
     source = INDEX if weekly else DIRECT.get(slug) or snapshot["source"]
+    if slug == "taichung":
+        # Keep the public map reachable even while the schedule feed is unavailable.
+        source = "https://cleaner.epb.taichung.gov.tw/"
     live = slug in LIVE
     geo = slug in GEO
-    districts = len({s[1] for s in snapshot["stops"] if s[1]}) if snapshot else None
+    districts = len({s[1] for s in snapshot["stops"] if s[1]}) if snapshot else len(areas)
     heading, lead, desc = search_copy(slug, districts)
+    if slug in {"hsinchu-city", "chiayi-city"}:
+        roads = ("光復路", "東大路", "中華路") if slug == "hsinchu-city" else ("民生南路", "文化路", "垂楊路")
+        examples = [road for road in roads if any(road in stop[0] and "1" in "".join(stop[5:8]) for stop in snapshot["stops"])]
+        if examples:
+            lead = f"輸入{'、'.join(examples)}等路名，查{city}垃圾車幾點到。"
+            desc = lead + "查看各站清運路線、每週收運日與下一班表定時間，也能收藏常用地點。"
+    image = site + f"assets/postcards/{slug}.png"
     ld = {"@context": "https://schema.org", "@type": "WebApplication", "url": url, "name": title,
           "description": desc, "inLanguage": "zh-Hant-TW", "areaServed": city,
+          "alternateName": heading.split("｜")[0], "image": image,
           "applicationCategory": "UtilitiesApplication", "operatingSystem": "Web"}
     head = f"""<!DOCTYPE html>
 <html lang="zh-Hant-TW">
@@ -158,7 +173,10 @@ def render(root, site, asset, src, slug, areas):
 <meta property="og:url" content="{url}">
 <meta property="og:description" content="{desc}">
 <meta property="og:locale" content="zh_TW">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="{image}">
+<meta property="og:image:alt" content="{city}垃圾車與在地地標插畫">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="{image}">
 <meta name="twitter:title" content="{heading}">
 <meta name="twitter:description" content="{desc}">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
@@ -184,12 +202,20 @@ def render(root, site, asset, src, slug, areas):
     lookup = between(src, '<div class="workspace">', '  <div id="detail"')
     lookup = lookup.replace('<div class="workspace">', '<div class="workspace" inert>')
     live_button = f'<button type="button" id="liveBtn" data-city="{slug}">車輛即時位置</button>' if live else ""
+    # GPS and the timetable have separate sources and separate failure states.
+    quick_live = ""
+    if slug == "taichung":
+        quick_live, live_button = live_button, ""
+        progress = "正在核對班表…"
+        lookup = lookup.replace("找清運點</h2>", "查清運時間</h2>").replace("輸入路名、門牌、里名或地標", "輸入路名、門牌或里名")
     lookup = re.sub(r'\n      <button type="button" id="ntpcBtn".*?</button>',
-                    "\n      " + live_button if live else "", lookup)
+                    "\n      " + live_button if live_button else "", lookup)
     lookup = lookup.replace("台北市", city).replace("輸入路名、門牌、里名或地標", "輸入路名、門牌或地標")
     explanation = "選擇一個清運點，就能看各班次的收運日與下一班時間。"
     if slug in {"chiayi-city", "hsinchu-city"}:
         explanation = "官方班表以全市列出，請輸入路名或地標，或選擇全市瀏覽班次。"
+    elif slug == "taichung":
+        explanation = "點選清運點，看下一班幾點到、收什麼。"
     elif slug == "tainan":
         explanation = "市府班表暫缺龍崎區。各清運點的回收日可能不同，請先選擇班次。"
     elif slug == "yilan":
@@ -209,7 +235,7 @@ def render(root, site, asset, src, slug, areas):
     live_script = f'<script src="{asset("assets/live.js")}" defer></script>' if live else ""
     # The municipal feed validator requires recycling coverage in every published district.
     recycling = set(areas) if slug in DIRECT else {s[1] for s in snapshot["stops"] if "1" in s[6]}
-    pages = district_pages.build(root, site, asset, slug, city, areas, agency, source, flags, schedule_script, recycling)
+    pages = district_pages.build(root, site, asset, slug, city, areas, agency, source, flags, schedule_script, recycling, snapshot)
     return pages, f"""{head}
 </head>
 <body>
@@ -219,20 +245,20 @@ def render(root, site, asset, src, slug, areas):
   <header>
     <div class="hero-copy">
       <span class="day-lead" id="dayLead" data-nosnippet>{city}</span>
-      <h1>{title}</h1>
+      <h1>{"台中垃圾車幾點到？" if slug == "taichung" else title}</h1>
       <p>{lead}</p>
     </div>
     {art}
   </header>
   <div class="sync-state" role="status" data-nosnippet>
     <span id="syncNote">{progress}</span>
-    <a id="officialSource" href="{escape(source)}" target="_blank" rel="noopener noreferrer">官方班表</a>
-    <button type="button" id="retrySync" hidden>重新檢查</button>
+    <a id="officialSource" href="{escape(source)}" target="_blank" rel="noopener noreferrer">{"市府查詢" if slug == "taichung" else "官方班表"}</a>
+    <button type="button" id="retrySync" hidden>重新檢查</button>{quick_live}
   </div>
   {lookup}
   {detail}
-  {stickers.banner(asset, slug)}
 {district_pages.directory(slug, areas)}
+  {stickers.banner(asset, slug)}
   <div class="explore" data-nosnippet>
     <a href="./" target="_blank" rel="noopener noreferrer"><img src="assets/icon.svg" alt="" width="26" height="26"><span><b>台北倒垃圾</b><small>查台北市各區垃圾車班次</small></span></a>
 {tools}  </div>
@@ -255,7 +281,7 @@ def build(root, site, asset):
     home = root / "index.html"
     src = with_menu(home.read_text("utf-8"), root)
     src = src.replace(between(src, '<a class="hero-art', '  </header>'), album_link("") + "\n")
-    src = src.replace(between(src, '<div class="sticker-promo"', '  <section class="districts"'), stickers.banner(asset) + "\n")
+    src = src.replace(between(src, '<div class="sticker-promo"', '  <div class="explore"'), stickers.banner(asset) + "\n")
     src = src.replace(between(src, '<div class="skyline"', '  <footer>'), trucks.skyline("") + "\n")
     home.write_text(src, "utf-8")
     catalog = json.loads((root / "scripts/districts.json").read_bytes())

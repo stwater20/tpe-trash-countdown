@@ -88,7 +88,14 @@
     return TrashStreets.load();
   }
 
-  opener.addEventListener("click", () => {
+  opener.addEventListener("click", () => openFleet(opener));
+  if (slug === "taichung") {
+    document.getElementById("detail")?.addEventListener("click", event => {
+      const trigger = event.target.closest("button[data-live-plate]");
+      if (trigger) openFleet(trigger, trigger.dataset.livePlate);
+    });
+  }
+  function openFleet(trigger, plate = "") {
     const dialog = document.createElement("dialog");
     dialog.className = "live-dialog";
     dialog.setAttribute("aria-labelledby", "liveTitle");
@@ -108,8 +115,11 @@
     const get = id => dialog.querySelector("#" + id);
     const stage = get("liveMap"), list = get("liveList"), status = get("liveStatus");
     const query = get("liveSearch"), refresh = get("liveRefresh");
+    query.value = plate;
+    const exactPlate = () => plate && norm(query.value) === norm(plate);
     get("liveTitle").textContent = city.name + "車輛回報位置";
-    get("liveHint").textContent = "只顯示近 " + city.minutes + " 分鐘的 GPS 回報。車輛可能已移動，時間以台灣為準。";
+    get("liveHint").textContent = "只顯示近 " + city.minutes + " 分鐘的 GPS 回報。" +
+      (plate ? "表定車輛可能臨時調度，請以現場為準。" : "車輛可能已移動，時間以台灣為準。");
     const [source, official] = dialog.querySelectorAll(".live-links a");
     source.href = city.source;
     official.href = city.official;
@@ -208,12 +218,14 @@
         status.textContent = shown.length + " 輛車 · 最新回報 " + clock(shown[0].time);
       } else {
         removeMap();
-        status.textContent = "找不到符合的車輛，請試試部分車號或路名。";
+        status.textContent = exactPlate() ? "這個車號最近沒有回報。清除車號可查看其他車輛。" :
+          "找不到符合的車輛，請試試部分車號或路名。";
       }
     }
     function render(keepView = false) {
       const terms = query.value.trim().split(/\s+/).map(norm);
-      shown = cars.filter(car => terms.every(term => car.key.includes(term)));
+      shown = exactPlate() ? cars.filter(car => norm(car.car) === norm(plate)) :
+        cars.filter(car => terms.every(term => car.key.includes(term)));
       const visible = new Set(shown);
       if (!visible.has(selected)) selected = null;
       for (const [car, button] of buttons) {
@@ -339,8 +351,8 @@
       document.removeEventListener("visibilitychange", resume);
       clear();
       dialog.remove();
-      opener.focus({ preventScroll: true });
+      (trigger.isConnected ? trigger : opener).focus({ preventScroll: true });
     }, { once: true });
     update();
-  });
+  }
 })();

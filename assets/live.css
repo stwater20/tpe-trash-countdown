@@ -81,3 +81,16 @@ html:has(.live-dialog[open]){overflow:hidden}
 @media(min-width:540px) and (max-height:500px) {
   .live-dialog .live-controls { grid-area:4 / 1 / 5 / 3; }
 }
+
+/* 車輛位置不必等整份台中班表下載完畢。 */
+.sync-state #liveBtn { min-height:44px; margin-left:auto; }
+.plate-link {
+  border:0; padding:0 2px; min-height:36px; background:none; color:var(--green);
+  font-weight:600; white-space:nowrap; text-decoration:underline; text-underline-offset:3px;
+}
+.sync-state:has(#liveBtn) #officialSource { display:inline-flex; align-items:center; min-height:44px; }
+@media(max-width:420px) {
+  .sync-state:has(#liveBtn) { padding-inline:0; gap:4px 7px; }
+  .sync-state #liveBtn { padding-inline:10px; }
+  main[data-region="taichung"] header h1 { font-size:clamp(20px,5.7vw,24px); }
+}

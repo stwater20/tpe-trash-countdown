@@ -110,7 +110,15 @@ async function selectStop(page, [address, district]) {
 async function checkRegion(page, slug, { scheduled, uncertain, districts, geocoded, endpoint }) {
   await page.waitForSelector('#districtChoices button');
   const city = await page.getAttribute('main', 'data-name');
-  assert((await page.title()).startsWith(city + '垃圾車時間查詢｜'), slug);
+  if (slug === 'taichung') {
+    assert.match(await page.title(), /^台中垃圾車幾點到？.*清運時間.*回收日.*即時位置/);
+    assert.match(await page.getAttribute('meta[name="description"]', 'content'), /^台中市垃圾車.*29 區.*GPS/);
+    assert.equal(await page.locator('h1').innerText(), '台中垃圾車幾點到？');
+    assert.equal(await page.locator('.workspace #liveBtn').count(), 0);
+    assert(await page.locator('#liveBtn').isVisible());
+  } else {
+    assert((await page.title()).startsWith(city + '垃圾車時間查詢｜'), slug);
+  }
   assert.equal(await page.title(), await page.getAttribute('meta[property="og:title"]', 'content'));
   assert.equal(await page.locator('#syncNote').evaluate(el => !!el.closest('[data-nosnippet]')), true);
   assert.equal(page.url(), home + slug + '/');
@@ -163,6 +171,67 @@ async function paused(page) {
   assert(await page.locator('#officialSource').isVisible());
   assert(await page.locator('.workspace').evaluate(el => el.inert));
   assert.equal(await page.locator('.countdown:visible, #alarmBtn:visible, .fav-open:visible, #q:visible').count(), 0);
+}
+
+async function taichungNewYear(context, scheduled) {
+  const at = local => context.clock.setFixedTime(new Date(local + ':00+08:00'));
+  const page = await context.newPage();
+  const city = home + 'taichung/';
+  await page.addInitScript(() => localStorage.removeItem('regional/taichung/tpe-trash'));
+  await at('2026-12-28T23:59');
+  await page.goto(city);
+  await page.waitForSelector('#q:enabled');
+  assert.match(await page.textContent('#syncNote'), /已核對$/);
+  const notice = page.locator('#serviceNotice[data-nosnippet]');
+  assert.equal(await notice.count(), 0);
+  await at('2026-12-29T00:01');
+  await notice.waitFor();
+  assert.equal(await notice.locator('a').getAttribute('href'), 'https://cleaner.epb.taichung.gov.tw/schedule.aspx');
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await selectStop(page, scheduled);
+  assert.equal(await page.getAttribute('.plate-link', 'data-live-plate'), 'ABC-123');
+  assert.match(await page.evaluate(() => makeEvent(selStop, TYPES[0], 10)),
+    /EXDATE;TZID=Asia\/Taipei:20270101T080000\r\n/);
+  await at('2026-12-31T23:59');
+  await page.goto(city);
+  await selectStop(page, scheduled);
+  assert.match(await page.textContent('.today-box'), /後天.*08:00/);
+  assert.doesNotMatch(await page.evaluate(() => makeEvent(selStop, TYPES[0], 10)), /EXDATE/);
+  await at('2027-01-01T07:55');
+  await page.waitForFunction(() => document.getElementById('dayLead').textContent.includes('元旦改定時定點'));
+  assert.match(await page.textContent('.today-box'), /明天.*08:00/);
+  assert.equal(await page.locator('.wt-head.today').count(), 0);
+  await page.click('#timeFilter [data-window="today"]');
+  assert.equal(await page.locator('.stop-item').count(), 0);
+  assert.equal(await page.evaluate(() => {
+    const key = storageKey('tpe-trash-alarm');
+    localStorage.setItem(key, JSON.stringify({ city: selectedData.city, stopKey: stopKey(selStop) }));
+    checkAlarm();
+    const { firedFor } = JSON.parse(localStorage.getItem(key));
+    localStorage.removeItem(key);
+    return firedFor;
+  }), undefined, 'no regular reminder for New Year’s Day');
+  assert.deepEqual(await page.evaluate(() => {
+    const run = (flags, now) => nextOccur(['', '', '08:00', null, null, flags], 5, 0, new Date(now)).toISOString().slice(0, 10);
+    return [run('0000010', '2026-12-25T09:00Z'), run('1111111', '2027-01-03T07:00Z'), run('1111111', '2028-01-01T07:00Z')];
+  }), ['2027-01-08', '2027-01-04', '2028-01-01']);
+  const district = city + '西屯區/';
+  await page.goto(district);
+  await page.waitForSelector('#days button');
+  assert.equal(await page.locator('#areaResults a').count(), 0);
+  assert.match(await page.textContent('#dayLead'), /元旦改定時定點/);
+  await at('2027-01-02T00:01');
+  await page.waitForSelector('#areaResults a');
+  assert.match(await page.textContent('#dayLead'), /週六/);
+  await at('2027-01-03T23:59');
+  await page.goto(district);
+  await page.waitForSelector('#days button');
+  assert.match(await page.textContent('#dayLead'), /例假日停收/);
+  await notice.waitFor();
+  await at('2027-01-04T00:01');
+  await notice.waitFor({ state: 'detached' });
+  await page.waitForSelector('#areaResults a');
+  await page.close();
 }
 
 async function main() {
@@ -255,6 +324,7 @@ async function main() {
     for (const [slug, district] of [['new-taipei','板橋區'], ['kaohsiung','鳳山區'],
                                    ['taichung','西屯區'], ['tainan','永康區']]) {
       await areaPage.goto(home + slug + '/');
+      await areaPage.click('.schedule-index summary');
       const link = areaPage.locator('.districts a', { hasText: district });
       await link.click();
       await areaPage.waitForSelector('#areaResults a');
@@ -264,7 +334,12 @@ async function main() {
       assert.equal(await areaPage.locator('#days button').count(), 7);
       assert.equal(await areaPage.locator('#days [aria-pressed=true] span').innerText(), '今天');
       if (slug === 'new-taipei') {
-        await areaPage.locator('.places button', { hasText: '文化路' }).click();
+        const roadButton = areaPage.locator('.places button', { hasText: '文化路' });
+        await roadButton.click();
+        assert.equal(await roadButton.getAttribute('aria-pressed'), 'true');
+        await roadButton.click();
+        assert.equal(await areaPage.inputValue('#areaQuery'), '');
+        await roadButton.click();
         assert.equal(await areaPage.inputValue('#areaQuery'), '文化路');
         await areaPage.locator('#days button[value="3"]').click();
         await areaPage.locator('#days button[value="2"]').click();
@@ -344,6 +419,8 @@ async function main() {
     await page.evaluate(() => dispatchEvent(new Event('online')));
     await paused(page);
     assert.equal(await page.locator('dialog.stop-map-dialog').count(), 0, 'an expired map must close');
+    override = {};
+    await taichungNewYear(context, fixtures.get('taichung').scheduled);
     assert.deepEqual(errors, []);
     console.log('PASS: ' + slugs.length + ' city pages, district search, separate favorites, invalid and changed schedules');
   } finally {

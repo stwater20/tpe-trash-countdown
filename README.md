@@ -4,13 +4,15 @@
 
 **[開啟台北倒垃圾](https://tpe-trash-countdown.sectools.tw/)**　·　[清運點地圖](https://tpe-trash-countdown.sectools.tw/?map=1)　·　[今天有垃圾車嗎？](https://tpe-trash-countdown.sectools.tw/今天有垃圾車嗎/)　·　[隱私權聲明](https://tpe-trash-countdown.sectools.tw/privacy/)　·　[授權與署名](#授權與署名)
 
+可直接查[台中市西屯區](https://tpe-trash-countdown.sectools.tw/taichung/西屯區/)的收運日與路段，或在[台北市大安區忠孝東路](https://tpe-trash-countdown.sectools.tw/大安區/忠孝東路/)按門牌找清運點。
+
 台北首頁也提供 [English](https://tpe-trash-countdown.sectools.tw/en/)、[Tiếng Việt](https://tpe-trash-countdown.sectools.tw/vi/) 和 [Bahasa Indonesia](https://tpe-trash-countdown.sectools.tw/id/)。清運點地址保留市府提供的中文。
 
 ## [跟著垃圾車逛台灣](https://tpe-trash-countdown.sectools.tw/trucks/)
 
 點查詢頁的小車，就能翻閱 19 張縣市明信片。從[台北小籠包號](https://tpe-trash-countdown.sectools.tw/trucks/taipei/)到[台中珍奶號](https://tpe-trash-countdown.sectools.tw/trucks/taichung/)，每張都有在地地標、故事和專屬分享網址。
 
-媽傳「垃圾車來了」，你回「等等我！」。到[貼圖小劇場](https://tpe-trash-countdown.sectools.tw/stickers/)試播 6 張動態貼圖，也能把[揪喝手搖](https://tpe-trash-countdown.sectools.tw/stickers/#drinks)或[報平安](https://tpe-trash-countdown.sectools.tw/stickers/#home)的對話分享到 LINE。分享只帶入預設文字和公開情境連結。[到 LINE STORE 看《跟著垃圾車逛台灣》全套 24 張動態貼圖](https://store.line.me/stickershop/product/39010232/zh-Hant)。
+媽傳「垃圾車來了」，你回「等等我！」。[貼圖小劇場](https://tpe-trash-countdown.sectools.tw/stickers/#episodes)有 12 段對話，用上全部 24 張動態貼圖。從[揪喝手搖](https://tpe-trash-countdown.sectools.tw/stickers/drinks/)到[回家吃飯](https://tpe-trash-countdown.sectools.tw/stickers/dinner/)，每集都有自己的網址。點選試播才會載入動畫，分享到 LINE 只帶入預設文字和該集的公開連結。[到 LINE STORE 看《跟著垃圾車逛台灣》全套 24 張動態貼圖](https://store.line.me/stickershop/product/39010232/zh-Hant)。
 
 - 開啟縣市查詢頁會自動蓋章，也可以到明信片頁按「蓋章收集」。第一次集章、集齊各區和全套小車，合計能解鎖六枚徽章。
 - 集滿 19 個縣市還能打開[第 20 台隱藏款](https://tpe-trash-countdown.sectools.tw/trucks/#bonus)，獲得額外成就和限定明信片。「分享挑戰」會讓朋友從自己的集章進度接著玩。
@@ -71,6 +73,10 @@
 
 台中、台南及高雄的「車輛即時位置」會用各地小車標出市府最近的 GPS 回報。預設在開啟或手動更新時讀取。可勾選「每分鐘更新」，切換分頁時暫停，關閉視窗即停止。超過有效時間的回報會隱藏，兩次回報之間不推算位置。車輛位置不會改動班表倒數。
 
+在[台中](https://tpe-trash-countdown.sectools.tw/taichung/)選好清運點後，可點表定車號查近 15 分鐘的回報。車號在瀏覽器內比對，無符合資料時可清除車號查看全市。車輛可能臨時調度，請以現場為準。
+
+[台中市府元旦公告](https://www.taichung.gov.tw/3438622/post)列出的 2027 年 1 月 1 日和 3 日不提供沿街收運。網站倒數、提醒和新下載的日曆檔會略過這兩天。已匯入的行程與 Google 日曆每週重複提醒仍需自行調整。公告提示於台灣時間 1 月 4 日自動隱藏。
+
 在新北市可按首頁的「查新北市」搜尋[新北倒垃圾](https://ntpc-trash-countdown.sectools.tw/)的表定班次。若要確認新北垃圾車目前的位置，請開啟[新北市環保局即時動態地圖](https://crd-rubbish.epd.ntpc.gov.tw/dispPageBox/Ntpcepd/NtpMP.aspx?ddsPageID=MAP)。
 
 ## 隱私與離線使用
@@ -101,7 +107,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 | 各縣市的行政區時刻表 | [行政區頁面](scripts/district_pages.py) · [收運日與班次篩選](assets/district.js) · [在地搜尋捷徑](scripts/districts.json) |
 | 縣市小車與頁尾風景 | [車色、車頂與構圖](scripts/trucks.py) · [北部地標](scripts/landmarks_north.py) · [中南部地標](scripts/landmarks_west.py) · [東部和離島地標](scripts/landmarks_east.py) |
 | 小車圖鑑、集章與分享 | [車名、故事與頁面](scripts/album.py) · [集章與分享](assets/album.js) · [樣式](assets/album.css) · [明信片產生器](scripts/truck_postcards.py) |
-| 貼圖小劇場與試播 | [情境和文案](scripts/stickers.py) · [試播與切換](assets/stories.js) · [樣式](assets/stories.css) · [分享圖](assets/postcards/stickers.png) |
+| 貼圖小劇場與試播 | [情境和文案](scripts/stickers.py) · [試播與切換](assets/stories.js) · [樣式](assets/stories.css) · [分享圖](assets/postcards/stickers-family.png) |
 | 車輛回報 | [live.js](assets/live.js) · [live.css](assets/live.css) |
 | 清運點地圖、共用街景與新北快查 | [map.js](assets/map.js) · [streets.js](assets/streets.js) · [ntpc.js](assets/ntpc.js) |
 | 區、里、道路時間表與語系頁 | [build-pages.py](scripts/build-pages.py) · [page.js](assets/page.js) · [page.css](assets/page.css) |
@@ -112,7 +118,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 修改來源檔或資料後，從專案根目錄執行 `python3 scripts/build-pages.py`。它會重建時刻表、指南、語系頁和 `sitemap.xml`，並更新靜態資源版本。建置時會刪除並重建根目錄下以「區」結尾的中文行政區資料夾，請把改動寫在產生器和來源檔中。
 
-小車編號由 `scripts/album.py` 的 `THEMES` 順序決定，新增時請接在最後。調整插圖、車名或地標後，使用有繁體中文字型的環境，依下方測試步驟安裝 Playwright 與 Chromium，再執行 `python3 scripts/truck_postcards.py` 更新分享圖。也可指定 `python3 scripts/truck_postcards.py taipei album` 只重畫台北和封面，或用 `python3 scripts/truck_postcards.py sectools` 重畫隱藏款。請一併提交 `assets/postcards/` 內的 PNG。 小劇場的分享預覽圖可用 `python3 scripts/truck_postcards.py stickers` 單獨更新。
+小車編號由 `scripts/album.py` 的 `THEMES` 順序決定，新增時請接在最後。調整插圖、車名或地標後，使用有繁體中文字型的環境，依下方測試步驟安裝 Playwright 與 Chromium，再執行 `python3 scripts/truck_postcards.py` 更新分享圖。也可指定 `python3 scripts/truck_postcards.py taipei album` 只重畫台北和封面，或用 `python3 scripts/truck_postcards.py sectools` 重畫隱藏款。請一併提交 `assets/postcards/` 內的 PNG。小劇場的分享預覽圖可用 `python3 scripts/truck_postcards.py stickers` 單獨更新。
 
 台北以外的 16 個縣市共提供 277 個行政區專頁。行政區目錄只保存地名和搜尋捷徑。每次開頁都會核對該縣市班表，僅在驗證成功後列出已知的收運日和時段。當行政區涵蓋範圍有變更時，執行 `node scripts/district-catalog.mjs` 重新整理地名，再執行 `python3 scripts/build-pages.py`。整理目錄需要有效的縣市快照，且須能連線到台中與台南市府。
 

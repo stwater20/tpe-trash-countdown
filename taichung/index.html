@@ -4,26 +4,29 @@
 <meta charset="UTF-8">
 <base href="../">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>台中市垃圾車時間查詢｜清運路線與車輛位置</title>
+<title>台中垃圾車幾點到？查今天清運時間、回收日與即時位置</title>
 <link rel="canonical" href="https://tpe-trash-countdown.sectools.tw/taichung/">
-<meta name="description" content="輸入路名或選擇行政區，查台中市垃圾車的收運日和下一班表定時間。可另看市府提供的 GPS 位置與回報時間，倒數依班表計算。">
+<meta name="description" content="台中市垃圾車今天有收嗎？輸入路名、門牌或里名，查西屯、北屯等 29 區的清運點、下一班表定時間和資源回收日。開啟車輛即時位置，可看市府最近的 GPS 回報。">
 <meta name="theme-color" content="#276747">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="台中倒垃圾">
-<meta property="og:title" content="台中市垃圾車時間查詢｜清運路線與車輛位置">
+<meta property="og:title" content="台中垃圾車幾點到？查今天清運時間、回收日與即時位置">
 <meta property="og:url" content="https://tpe-trash-countdown.sectools.tw/taichung/">
-<meta property="og:description" content="輸入路名或選擇行政區，查台中市垃圾車的收運日和下一班表定時間。可另看市府提供的 GPS 位置與回報時間，倒數依班表計算。">
+<meta property="og:description" content="台中市垃圾車今天有收嗎？輸入路名、門牌或里名，查西屯、北屯等 29 區的清運點、下一班表定時間和資源回收日。開啟車輛即時位置，可看市府最近的 GPS 回報。">
 <meta property="og:locale" content="zh_TW">
-<meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="台中市垃圾車時間查詢｜清運路線與車輛位置">
-<meta name="twitter:description" content="輸入路名或選擇行政區，查台中市垃圾車的收運日和下一班表定時間。可另看市府提供的 GPS 位置與回報時間，倒數依班表計算。">
+<meta property="og:image" content="https://tpe-trash-countdown.sectools.tw/assets/postcards/taichung.png">
+<meta property="og:image:alt" content="台中市垃圾車與在地地標插畫">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://tpe-trash-countdown.sectools.tw/assets/postcards/taichung.png">
+<meta name="twitter:title" content="台中垃圾車幾點到？查今天清運時間、回收日與即時位置">
+<meta name="twitter:description" content="台中市垃圾車今天有收嗎？輸入路名、門牌或里名，查西屯、北屯等 29 區的清運點、下一班表定時間和資源回收日。開啟車輛即時位置，可看市府最近的 GPS 回報。">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
-<link rel="stylesheet" href="assets/app.css?v=7f82ab648810">
+<link rel="stylesheet" href="assets/app.css?v=43a14fd5b239">
 <link rel="stylesheet" href="assets/stickers.css?v=0ddda5bcb9fa">
 <script src="assets/stickers.js?v=00b3a20c32b0" defer></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "url": "https://tpe-trash-countdown.sectools.tw/taichung/", "name": "台中倒垃圾", "description": "輸入路名或選擇行政區，查台中市垃圾車的收運日和下一班表定時間。可另看市府提供的 GPS 位置與回報時間，倒數依班表計算。", "inLanguage": "zh-Hant-TW", "areaServed": "台中市", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Web"}</script>
-<link rel="stylesheet" href="assets/live.css?v=4d448c15dd7c">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "url": "https://tpe-trash-countdown.sectools.tw/taichung/", "name": "台中倒垃圾", "description": "台中市垃圾車今天有收嗎？輸入路名、門牌或里名，查西屯、北屯等 29 區的清運點、下一班表定時間和資源回收日。開啟車輛即時位置，可看市府最近的 GPS 回報。", "inLanguage": "zh-Hant-TW", "areaServed": "台中市", "alternateName": "台中垃圾車幾點到？查今天清運時間、回收日與即時位置", "image": "https://tpe-trash-countdown.sectools.tw/assets/postcards/taichung.png", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Web"}</script>
+<link rel="stylesheet" href="assets/live.css?v=f1974b2cf33c">
 </head>
 <body>
 <main class="wrap pending" data-region="taichung" data-name="台中市" data-agency="台中市政府環境保護局" data-direct>
@@ -48,8 +51,8 @@
   <header>
     <div class="hero-copy">
       <span class="day-lead" id="dayLead" data-nosnippet>台中市</span>
-      <h1>台中倒垃圾</h1>
-      <p>查台中市垃圾車班表，也能看市府最近回報的車輛位置。</p>
+      <h1>台中垃圾車幾點到？</h1>
+      <p>輸入路名或門牌，查台中市 29 區的清運時間與資源回收日。車輛位置依市府 GPS 回報顯示。</p>
     </div>
     <a class="hero-art album-link" href="trucks/" target="_blank" rel="noopener noreferrer">
     <svg class="truck-art" aria-hidden="true" viewBox="0 0 260 144" focusable="false" style="--land:#cda174;--shade:#668486;--light:#f6dfb9;--accent:#dd7450;--paper:#fff9ec">
@@ -77,20 +80,19 @@
     </a>
   </header>
   <div class="sync-state" role="status" data-nosnippet>
-    <span id="syncNote">正在向市府下載並核對班表…</span>
-    <a id="officialSource" href="https://data.gov.tw/dataset/84004" target="_blank" rel="noopener noreferrer">官方班表</a>
-    <button type="button" id="retrySync" hidden>重新檢查</button>
+    <span id="syncNote">正在核對班表…</span>
+    <a id="officialSource" href="https://cleaner.epb.taichung.gov.tw/" target="_blank" rel="noopener noreferrer">市府查詢</a>
+    <button type="button" id="retrySync" hidden>重新檢查</button><button type="button" id="liveBtn" data-city="taichung">車輛即時位置</button>
   </div>
   <div class="workspace" inert><div>
   <section class="panel" id="lookup" aria-labelledby="searchTitle">
     <div class="search-head">
-      <h2 class="section-heading" id="searchTitle" data-i18n>找清運點</h2>
-      <button type="button" id="liveBtn" data-city="taichung">車輛即時位置</button>
+      <h2 class="section-heading" id="searchTitle" data-i18n>查清運時間</h2>
     </div>
     <div class="query-field">
       <label class="sr-only" for="q" data-i18n>搜尋清運點（路名、地標、里名）</label>
       <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15.5 15.5 5 5"/></svg>
-      <input type="search" id="q" placeholder="輸入路名、門牌或地標" autocomplete="off" enterkeyhint="search" aria-controls="stops" disabled>
+      <input type="search" id="q" placeholder="輸入路名、門牌或里名" autocomplete="off" enterkeyhint="search" aria-controls="stops" disabled>
       <button type="button" id="clearQuery" aria-label="清除關鍵字" hidden>×</button>
     </div>
     <div class="locate-actions">
@@ -139,26 +141,31 @@
   <div id="detail" tabindex="-1">
     <section class="empty-detail">
       <div class="daily-heading"><h2>依行政區找班次</h2></div>
-      <p class="region-guide">選擇一個清運點，就能看各班次的收運日與下一班時間。</p>
+      <p class="region-guide">點選清運點，看下一班幾點到、收什麼。</p>
       <div class="district-links" id="districtChoices"></div>
       <p class="exception">依官方班表計算，臨時調整以清潔隊公告為準。</p>
     </section>
   </div></div>
+<details class="districts schedule-index">
+    <summary>台中市垃圾車時間表（29 區）</summary>
+    <p>選一區，按星期或收運項目查班次。</p>
+    <div class="district-links"><a href="taichung/%E4%B8%AD%E5%8D%80/">中區</a><a href="taichung/%E5%8C%97%E5%8D%80/">北區</a><a href="taichung/%E5%8C%97%E5%B1%AF%E5%8D%80/">北屯區</a><a href="taichung/%E5%8D%97%E5%8D%80/">南區</a><a href="taichung/%E5%8D%97%E5%B1%AF%E5%8D%80/">南屯區</a><a href="taichung/%E5%90%8E%E9%87%8C%E5%8D%80/">后里區</a><a href="taichung/%E5%92%8C%E5%B9%B3%E5%8D%80/">和平區</a><a href="taichung/%E5%A4%96%E5%9F%94%E5%8D%80/">外埔區</a><a href="taichung/%E5%A4%A7%E5%AE%89%E5%8D%80/">大安區</a><a href="taichung/%E5%A4%A7%E7%94%B2%E5%8D%80/">大甲區</a><a href="taichung/%E5%A4%A7%E8%82%9A%E5%8D%80/">大肚區</a><a href="taichung/%E5%A4%A7%E9%87%8C%E5%8D%80/">大里區</a><a href="taichung/%E5%A4%A7%E9%9B%85%E5%8D%80/">大雅區</a><a href="taichung/%E5%A4%AA%E5%B9%B3%E5%8D%80/">太平區</a><a href="taichung/%E6%96%B0%E7%A4%BE%E5%8D%80/">新社區</a><a href="taichung/%E6%9D%B1%E5%8B%A2%E5%8D%80/">東勢區</a><a href="taichung/%E6%9D%B1%E5%8D%80/">東區</a><a href="taichung/%E6%A2%A7%E6%A3%B2%E5%8D%80/">梧棲區</a><a href="taichung/%E6%B2%99%E9%B9%BF%E5%8D%80/">沙鹿區</a><a href="taichung/%E6%B8%85%E6%B0%B4%E5%8D%80/">清水區</a><a href="taichung/%E6%BD%AD%E5%AD%90%E5%8D%80/">潭子區</a><a href="taichung/%E7%83%8F%E6%97%A5%E5%8D%80/">烏日區</a><a href="taichung/%E7%9F%B3%E5%B2%A1%E5%8D%80/">石岡區</a><a href="taichung/%E7%A5%9E%E5%B2%A1%E5%8D%80/">神岡區</a><a href="taichung/%E8%A5%BF%E5%8D%80/">西區</a><a href="taichung/%E8%A5%BF%E5%B1%AF%E5%8D%80/">西屯區</a><a href="taichung/%E8%B1%90%E5%8E%9F%E5%8D%80/">豐原區</a><a href="taichung/%E9%9C%A7%E5%B3%B0%E5%8D%80/">霧峰區</a><a href="taichung/%E9%BE%8D%E4%BA%95%E5%8D%80/">龍井區</a></div>
+  </details>
   <div class="sticker-promo" id="stickers" data-nosnippet>
     <div class="sticker-art" lang="zh-Hant">
       <img src="assets/stickers/taichung.webp?v=7278beeb95f0" data-motion="assets/stickers/taichung-motion.webp?v=45b1816de050" alt="喝飲料嗎？" width="192" height="162" loading="lazy" decoding="async">
-      <img src="assets/stickers/wait.webp?v=a7f691e87eb9" data-motion="assets/stickers/wait-motion.webp?v=8f95e90589af" alt="等等我！" width="192" height="162" loading="lazy" decoding="async">
+      <img src="assets/stickers/kaohsiung.webp?v=cf885361a65c" data-motion="assets/stickers/kaohsiung-motion.webp?v=1a0a429c69ee" alt="在路上了" width="192" height="162" loading="lazy" decoding="async">
     </div>
     <div class="sticker-copy">
-      <strong data-i18n>今天換誰倒垃圾？</strong>
-      <span data-i18n>丟張 LINE 貼圖到家庭群組，最後回的人去倒！</span>
+      <strong data-i18n>說好不喝手搖，直到第二杯半價。</strong>
+      <span data-i18n>台中珍奶號 × 高雄貨櫃號・LINE 動態貼圖</span>
     </div>
     <div class="sticker-actions">
       <button type="button" class="sticker-play" hidden>
         <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M4 2a1 1 0 0 1 1.5-.8l9 6a1 1 0 0 1 0 1.6l-9 6A1 1 0 0 1 4 14z"/></svg>
         <span data-i18n>試播</span>
       </button>
-      <a class="sticker-stories" href="stickers/" target="_blank" rel="noopener" data-i18n>貼圖小劇場</a>
+      <a class="sticker-stories" href="stickers/drinks/" target="_blank" rel="noopener" data-i18n>貼圖小劇場</a>
       <a class="sticker-store" href="https://store.line.me/stickershop/product/39010232/zh-Hant" target="_blank" rel="noopener noreferrer" title="到 LINE STORE 看《跟著垃圾車逛台灣》全套 24 張動態貼圖" data-i18n>看 24 張貼圖</a>
     </div>
   </div>
@@ -172,11 +179,6 @@
       <span data-i18n>小額贊助</span>
     </a>
   </div>
-<section class="districts" aria-label="行政區時刻表">
-    <h2>各區垃圾車時間表</h2>
-    <p>按星期和收運項目查班次，也可以把常用的鄉鎮市區加入瀏覽器書籤。</p>
-    <div class="district-links"><a href="taichung/%E4%B8%AD%E5%8D%80/">中區</a><a href="taichung/%E5%8C%97%E5%8D%80/">北區</a><a href="taichung/%E5%8C%97%E5%B1%AF%E5%8D%80/">北屯區</a><a href="taichung/%E5%8D%97%E5%8D%80/">南區</a><a href="taichung/%E5%8D%97%E5%B1%AF%E5%8D%80/">南屯區</a><a href="taichung/%E5%90%8E%E9%87%8C%E5%8D%80/">后里區</a><a href="taichung/%E5%92%8C%E5%B9%B3%E5%8D%80/">和平區</a><a href="taichung/%E5%A4%96%E5%9F%94%E5%8D%80/">外埔區</a><a href="taichung/%E5%A4%A7%E5%AE%89%E5%8D%80/">大安區</a><a href="taichung/%E5%A4%A7%E7%94%B2%E5%8D%80/">大甲區</a><a href="taichung/%E5%A4%A7%E8%82%9A%E5%8D%80/">大肚區</a><a href="taichung/%E5%A4%A7%E9%87%8C%E5%8D%80/">大里區</a><a href="taichung/%E5%A4%A7%E9%9B%85%E5%8D%80/">大雅區</a><a href="taichung/%E5%A4%AA%E5%B9%B3%E5%8D%80/">太平區</a><a href="taichung/%E6%96%B0%E7%A4%BE%E5%8D%80/">新社區</a><a href="taichung/%E6%9D%B1%E5%8B%A2%E5%8D%80/">東勢區</a><a href="taichung/%E6%9D%B1%E5%8D%80/">東區</a><a href="taichung/%E6%A2%A7%E6%A3%B2%E5%8D%80/">梧棲區</a><a href="taichung/%E6%B2%99%E9%B9%BF%E5%8D%80/">沙鹿區</a><a href="taichung/%E6%B8%85%E6%B0%B4%E5%8D%80/">清水區</a><a href="taichung/%E6%BD%AD%E5%AD%90%E5%8D%80/">潭子區</a><a href="taichung/%E7%83%8F%E6%97%A5%E5%8D%80/">烏日區</a><a href="taichung/%E7%9F%B3%E5%B2%A1%E5%8D%80/">石岡區</a><a href="taichung/%E7%A5%9E%E5%B2%A1%E5%8D%80/">神岡區</a><a href="taichung/%E8%A5%BF%E5%8D%80/">西區</a><a href="taichung/%E8%A5%BF%E5%B1%AF%E5%8D%80/">西屯區</a><a href="taichung/%E8%B1%90%E5%8E%9F%E5%8D%80/">豐原區</a><a href="taichung/%E9%9C%A7%E5%B3%B0%E5%8D%80/">霧峰區</a><a href="taichung/%E9%BE%8D%E4%BA%95%E5%8D%80/">龍井區</a></div>
-  </section>
   <div class="explore" data-nosnippet>
     <a href="./" target="_blank" rel="noopener noreferrer"><img src="assets/icon.svg" alt="" width="26" height="26"><span><b>台北倒垃圾</b><small>查台北市各區垃圾車班次</small></span></a>
     <a href="https://sectools.tw/tools" target="_blank" rel="noopener noreferrer">
@@ -240,9 +242,9 @@
 
 
 <script src="assets/municipal.js?v=6093f8c4edac"></script>
-<script src="assets/regions.js?v=8a69cf7112df"></script>
+<script src="assets/regions.js?v=55d86172f038"></script>
 <script src="assets/address.js?v=b2070d8bf181"></script>
-<script src="assets/app.js?v=549af8f5fa29"></script>
-<script src="assets/live.js?v=4e1005ce3d16" defer></script>
+<script src="assets/app.js?v=40b3b552d230"></script>
+<script src="assets/live.js?v=071e81b4b2a5" defer></script>
 </body>
 </html>

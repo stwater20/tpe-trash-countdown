@@ -3,7 +3,7 @@ const CACHE = "tpe-trash-v3";
 const SHELL = ["./", "index.html", "privacy/", "data/index.json", "manifest.webmanifest", "assets/icon.svg", "assets/icon-192.png",
   "assets/stickers.css?v=0ddda5bcb9fa", "assets/stickers.js?v=00b3a20c32b0",
   "assets/address.js?v=b2070d8bf181",
-  "assets/app.js?v=549af8f5fa29", "assets/app.css?v=7f82ab648810", "assets/ntpc.js?v=6bd4f836e288", "assets/ntpc.css?v=83c2dd46798b"];
+  "assets/app.js?v=40b3b552d230", "assets/app.css?v=43a14fd5b239", "assets/ntpc.js?v=6bd4f836e288", "assets/ntpc.css?v=83c2dd46798b"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

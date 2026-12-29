@@ -16,6 +16,42 @@ window.RegionalSchedule = (() => {
   // Keep the district directory and the city search on the same stop identity.
   const stopKey = s => [s[0], s[2], s[8], s[1], s[5], s[6], s[7], s[9], s[3], s[4]].join("|");
 
+  // https://www.taichung.gov.tw/3438622/post — only the explicitly announced dates.
+  // As in app.js, UTC fields of the supplied Date represent the Taipei wall clock.
+  const dayMs = 86400000;
+  const exceptions = slug === "taichung" ? new Map([
+    [Date.UTC(2027, 0, 1), "元旦改定時定點"],
+    [Date.UTC(2027, 0, 3), "例假日停收"]
+  ]) : null;
+  const serviceException = date => exceptions?.get(Math.floor(date.getTime() / dayMs) * dayMs);
+  let updateNotice;
+  if (exceptions) {
+    const notice = document.createElement("div");
+    notice.id = "serviceNotice";
+    notice.className = "notice";
+    notice.setAttribute("data-nosnippet", "");
+    const line = document.createElement("span");
+    const link = document.createElement("a");
+    link.href = "https://cleaner.epb.taichung.gov.tw/schedule.aspx";
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = "1/1 改定時定點";
+    link.setAttribute("aria-label", "1 月 1 日改定時定點，查台中市官方定點班表");
+    line.append("台中 ", link, "，1/2 正常，1/3 停收。", document.createElement("br"), "已加入日曆的提醒請自行調整。");
+    notice.append(line);
+    function refreshNotice() {
+      const now = Date.now() + 8 * 3600000;
+      const visible = now >= Date.UTC(2026, 11, 29) && now < Date.UTC(2027, 0, 4);
+      if (visible && !notice.isConnected) main.querySelector(".sync-state").after(notice);
+      else if (!visible && notice.isConnected) notice.remove();
+    }
+    refreshNotice();
+    // Share the expiry check below, including for an open page crossing midnight.
+    updateNotice = refreshNotice;
+    document.addEventListener("visibilitychange", refreshNotice);
+    addEventListener("pageshow", refreshNotice);
+  }
+
   function suspend(message = "班表檢查失敗或已過期") {
     if (disabled) return;
     disabled = true;
@@ -79,8 +115,9 @@ window.RegionalSchedule = (() => {
     const time = new Intl.DateTimeFormat("zh-TW", {
       timeZone: "Asia/Taipei", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23"
     }).format(Date.parse(stamp.checked));
-    document.getElementById("syncNote").textContent = "最近同步檢查 " + time +
-      (main.dataset.district ? "" : " · " + stamp.count.toLocaleString() + " 筆時段");
+    document.getElementById("syncNote").textContent = slug === "taichung" && !main.dataset.district
+      ? time + " 已核對"
+      : "最近同步檢查 " + time + (main.dataset.district ? "" : " · " + stamp.count.toLocaleString() + " 筆時段");
   }
   async function verify() {
     if (disabled || checking || !version) return;
@@ -116,10 +153,14 @@ window.RegionalSchedule = (() => {
     return { cities, total: stamp.count, updated: data.updated };
   }
   document.getElementById("retrySync").onclick = () => location.reload();
-  setInterval(() => { if (version && !useful()) suspend(); }, 1000);
+  setInterval(() => {
+    if (version && !useful()) suspend();
+    updateNotice?.();
+  }, 1000);
   setInterval(verify, 15 * 60000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) verify(); });
   addEventListener("pageshow", event => { if (event.persisted) verify(); });
   addEventListener("online", verify);
-  return { slug, name, title, agency, hasMap, source, districts, direct, useful, load, suspend, stopKey };
+  return { slug, name, title, agency, hasMap, source, districts, direct, useful, load, suspend,
+    stopKey, serviceException, exceptionDays: exceptions ? [...exceptions.keys()] : [] };
 })();

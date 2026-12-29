@@ -2,13 +2,17 @@
 #cityPicker,.area-jump { display:inline-flex; align-items:center; min-height:44px; text-decoration:none; }
 .area-jump { padding:6px 14px; font-size:14px; font-weight:700; border-radius:12px; background:#e2eddf; }
 header h1 { font-size:clamp(24px,5vw,36px); text-wrap:balance; }
-header .place-label { color:var(--green); font-size:14px; font-weight:700; }
+header .place-label { display:block; margin-bottom:5px; color:var(--green); font-size:14px; font-weight:700; letter-spacing:.04em; }
 .workspace { display:block; padding:20px 24px; background:white; border:1px solid var(--line); border-radius:22px; }
 .filters-area h2 { font-size:18px; margin-bottom:12px; }
 .query-area { display:grid; grid-template-columns:minmax(0,1fr) minmax(113px,25%); gap:8px; }
 .query-area :is(select,input) { min-height:46px; padding:8px 10px; font-size:16px; }
-.places { display:flex; flex-wrap:wrap; gap:2px 15px; margin:6px 0; }
+.places { display:flex; flex-wrap:wrap; gap:2px 6px; margin:6px 0; }
+.places:empty { display:none; }
 .workspace button { color:var(--green); min-height:44px; background:transparent; border:0; font-size:14px; font-weight:650; }
+.places button { padding:0 7px; border-radius:10px; }
+.places button:hover { background:var(--card2); }
+.places button[aria-pressed="true"] { background:#e2eddf; text-decoration:underline; text-underline-offset:4px; }
 #days { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:6px; margin:6px 0; }
 #days button { min-height:62px; padding:6px 0; font-size:13px; color:#445b51; background:var(--card2); border-radius:11px; }
 #days b { display:block; font-size:16px; font-variant-numeric:tabular-nums; }
@@ -22,6 +26,9 @@ header .place-label { color:var(--green); font-size:14px; font-weight:700; }
 #areaResults em { color:var(--green); font-style:normal; }
 #areaResults p,.area-note { color:#52695f; font-size:14px; margin-top:16px; }
 #more { width:100%; background:var(--card2); border-radius:12px; }
+.other-areas { margin-top:16px; border-top:1px solid var(--line); }
+.other-areas summary { padding:12px 0; cursor:pointer; color:var(--green); font-size:15px; font-weight:700; }
+.other-areas a { min-height:44px; padding-block:10px; }
 footer a { display:inline-block; padding:10px 0; }
 @media(max-width:560px) {
   .workspace { padding:15px; }

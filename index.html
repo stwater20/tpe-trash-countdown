@@ -39,6 +39,7 @@
   "url": "https://tpe-trash-countdown.sectools.tw/",
   "description": "輸入路名或開啟定位，查台北市 12 區垃圾車幾點到、停多久。用地圖找 30 分鐘內的表定班次，也能查資源回收日、設定每週提醒。",
   "applicationCategory": "UtilityApplication",
+  "areaServed": { "@type": "City", "name": "台北市", "alternateName": "臺北市" },
   "operatingSystem": "Any",
   "inLanguage": "zh-Hant-TW",
   "isAccessibleForFree": true,
@@ -48,7 +49,7 @@
   "sameAs": ["https://github.com/stwater20/tpe-trash-countdown"]
 }
 </script>
-<link rel="stylesheet" href="assets/app.css?v=7f82ab648810">
+<link rel="stylesheet" href="assets/app.css?v=43a14fd5b239">
 <link rel="stylesheet" href="assets/ntpc.css?v=83c2dd46798b">
 <link rel="stylesheet" href="assets/stickers.css?v=0ddda5bcb9fa">
 <script src="assets/stickers.js?v=00b3a20c32b0" defer></script>
@@ -178,6 +179,17 @@
   </div>
   </div>
 
+  <section class="districts" aria-labelledby="districtTitle">
+    <h2 id="districtTitle" data-i18n>各區垃圾車時間表</h2>
+    <p data-i18n>選擇行政區，再按里別或路名查看每站的清運時間。</p>
+    <div class="district-links">
+      <a href="士林區/">士林區</a><a href="大同區/">大同區</a><a href="大安區/">大安區</a><a href="中山區/">中山區</a><a href="中正區/">中正區</a><a href="內湖區/">內湖區</a><a href="文山區/">文山區</a><a href="北投區/">北投區</a><a href="松山區/">松山區</a><a href="信義區/">信義區</a><a href="南港區/">南港區</a><a href="萬華區/">萬華區</a>
+    </div>
+    <div class="quick-links"><a href="今天有垃圾車嗎/" data-i18n>今天有垃圾車嗎？</a><a href="停收日曆/" data-i18n>停收日曆</a><a href="資源回收/" data-i18n>資源回收分類</a><a href="垃圾車提醒/" data-i18n>垃圾車提醒</a></div>
+    <p class="today-link"><a href="行人清潔箱/" data-i18n>路邊的行人清潔箱在哪？（只收隨手小垃圾）</a></p>
+    <p class="today-link"><a href="舊衣回收箱/" data-i18n>附近的舊衣回收箱在哪？</a></p>
+  </section>
+
   <div class="sticker-promo" id="stickers" data-nosnippet>
     <div class="sticker-art" lang="zh-Hant">
       <img src="assets/stickers/taipei.webp?v=cc339de8bf88" data-motion="assets/stickers/taipei-motion.webp?v=2cb3c5c9b08c" alt="垃圾車來了" width="192" height="162" loading="lazy" decoding="async">
@@ -206,17 +218,6 @@
       <span data-i18n>小額贊助</span>
     </a>
   </div>
-  <section class="districts" aria-labelledby="districtTitle">
-    <h2 id="districtTitle" data-i18n>各區垃圾車時間表</h2>
-    <p data-i18n>選擇行政區，再按里別或路名查看每站的清運時間。</p>
-    <div class="district-links">
-      <a href="士林區/">士林區</a><a href="大同區/">大同區</a><a href="大安區/">大安區</a><a href="中山區/">中山區</a><a href="中正區/">中正區</a><a href="內湖區/">內湖區</a><a href="文山區/">文山區</a><a href="北投區/">北投區</a><a href="松山區/">松山區</a><a href="信義區/">信義區</a><a href="南港區/">南港區</a><a href="萬華區/">萬華區</a>
-    </div>
-    <div class="quick-links"><a href="今天有垃圾車嗎/" data-i18n>今天有垃圾車嗎？</a><a href="停收日曆/" data-i18n>停收日曆</a><a href="資源回收/" data-i18n>資源回收分類</a><a href="垃圾車提醒/" data-i18n>垃圾車提醒</a></div>
-    <p class="today-link"><a href="行人清潔箱/" data-i18n>路邊的行人清潔箱在哪？（只收隨手小垃圾）</a></p>
-    <p class="today-link"><a href="舊衣回收箱/" data-i18n>附近的舊衣回收箱在哪？</a></p>
-  </section>
-
   <div class="explore" data-nosnippet>
     <a href="new-taipei/">
       <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
@@ -283,7 +284,7 @@
 <div id="toast" class="toast" role="status" hidden><span></span><button type="button" aria-label="關閉通知"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 
 <script src="assets/address.js?v=b2070d8bf181"></script>
-<script src="assets/app.js?v=549af8f5fa29"></script>
+<script src="assets/app.js?v=40b3b552d230"></script>
 <script src="assets/ntpc.js?v=6bd4f836e288" defer></script>
 </body>
 </html>
