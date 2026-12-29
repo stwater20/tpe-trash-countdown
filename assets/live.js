@@ -246,7 +246,7 @@
     function drawVehicles() {
       if (!map || !shown.length) return;
       markers.clearLayers();
-      const groups = TrashStreets.groups(map, shown, 51, 46);
+      const groups = TrashStreets.groups(map, shown, 58, 50);
       if (routeOnly && stop) {
         const point = map.project(stop);
         const near = groups.find(({ position }) => Math.abs(position.x - point.x) < 56 && Math.abs(position.y - point.y) < 56);
@@ -278,7 +278,7 @@
           button.setAttribute("aria-pressed", String(picked));
         }
         const pin = library.marker(picked ? car.coords : map.unproject(position), {
-          icon: library.divIcon({ html: button, className: "fleet-marker", iconSize: [46, 44] }),
+          icon: library.divIcon({ html: button, className: "fleet-marker", iconSize: [52, 44] }),
           keyboard: false, zIndexOffset: picked ? 500 : 0
         }).addTo(markers);
         if (picked && !(routeOnly && shown.length === 1)) {

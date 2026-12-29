@@ -251,6 +251,12 @@ async function main() {
     await status(/1 輛車/);
     await checkStop();
     await pins.waitFor();
+    const checkTruck = async () => assert(await pins.evaluate(el => {
+      const style = getComputedStyle(el);
+      return el.offsetWidth >= 44 && el.offsetHeight >= 44 && style.padding === "0px" &&
+        style.borderWidth === "0px" && style.boxShadow === "none" && style.backgroundColor === "rgba(0, 0, 0, 0)";
+    }), "truck markers keep a finger-sized target without a frame or background");
+    await checkTruck();
     response = ntpc([{ ...truck, time: "2026-12-15T12:39:55", longitude: 121.96 }]);
     await page.click("#liveRefresh");
     await status(/12:39:55/);
@@ -263,6 +269,9 @@ async function main() {
         return x >= map.left && x <= map.right && y >= map.top && y <= map.bottom;
       }), "both truck and stop belong in the refreshed map viewport");
     }
+    await pins.click();
+    await page.locator('.fleet-truck[aria-pressed="true"]').waitFor();
+    await checkTruck();
     for (const [sample, text] of [
       [ntpc([]), /沒有提供/],
       [ntpc([], { lastReport: "2026-12-15T12:30:00" }), /12:30:00.*過期/],

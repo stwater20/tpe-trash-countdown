@@ -93,11 +93,10 @@ html:has(.live-dialog[open]){overflow:hidden}
 .live-controls label { display:flex; flex:none; margin-left:auto; align-items:center; gap:5px; font-size:13px; color:var(--live-green); min-height:44px; cursor:pointer; }
 .live-dialog #liveWatch { margin:0; width:17px; height:17px; min-height:17px; padding:0; accent-color:var(--live-green); }
 .live-dialog .fleet-marker button {
-  display:flex; justify-content:center; align-items:center; width:46px; height:44px; padding:0 2px;
-  font-size:12px; font-weight:750; color:var(--live-green); background:#fffef8;
-  border-radius:14px; box-shadow:0 2px 6px #16342c33,0 0 0 1px #377551;
+  display:flex; justify-content:center; align-items:center; width:100%; height:100%; padding:0;
+  font-size:12px; font-weight:750; color:var(--live-green); background:transparent;
+  border-radius:14px; appearance:none;
 }
-.live-dialog .fleet-marker button[aria-pressed=true] { background:#fff2ce; box-shadow:0 0 0 2px #995223,0 2px 8px #15362744; }
 .live-dialog .fleet-stop {
   background:#24577b;color:white;font-size:13px;line-height:26px;font-weight:700;text-align:center;
   border-radius:9px;box-shadow:0 0 0 2px white,0 2px 5px #193b5344;pointer-events:none;
@@ -106,7 +105,14 @@ html:has(.live-dialog[open]){overflow:hidden}
   content:"";position:absolute;bottom:100%;left:calc(50% - 5px);border:5px solid transparent;border-bottom-color:#24577b;
 }
 .live-dialog .fleet-stop.above::before { top:100%;bottom:auto;transform:rotate(180deg); }
-.live-dialog .fleet-truck svg { display:block; width:100%; height:auto; }
+.live-dialog .fleet-truck svg {
+  display:block; width:100%; height:100%; pointer-events:none;
+  filter:drop-shadow(0 1.5px 1px #18342742);
+}
+.live-dialog .fleet-truck[aria-pressed=true] svg {
+  transform:scale(1.08); filter:drop-shadow(0 2px 1.5px #18342755);
+}
+.live-dialog .fleet-truck:focus-visible { outline-offset:2px; }
 .live-dialog .fleet-marker .fleet-count { color:#fff; background:#256143; border:2px solid white; box-shadow:0 2px 6px #16342c33; }
 @media(min-height:720px) {
   #liveMap { flex-basis:clamp(260px,39dvh,390px); }
