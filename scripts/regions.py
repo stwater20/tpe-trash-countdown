@@ -9,8 +9,8 @@ import stickers
 import trucks
 
 # Date of the last change to the public lookup pages, independent of feed checks.
-LOOKUP_UPDATED = "2026-12-28"
-DISTRICTS_UPDATED = "2026-12-22"
+LOOKUP_UPDATED = "2026-12-29"
+DISTRICTS_UPDATED = "2026-12-29"
 NAMES = {
     "": "台北市", "new-taipei": "新北市", "hsinchu-city": "新竹市",
     "taichung": "台中市", "tainan": "台南市", "yilan": "宜蘭縣",
@@ -204,7 +204,7 @@ def render(root, site, asset, src, slug, areas):
   </div></div>"""
     share = between(src, '<div class="share-site"', '  <div class="skyline"')
     tools = between(src, '    <a href="https://sectools.tw/tools"', '  </div>\n  <div class="share-site"')
-    footer = between(src, '<div class="footer-links">', '<script src="assets/app.js')
+    footer = between(src, '<div class="footer-links">', '<script src="assets/address.js')
     license_url = "https://www.moenv.gov.tw/announcement/publicdeclare/913.html" if weekly else "https://data.gov.tw/license"
     live_script = f'<script src="{asset("assets/live.js")}" defer></script>' if live else ""
     # The municipal feed validator requires recycling coverage in every published district.
@@ -243,6 +243,7 @@ def render(root, site, asset, src, slug, areas):
     {footer}
 {schedule_script}
 <script src="{asset('assets/regions.js')}"></script>
+<script src="{asset('assets/address.js')}"></script>
 <script src="{asset('assets/app.js')}"></script>
 {live_script}
 </body>

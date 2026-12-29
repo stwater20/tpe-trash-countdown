@@ -19,6 +19,7 @@ sys.dont_write_bytecode = True
 from guides import build_guides
 import regions
 import album
+import stickers
 import trucks
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -29,7 +30,7 @@ TODAY_DIR = "今天有垃圾車嗎"
 TODAY_UPDATED = "2026-12-18"
 BINS_DIR = "行人清潔箱"
 PRIVACY_URL = SITE + "privacy/"
-PRIVACY_UPDATED = "2026-12-28"
+PRIVACY_UPDATED = "2026-12-29"
 BINS_DATASET = "https://data.gov.tw/dataset/121355"
 CLOTHES_DIR = "舊衣回收箱"
 CLOTHES_PUBLISHED = "2026-12-18"
@@ -82,7 +83,7 @@ def asset(path):
 
 def refresh_shell_assets():
     # Keep the original homepage, its translated copies and the offline cache in sync.
-    pattern = r'(assets/(?:streets|map|ntpc|stickers|app)\.(?:js|css))(?:\?v=[a-f0-9]+)?(?=")'
+    pattern = r'(assets/(?:streets|map|ntpc|stickers|app|address)\.(?:js|css))(?:\?v=[a-f0-9]+)?(?=")'
     for path in [ROOT / "assets/live.js", ROOT / "assets/app.js", ROOT / "index.html", ROOT / "sw.js"]:
         asset.cache_clear()
         original = path.read_text("utf-8")
@@ -94,6 +95,7 @@ def refresh_shell_assets():
 def page(title, description, canonical, depth, body, ld, attrs="", script="assets/page.js", style=None):
     up = "../" * depth
     extra_css = f'\n<link rel="stylesheet" href="{up}{asset(style)}">' if style else ""
+    address_script = f'\n<script src="{up}{asset("assets/address.js")}" defer></script>' if "data-week=" in attrs else ""
     metadata = json.dumps(ld, ensure_ascii=False).replace("<", "\\u003c")
     privacy = f'<a href="{up}privacy/">隱私權聲明</a>' if canonical != PRIVACY_URL else f'<a href="{up}">回到查詢</a>'
     return f"""<!DOCTYPE html>
@@ -117,7 +119,7 @@ def page(title, description, canonical, depth, body, ld, attrs="", script="asset
 <link rel="apple-touch-icon" href="{up}assets/icon-180.png">
 <link rel="manifest" href="{up}manifest.webmanifest">
 <link rel="stylesheet" href="{up}{asset('assets/page.css')}">{extra_css}
-<script type="application/ld+json">{metadata}</script>
+<script type="application/ld+json">{metadata}</script>{address_script}
 <script src="{up}{asset(script)}" defer></script>
 </head>
 <body>
@@ -237,9 +239,10 @@ def week_summary(stops):
     return result
 
 
-def page_attrs(stops):
+def page_attrs(stops, city, digest):
     week = json.dumps(week_summary(stops), separators=(",", ":"))
-    return f' data-week="{esc(week)}" data-count="{len(stops)}"'
+    return (f' data-week="{esc(week)}" data-count="{len(stops)}"'
+            f' data-district="{esc(city)}" data-digest="{digest}"')
 
 
 TODAY = '<p id="today" class="today" role="status" hidden></p>'
@@ -317,7 +320,7 @@ def write_village_redirect(city, old, new):
 """, "utf-8")
 
 
-def build_local(city, city_url, name, stops, updated, related, road=False):
+def build_local(city, city_url, name, stops, updated, related, digest, road=False):
     """里與道路共用同一份時刻表，確保到離站、收運日和首頁深層連結一致。"""
     url = f"{city_url}{quote(name)}/"
     first, last = time_range(stops)
@@ -346,7 +349,7 @@ def build_local(city, city_url, name, stops, updated, related, road=False):
     ]
     out = ROOT / city / name / "index.html"
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(page(title, desc, url, 2, body, ld, page_attrs(stops)), "utf-8")
+    out.write_text(page(title, desc, url, 2, body, ld, page_attrs(stops, city, digest)), "utf-8")
     return url
 
 
@@ -366,6 +369,7 @@ def main():
     refresh_shell_assets()
     regional = regions.build(ROOT, SITE, asset)
     regional.update(album.build(ROOT, SITE, asset))
+    regional.update(stickers.build(ROOT, SITE, asset))
     index = json.loads((ROOT / "data/index.json").read_text("utf-8"))
     updated = index["updated"]
 
@@ -377,7 +381,9 @@ def main():
     urls = [SITE]
     for c in index["cities"]:
         city = c["name"]
-        stops = json.loads((ROOT / f"data/{city}.json").read_text("utf-8"))["stops"]
+        raw = (ROOT / f"data/{city}.json").read_bytes()
+        digest = hashlib.sha256(raw).hexdigest()
+        stops = json.loads(raw)["stops"]
         villages = {}
         for s in stops:
             villages.setdefault(s[1] or "其他", []).append(s)
@@ -390,13 +396,13 @@ def main():
             nearby = [r for r, rows in roads.items() if any(s[1] == v for s in rows)]
             others = "".join(f'<a href="../{quote(o)}/">{esc(o)}</a>' for o in names if o != v)
             related = road_links(nearby, "../") + f'<h2>{esc(city)}其他里</h2><div class="links">{others}</div>'
-            urls.append(build_local(city, city_url, v, villages[v], updated, related))
+            urls.append(build_local(city, city_url, v, villages[v], updated, related, digest))
 
         for road, rows in roads.items():
             along = sorted({s[1] or "其他" for s in rows})
             links = "".join(f'<a href="../{quote(v)}/">{esc(v)}</a>' for v in along)
             related = f'<h2>{esc(road)}沿線各里時間表</h2><div class="links">{links}</div>'
-            urls.append(build_local(city, city_url, road, rows, updated, related, road=True))
+            urls.append(build_local(city, city_url, road, rows, updated, related, digest, road=True))
 
         # ---- 行政區頁 ----
         first, last = time_range(stops)
@@ -437,7 +443,7 @@ def main():
             ],
         }
         ld = [breadcrumbs([("台北市垃圾車時間查詢", SITE), (city, city_url)]), faq, webpage_ld(title, city_url, updated)]
-        (ROOT / city / "index.html").write_text(page(title, desc, city_url, 1, body, ld, page_attrs(stops)), "utf-8")
+        (ROOT / city / "index.html").write_text(page(title, desc, city_url, 1, body, ld, page_attrs(stops, city, digest)), "utf-8")
         for old, new in VILLAGE_REDIRECTS.get(city, {}).items():
             if old not in villages and new in villages:
                 write_village_redirect(city, old, new)
@@ -733,7 +739,7 @@ def build_lang_pages():
     src = (ROOT / "index.html").read_text("utf-8")
     src = regions.strip_menu(src)
     norm = lambda s: re.sub(r"\s+", " ", s).strip()
-    script_at = src.index('<script src="assets/app.js')
+    script_at = src.index('<script src="assets/address.js')
     app = (ROOT / "assets/app.js").read_text("utf-8")
     # 每個 t("...") 都要有翻譯，缺一個就讓建置失敗
     js_keys = {json.loads('"' + k + '"') for k in re.findall(r'\bt\("((?:[^"\\]|\\.)*)"', app)}

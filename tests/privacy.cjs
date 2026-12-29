@@ -37,17 +37,23 @@ async function main() {
         await promo.scrollIntoViewIfNeeded();
         await promo.locator("img").evaluateAll(images => Promise.all(images.map(img => img.decode())));
         assert.equal(motions.length, 0, "the sticker animations are opt-in");
-        const shop = promo.locator("a");
+        const stories = promo.locator(".sticker-stories");
+        assert.equal(await stories.evaluate(a => a.href), "http://localhost/stickers/");
+        assert((await stories.boundingBox()).height >= 44);
+        const shop = promo.locator(".sticker-store");
         assert.equal(await shop.count(), 1);
         assert.equal(await shop.getAttribute("href"), "https://store.line.me/stickershop/product/39010232/zh-Hant");
         assert(await shop.evaluate(a => a.target === "_blank" && a.relList.contains("noreferrer")));
         assert((await shop.boundingBox()).height >= 44);
         assert((await promo.locator("button").boundingBox()).height >= 44);
         const support = path === "en/" ? "https://sectools.tw/en/support" : "https://sectools.tw/support";
-        const coffee = page.locator('a[href="' + support + '"]');
-        assert(await coffee.isVisible(), path);
-        assert(await coffee.evaluate(a => a.target === "_blank" && a.relList.contains("noreferrer")));
-        assert((await coffee.boundingBox()).height >= 44, path);
+        for (const selector of ["#stickers + .support-note a", ".site-links .coffee-link"]) {
+          const coffee = page.locator(selector);
+          assert(await coffee.isVisible(), path);
+          assert.equal(await coffee.getAttribute("href"), support);
+          assert(await coffee.evaluate(a => a.target === "_blank" && a.relList.contains("noreferrer")));
+          assert((await coffee.boundingBox()).height >= 44, path);
+        }
         assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), path);
       }
       // The production mobile anchor can be taller than the padding supplied by the ad script.
@@ -81,7 +87,7 @@ async function main() {
       referer = route.request().headers().referer || "";
       return route.fulfill({ contentType: "text/html", body: "LINE STORE" });
     });
-    const [store] = await Promise.all([page.waitForEvent("popup"), page.click("#stickers a")]);
+    const [store] = await Promise.all([page.waitForEvent("popup"), page.click(".sticker-store")]);
     await store.waitForLoadState();
     assert.equal(store.url(), "https://store.line.me/stickershop/product/39010232/zh-Hant");
     assert.equal(referer, "");

@@ -1,6 +1,7 @@
 const assert = require("node:assert/strict");
 const { join } = require("node:path");
 const { chromium } = require("playwright");
+const { serveTaipeiStatus, taipeiStatus } = require("./health.cjs");
 
 async function main() {
   const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
@@ -16,8 +17,10 @@ async function main() {
       const file = decodeURIComponent(new URL(route.request().url()).pathname).replace(/\/$/, "/index.html");
       return route.fulfill({ path: join(__dirname, "..", file) });
     });
+    await serveTaipeiStatus(page);
     await page.clock.setFixedTime(new Date("2026-12-01T11:31:00Z")); // Tuesday 19:31 in Taipei
     await page.goto("http://localhost/大安區/");
+    await page.locator("#jumpNext").waitFor();
     const filter = page.locator("#filter");
     const list = page.locator("#stopList");
     const results = list.locator("tbody tr:visible");
@@ -43,6 +46,10 @@ async function main() {
       assert(box.width >= 44 && box.height >= 44, await item.innerText());
     }
     await fits();
+    await filter.fill("臺北市大安區誠安里復興南路一段一三二號");
+    assert.equal(await results.count(), 1);
+    await filter.fill("誠安里 復興南路 32號");
+    assert.equal(await results.filter({ hasText: "132號" }).count(), 0);
     await filter.fill("查無結果");
     assert(await page.locator("#filterEmpty").isVisible());
     await page.locator("#clearFilter").tap();
@@ -85,8 +92,58 @@ async function main() {
     await filter.fill("宏盛天母公園");
     assert.match(await results.innerText(), /資源回收.*週二、五/);
     await fits();
+
+    // Cached district, village and street pages stay searchable even when their
+    // HTML no longer represents the currently verified timetable.
+    const stamp = taipeiStatus();
+    const start = Date.parse("2026-12-01T11:31:00Z");
+    let mode;
+    await page.route("http://localhost/data/index.status.json*", route => {
+      if (mode === "unavailable") return route.abort();
+      const current = stamp(start);
+      if (mode === "failed") current.ok = false;
+      if (mode === "mismatch") current.files = { ...current.files, "大安區": "0".repeat(64) };
+      if (mode === "expired") current.expires = new Date(start).toISOString();
+      if (mode === "short") current.expires = new Date(start + 3000).toISOString();
+      return route.fulfill({ json: current });
+    });
+    const paused = async () => {
+      await page.locator("#today.warn").waitFor();
+      assert.match(await page.locator("#today").innerText(), /僅供參考/);
+      assert.equal(await page.locator(".next, .badge, #jumpNext:visible").count(), 0);
+      assert.doesNotMatch(await page.locator("#filterCount").innerText(), /今天已無/);
+    };
+    for (const [failure, path] of [
+      ["failed", "大安區/"], ["expired", "大安區/誠安里/"],
+      ["mismatch", "大安區/復興南路/"], ["unavailable", "大安區/"]
+    ]) {
+      mode = failure;
+      await page.goto("http://localhost/" + path);
+      await paused();
+      await filter.fill("復興南路一段１３２號");
+      assert.equal(await results.count(), 1);
+      assert.match(await results.innerText(), /21:03/);
+      await paused();
+    }
+
+    mode = "short";
+    const resume = () => page.evaluate(() => window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true })));
+    await resume();
+    await page.locator("#jumpNext").waitFor();
+    assert.match(await page.locator("#jumpNext").innerText(), /21:03/);
+    await page.clock.setFixedTime(new Date(start + 4000));
+    await paused();
+    mode = "ok";
+    await resume();
+    await page.locator("#jumpNext").waitFor();
+    await page.evaluate(() => window.dispatchEvent(new Event("offline")));
+    await paused();
+    await page.evaluate(() => window.dispatchEvent(new Event("online")));
+    await page.locator("#jumpNext").waitFor();
+    assert.equal(await filter.inputValue(), "復興南路一段１３２號");
+    assert.equal(await results.locator(".badge").innerText(), "下一班");
     assert.deepEqual(errors, []);
-    console.log("PASS: mobile timetable search, touch targets, keyboard, focus, sticky header and nested scrolling");
+    console.log("PASS: mobile timetable search, touch targets, keyboard, focus, nested scrolling, status expiry and recovery");
   } finally {
     await browser.close();
   }

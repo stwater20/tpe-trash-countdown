@@ -10,7 +10,7 @@
 
 點查詢頁的小車，就能翻閱 19 張縣市明信片。從[台北小籠包號](https://tpe-trash-countdown.sectools.tw/trucks/taipei/)到[台中珍奶號](https://tpe-trash-countdown.sectools.tw/trucks/taichung/)，每張都有在地地標、故事和專屬分享網址。
 
-小車也能在 LINE 裡跟朋友說「垃圾車來了」和「等等我！」。到[圖鑑試播](https://tpe-trash-countdown.sectools.tw/trucks/#stickers)，或在 [LINE STORE 看《跟著垃圾車逛台灣》全套 24 張動態貼圖](https://store.line.me/stickershop/product/39010232/zh-Hant)。
+媽傳「垃圾車來了」，你回「等等我！」。到[貼圖小劇場](https://tpe-trash-countdown.sectools.tw/stickers/)試播 6 張動態貼圖，也能把[揪喝手搖](https://tpe-trash-countdown.sectools.tw/stickers/#drinks)或[報平安](https://tpe-trash-countdown.sectools.tw/stickers/#home)的對話分享到 LINE。分享只帶入預設文字和公開情境連結。[到 LINE STORE 看《跟著垃圾車逛台灣》全套 24 張動態貼圖](https://store.line.me/stickershop/product/39010232/zh-Hant)。
 
 - 開啟縣市查詢頁會自動蓋章，也可以到明信片頁按「蓋章收集」。第一次集章、集齊各區和全套小車，合計能解鎖六枚徽章。
 - 集滿 19 個縣市還能打開[第 20 台隱藏款](https://tpe-trash-countdown.sectools.tw/trucks/#bonus)，獲得額外成就和限定明信片。「分享挑戰」會讓朋友從自己的集章進度接著玩。
@@ -29,8 +29,8 @@
 
 ## 找到適合你的班次
 
-1. **找地點。** 在首頁直接輸入 `大安區 復興南路二段`，可用空格組合關鍵字，也能用 `2段`。不知道里名時，拖曳地圖後按「搜尋這一帶」，或按「定位找附近」依直線距離查看最近的 20 個地址。
-2. **比較時間。** 勾選「按下次收運排序」，看附近哪一站先到。同一地址有多個時段時，可切換班次查看一般垃圾、資源回收與廚餘的收運日。回到清單會保留原先的搜尋條件。
+1. **找地點。** 在對應縣市貼上完整地址，例如 `新北市三峽區三樹路１０８號`，也能用空格組合路名和里名。查不到門牌時，若同路段有站點，可一鍵改查整段。按「定位找附近」或在地圖「搜尋這一帶」可看附近 20 個地址。
+2. **比較時間。** 選「今天還有」或「1 小時內」找已確認的表定班次，包含表定停靠中的站點。沒有符合的時間時，可查看下一班或切回全部時間。長清單每次顯示 60 站，從班次返回會保留搜尋和篩選。
 3. **留給下次用。** 收藏清運點並命名，或按「分享」把選好的班次傳給家人。需要每週提醒時，可匯入 `.ics` 或加入 Google 日曆。班次變更後，已匯入的行程要另外更新。
 
 | 想查什麼 | 直接開啟 |
@@ -51,7 +51,7 @@
 
 ### 收藏的班次有變動時
 
-下次開啟網站會比對收藏和已驗證的班表。同址同路線若有唯一的新時間，會提示新舊時間。原址消失時，只有同里、同路線、同時段可找到唯一候選站才會提示查看。網站會保留原收藏，請確認地址並自行調整日曆。
+下次開啟網站會比對收藏和已驗證的班表。同址同路線若有唯一的新時間，會提示新舊時間。原址消失時，只有同里、同路線、同時段可找到唯一候選站才會提示查看。網站會保留原收藏，請確認地址並自行調整日曆。 如果同一站還有更早的班次，可從收藏或班次詳情直接查看，原收藏與提醒不會被換成另一班。
 
 ### 倒數怎麼看
 
@@ -77,8 +77,8 @@
 
 - **定位可選。** 瀏覽器取得授權後在裝置上計算距離。若內嵌瀏覽器限制定位，可獨立開啟網站，或直接搜尋路名、在地圖上選位置。
 - **收藏留在瀏覽器。** 上次選擇、收藏與提醒偏好保存在本機，可到[隱私權頁面](https://tpe-trash-countdown.sectools.tw/privacy/)清除。分享班次前，請留意連結包含清運點地址與時間。
-- **離線可看已快取的內容。** 台北可查閱已快取的時刻表，其他縣市須連線驗證後才能查詢。開啟地圖會向 OpenStreetMap 請求可見範圍的圖磚。
-- **本頁提醒需要保持頁面開啟。** 手機鎖定時通知可能延遲。若要關閉網頁，請匯入含提前提醒設定的 `.ics`，或在 Google 日曆確認帳號的預設通知時間。
+- **離線可看已快取的內容。** 台北可查閱已快取的時刻表，區、里和道路頁在離線或班表驗證失效時會拿掉動態時間提示，恢復連線後重新檢查。其他縣市須連線驗證後才能查詢。開啟地圖會向 OpenStreetMap 請求可見範圍的圖磚。
+- **本頁提醒需要保持頁面開啟。** 提醒依照勾選的收運項目和提前時間觸發，取消這班所有適用項目也會關閉本頁提醒。手機鎖定時通知可能延遲。若要關閉網頁，請匯入含提前提醒設定的 `.ics`，或在 Google 日曆確認帳號的預設通知時間。
 
 台中與台南的班表、車輛動態、新北快查、附近跨市比對、地圖、導航與 Google 日曆涉及外部服務。正式站也使用 Cloudflare Web Analytics、Zaraz、Google Analytics 4 和 Google AdSense。詳見[隱私權聲明](https://tpe-trash-countdown.sectools.tw/privacy/)。
 
@@ -96,11 +96,12 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 | 要修改的內容 | 主要檔案 |
 | --- | --- |
-| 首頁、搜尋、倒數、收藏與日曆 | [index.html](index.html) · [app.js](assets/app.js) · [app.css](assets/app.css) · [翻譯字典](scripts/i18n.json) |
+| 首頁、搜尋、倒數、收藏與日曆 | [index.html](index.html) · [app.js](assets/app.js) · [地址比對](assets/address.js) · [app.css](assets/app.css) · [翻譯字典](scripts/i18n.json) |
 | 各縣市頁面與班表驗證 | [regions.py](scripts/regions.py) · [regions.js](assets/regions.js) · [sync_regions.py](scripts/sync_regions.py) |
 | 各縣市的行政區時刻表 | [行政區頁面](scripts/district_pages.py) · [收運日與班次篩選](assets/district.js) · [在地搜尋捷徑](scripts/districts.json) |
 | 縣市小車與頁尾風景 | [車色、車頂與構圖](scripts/trucks.py) · [北部地標](scripts/landmarks_north.py) · [中南部地標](scripts/landmarks_west.py) · [東部和離島地標](scripts/landmarks_east.py) |
 | 小車圖鑑、集章與分享 | [車名、故事與頁面](scripts/album.py) · [集章與分享](assets/album.js) · [樣式](assets/album.css) · [明信片產生器](scripts/truck_postcards.py) |
+| 貼圖小劇場與試播 | [情境和文案](scripts/stickers.py) · [試播與切換](assets/stories.js) · [樣式](assets/stories.css) · [分享圖](assets/postcards/stickers.png) |
 | 車輛回報 | [live.js](assets/live.js) · [live.css](assets/live.css) |
 | 清運點地圖、共用街景與新北快查 | [map.js](assets/map.js) · [streets.js](assets/streets.js) · [ntpc.js](assets/ntpc.js) |
 | 區、里、道路時間表與語系頁 | [build-pages.py](scripts/build-pages.py) · [page.js](assets/page.js) · [page.css](assets/page.css) |
@@ -111,7 +112,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 修改來源檔或資料後，從專案根目錄執行 `python3 scripts/build-pages.py`。它會重建時刻表、指南、語系頁和 `sitemap.xml`，並更新靜態資源版本。建置時會刪除並重建根目錄下以「區」結尾的中文行政區資料夾，請把改動寫在產生器和來源檔中。
 
-小車編號由 `scripts/album.py` 的 `THEMES` 順序決定，新增時請接在最後。調整插圖、車名或地標後，使用有繁體中文字型的環境，依下方測試步驟安裝 Playwright 與 Chromium，再執行 `python3 scripts/truck_postcards.py` 更新分享圖。也可指定 `python3 scripts/truck_postcards.py taipei album` 只重畫台北和封面，或用 `python3 scripts/truck_postcards.py sectools` 重畫隱藏款。請一併提交 `assets/postcards/` 內的 PNG。
+小車編號由 `scripts/album.py` 的 `THEMES` 順序決定，新增時請接在最後。調整插圖、車名或地標後，使用有繁體中文字型的環境，依下方測試步驟安裝 Playwright 與 Chromium，再執行 `python3 scripts/truck_postcards.py` 更新分享圖。也可指定 `python3 scripts/truck_postcards.py taipei album` 只重畫台北和封面，或用 `python3 scripts/truck_postcards.py sectools` 重畫隱藏款。請一併提交 `assets/postcards/` 內的 PNG。 小劇場的分享預覽圖可用 `python3 scripts/truck_postcards.py stickers` 單獨更新。
 
 台北以外的 16 個縣市共提供 277 個行政區專頁。行政區目錄只保存地名和搜尋捷徑。每次開頁都會核對該縣市班表，僅在驗證成功後列出已知的收運日和時段。當行政區涵蓋範圍有變更時，執行 `node scripts/district-catalog.mjs` 重新整理地名，再執行 `python3 scripts/build-pages.py`。整理目錄需要有效的縣市快照，且須能連線到台中與台南市府。
 
@@ -159,6 +160,10 @@ node tests/regions.cjs
 node tests/smoke.cjs
 node tests/journeys.cjs
 node tests/navigation.cjs
+node tests/address.cjs
+node tests/quick-times.cjs
+node tests/reminders.cjs
+node tests/stories.cjs
 node tests/timetable.cjs
 node tests/privacy.cjs
 node tests/album.cjs
@@ -178,7 +183,7 @@ node tests/offline.cjs
 - **本專案程式碼**採用 [MIT License](LICENSE)，可商用、改作與再散布。複製全部或實質部分程式碼時，請保留著作權與授權聲明。最簡單的做法是隨附完整的 `LICENSE` 檔案。
 - **網站原創說明文字與原創插圖**採用[姓名標示 4.0 國際授權（CC BY 4.0）](https://creativecommons.org/licenses/by/4.0/deed.zh-hant)，可商用、分享與改作。請標示 Sheng-Shan Chen／SecTools.tw「台北倒垃圾」，附上作品來源與授權連結，改作時註明變更。此授權僅涵蓋上述文字與插圖，程式碼、市府資料及第三方內容各依其授權條款使用。
 - **環境部路線資料**取自環境部環境管理署「全國垃圾車清運路線查詢網」，使用時請參閱[環境部政府網站資料開放宣告](https://www.moenv.gov.tw/announcement/publicdeclare/913.html)。
-- **LINE 貼圖預覽**（`assets/stickers/`）©2026 Tanji's Home（碳吉的家）。貼圖獨立於本站原創插圖的 CC BY 4.0 授權。
+- **LINE 貼圖預覽**（`assets/stickers/` 及小劇場分享圖中的貼圖）©2026 Tanji's Home（碳吉的家）。貼圖獨立於本站原創插圖的 CC BY 4.0 授權。
 - **地方政府資料**另依[政府資料開放授權條款第 1 版](https://data.gov.tw/license)提供。使用原始資料或衍生資料時，請依條款標示提供機關、資料集名稱、版本與授權來源。
 - **地圖**使用 [Leaflet（BSD 2-Clause）](assets/vendor/leaflet/LICENSE)、[Protomaps Leaflet 5.1.0（BSD 3-Clause）](assets/vendor/protomaps-leaflet/LICENSE) 及 [OpenStreetMap 貢獻者](https://www.openstreetmap.org/copyright)提供的資料。使用圖磚服務請遵守[向量圖磚使用政策](https://operations.osmfoundation.org/policies/vector/)和[一般圖磚使用政策](https://operations.osmfoundation.org/policies/tiles/)。底圖僅按需載入，請勿預先批次下載。
 

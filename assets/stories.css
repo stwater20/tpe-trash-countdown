@@ -1,0 +1,131 @@
+:root { color-scheme:light; --ink:#193f35; --green:#156543; --gold:#ffcf64; }
+* { box-sizing:border-box; }
+body,h1,h2,p { margin:0; }
+body {
+  min-height:100svh; display:flex; flex-direction:column;
+  color:var(--ink); background:#fffaf0;
+  font:16px/1.5 "PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
+}
+[hidden] { display:none!important; }
+a,button { color:inherit; text-decoration:none; -webkit-tap-highlight-color:transparent; }
+button { font:inherit; cursor:pointer; border:0; padding:0; background:transparent; }
+:focus-visible { outline:3px solid #236b82; outline-offset:3px; }
+svg,img { display:block; }
+.ic { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; flex:none; }
+header,h1,nav,a,.actions,footer,.chat-bar,.play { display:flex; align-items:center; }
+header,main { width:min(1100px,92%); margin-inline:auto; }
+header { padding:18px 0; justify-content:space-between; border-bottom:1px solid #e7dfca; }
+h1 { gap:10px; font-size:19px; letter-spacing:.04em; }
+h1 img { border-radius:10px; }
+header nav,footer { gap:24px; font-size:14px; }
+a,button { min-height:44px; justify-content:center; }
+header a:hover,footer a:hover { text-decoration:underline; text-underline-offset:4px; }
+main {
+  flex:1; display:grid; align-content:center; grid-template-columns:1fr 47%; column-gap:4%;
+  grid-template-rows:1fr auto 1fr; padding:clamp(32px,5vh,72px) 2% 20px;
+}
+.scene { display:contents; }
+/* Keep the hash links and store usable even before the script loads. */
+main:not(:has(.scene[hidden])) .scene:not(:target) { display:none; }
+main:not(:has(.scene[hidden],.scene:target)) #family { display:contents; }
+.tabs { grid-row:1; grid-column:1; align-self:end; gap:6px; margin-bottom:28px; }
+.tabs a {
+  padding:8px 14px; gap:6px; color:#566459; font-size:15px; font-weight:700; border-radius:30px;
+}
+.tabs a:hover { background:#f4edda; }
+.tabs a[aria-current] { background:#ffdd89; color:#443b21; }
+.tabs a .ic { width:18px; height:18px; }
+.lead { grid-row:2; grid-column:1; }
+.lead h2 {
+  font-size:clamp(38px,4.45vw,55px); line-height:1.4; font-weight:900; letter-spacing:.015em;
+}
+.lead em { font-style:normal; position:relative; isolation:isolate; color:#17734c; }
+.lead em::after {
+  content:""; position:absolute; inset:auto 1em .02em 0; height:.22em; z-index:-1;
+  border-radius:55% 40% 50% 20%; background:var(--gold); transform:rotate(-1.5deg);
+}
+.lead p { color:#546457; margin:20px 0 0 -.5em; font-size:clamp(14px,1.4vw,17px); }
+.actions { grid-row:3; grid-column:1; gap:10px; align-self:start; margin-top:30px; }
+.actions a {
+  padding:13px 18px; gap:8px; border-radius:14px; font-weight:700; border:1px solid var(--green); color:var(--green);
+}
+.actions .shop { background:var(--green); color:white; }
+.shop:hover { background:#124f36; }
+.share:hover { background:#e4f2e2; }
+.chat {
+  grid-column:2; grid-row:1 / 4; align-self:center; width:100%; max-width:472px; justify-self:end;
+  border:2px solid var(--ink); border-radius:30px; overflow:hidden; position:relative;
+  background:#dceee6; box-shadow:6px 7px 0 var(--ink);
+}
+#drinks .chat { background:#fce7d2; }
+#home .chat { background:#e1e7f6; }
+.chat-bar { padding:9px 22px; background:#fffff9; border-bottom:2px solid var(--ink); justify-content:space-between; }
+.chat h2 { font-size:18px; }
+.play { gap:4px; border-radius:25px; padding:5px 12px; background:#e4f2e2; font-weight:700; color:var(--green); font-size:14px; }
+.play:hover { background:#ccdfcc; }
+.play .ic { width:15px; height:15px; }
+.messages {
+  display:grid; padding:20px 24px 24px; gap:8px;
+  background:radial-gradient(#284c4210 1px, transparent 1.2px) 0 0 / 14px 14px;
+}
+.incoming,.line { display:flex; gap:10px; }
+.avatar { flex:none; width:38px; height:38px; }
+.incoming b { display:block; font-size:13px; margin:0 0 4px 4px; }
+.line { align-items:end; gap:7px; }
+.line:has(.sample) { margin-top:6px; }
+.incoming p {
+  width:fit-content; color:#203f37; background:#fffffd; box-shadow:0 2px 0 #25463816;
+  border-radius:4px 17px 17px; padding:9px 14px; font-weight:500; text-wrap:pretty;
+}
+.outgoing { justify-content:end; text-align:right; }
+time { flex:none; font-size:12px; color:#52615b; line-height:1.35; }
+.sample { border-radius:12px; }
+.sample img { width:clamp(134px,13vw,158px); height:auto; }
+.sample:hover { background:#ffffff45; }
+.notice:not(:empty) { padding:6px; background:white; color:#934123; font-size:14px; text-align:center; }
+.skyline { position:relative; overflow:hidden; }
+.panorama { width:100%; height:clamp(80px,9vw,136px); }
+.mini-truck { position:absolute; width:56px; bottom:5%; left:31%; }
+footer { justify-content:center; color:#58675b; padding:6px 0 10px; font-size:13px; }
+@media(max-width:1000px) {
+  main { padding-inline:0; }
+  .tabs a,.actions a { padding-inline:10px; font-size:14px; }
+  .messages { padding:16px; }
+}
+@media(max-width:800px) {
+  header { padding:8px 0; }
+  header nav { gap:14px; font-size:13px; }
+  h1 { font-size:16px; gap:7px; }
+  h1 img { width:28px; height:28px; }
+  main { display:flex; flex-direction:column; align-items:center; gap:18px; padding:20px 0 10px; }
+  .tabs,.actions,.chat { align-self:center; margin:0; }
+  .tabs { gap:4px; }
+  .tabs a { padding:6px 10px; gap:4px; }
+  .lead { text-align:center; }
+  .lead h2 { font-size:clamp(29px,8vw,40px); line-height:1.33; }
+  .lead p { font-size:14px; margin:9px 0 0; }
+  .chat { width:min(98%,430px); box-shadow:4px 5px 0 var(--ink); border-radius:23px; }
+  .chat-bar { padding:4px 14px; }
+  .chat h2 { font-size:16px; }
+  .messages { gap:2px; padding:12px 14px 16px; }
+  .sample img { width:clamp(108px,30vw,134px); }
+  .incoming { gap:7px; }
+  .avatar { width:32px; height:32px; }
+  .incoming b { margin-bottom:2px; font-size:12px; }
+  .incoming p { font-size:15px; padding:7px 11px; }
+  time { font-size:11px; }
+  .actions { justify-content:center; width:min(98%,430px); gap:8px; }
+  .actions a { flex:auto; gap:5px; padding:12px 5px; }
+  .skyline { margin-top:10px; }
+  .mini-truck { width:42px; left:16%; }
+}
+@media(max-width:370px) {
+  main { gap:13px; padding-top:10px; }
+  header nav { gap:8px; }
+  .tabs a,.actions a,.lead p { font-size:13px; }
+  .tabs a { padding-inline:6px; }
+  .messages { padding:9px; }
+  .line { gap:4px; }
+  .incoming p { padding:6px 8px; font-size:14px; }
+  .actions .ic { width:16px; }
+}

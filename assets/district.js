@@ -7,8 +7,6 @@
   const labels = { 5: "一般垃圾", 6: "資源回收", 7: "廚餘" };
   const types = [5, 6, 7], week = "日一二三四五六";
   const today = () => new Date(Date.now() + 8 * 3600000).getUTCDay();
-  const clean = s => s.normalize("NFKC").toLowerCase().replace(/臺/g, "台").replace(/\s+/g, "")
-    .replace(/[一二三四五六七八九](?=段)/g, n => "一二三四五六七八九".indexOf(n) + 1);
   const clock = t => t.startsWith("24:") ? "隔日 00:" + t.slice(3) : t;
   let rows, matches, offset, selected = null, current;
   function node(tag, text) {
@@ -42,7 +40,7 @@
     current = today();
     const day = selected ?? current;
     const filter = material.value ? [Number(material.value)] : types;
-    const terms = query.value.trim().split(/\s+/).map(clean);
+    const terms = TrashAddress.terms(query.value);
     const subset = rows.filter(row => terms.every(t => row.key.includes(t)));
     const perDay = Array.from({ length: 7 }, (_, d) => subset.filter(row =>
       filter.some(i => row.stop[i][d] === "1")));
@@ -74,7 +72,7 @@
     const stops = feed.districts.get(area);
     if (!stops?.some(stop => !stop[10])) return feed.suspend("這個地區的收運日尚未確認");
     rows = stops.filter(stop => !stop[10]).map(stop => ({
-      stop, key: clean([feed.name, area, stop[0], stop[1], stop[8]].join("|"))
+      stop, key: TrashAddress.forStop(feed.name, area, stop)
     })).sort((a,b) => a.stop[2].localeCompare(b.stop[2]));
     for (const i of types) {
       if (rows.some(({stop}) => stop[i].includes("1"))) material.add(new Option(labels[i], String(i)));
@@ -87,7 +85,8 @@
       el("days").append(button);
     }
     document.querySelectorAll(".places button").forEach(button => {
-      if (!rows.some(row => row.key.includes(clean(button.textContent)))) return button.remove();
+      const terms = TrashAddress.terms(button.textContent);
+      if (!rows.some(row => terms.every(term => row.key.includes(term)))) return button.remove();
       button.onclick = () => { query.value = button.textContent; render(); };
     });
     query.oninput = material.onchange = render;

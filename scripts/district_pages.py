@@ -98,6 +98,7 @@ def build(root, site, asset, slug, city, areas, agency, source, flags, schedule_
 </main>
 {schedule_script}
 <script src="{asset('assets/regions.js')}"></script>
+<script src="{asset('assets/address.js')}"></script>
 <script src="{asset('assets/district.js')}"></script>
 </body>
 </html>

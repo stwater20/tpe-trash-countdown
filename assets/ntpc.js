@@ -82,7 +82,10 @@
   const results = dialog.querySelector("#ntpcResults");
   const retry = dialog.querySelector("#ntpcRetry");
 
-  const queryCity = () => cities.find(city => query.value.normalize("NFKC").includes(city.name));
+  function queryCity() {
+    const text = normalize(query.value);
+    return cities.find(city => text.includes(normalize(city.name)));
+  }
 
   function resultLink(city, stop) {
     const [address, village, time,,,,,, route] = stop;
@@ -107,9 +110,7 @@
 
   function render() {
     if (!activeStops) return;
-    const namedCity = queryCity()?.name;
-    const text = query.value.normalize("NFKC").replaceAll("新北市", "");
-    const words = (namedCity ? text.replaceAll(namedCity, "") : text).split(/\s+/).map(normalize).filter(Boolean);
+    const words = TrashAddress.terms(query.value.replace(/^新北市/, ""));
     const matches = activeStops.filter(({ search }) => words.every(word => search.includes(word)));
     const shown = matches.slice(0, limit);
     results.replaceChildren(...shown.map(({ stop }) => resultLink(district.value, stop)));
@@ -124,7 +125,7 @@
       const pending = fetchJSON(`${NTPC_SITE}/data/${encodeURIComponent(city)}.json`).then(data => {
         if (!Array.isArray(data?.stops)) throw new Error("Invalid New Taipei pickup data");
         return data.stops.filter(stop => Array.isArray(stop) && [0, 1, 2, 8].every(i => typeof stop[i] === "string"))
-          .map(stop => ({ stop, search: normalize(`${stop[0]} ${stop[1]}`) }));
+          .map(stop => ({ stop, search: TrashAddress.forStop("新北市", city, stop) }));
       }).catch(error => {
         districtRequests.delete(city);
         throw error;

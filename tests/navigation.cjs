@@ -3,6 +3,30 @@ const { serveTaipeiStatus } = require('./health.cjs');
 const assert = require('node:assert/strict');
 const { join } = require('node:path');
 
+async function checkSharing(page, expected) {
+  const before = page.url();
+  const actions = await page.evaluate(async () => {
+    const calls = [];
+    let outcome = 'success';
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true, value: { writeText: async url => calls.push(['copy', outcome, url]) }
+    });
+    navigator.share = async ({ url }) => {
+      if (outcome !== 'success') throw new DOMException('Share failed', outcome);
+      calls.push(['share', url]);
+    };
+    for (outcome of ['success', 'AbortError', 'NotAllowedError']) await shareLink();
+    outcome = 'unavailable';
+    navigator.share = undefined;
+    await shareLink();
+    return calls;
+  });
+  assert.deepEqual(actions, [
+    ['share', expected], ['copy', 'NotAllowedError', expected], ['copy', 'unavailable', expected]
+  ]);
+  assert.equal(page.url(), before, 'sharing must not navigate away from the current view');
+}
+
 async function testNavigation(browser, width, height) {
   const mobile = width <= 760;
   const page = await browser.newPage({
@@ -66,6 +90,8 @@ async function testNavigation(browser, width, height) {
   await page.click('#backToResults');
   await focus('.stop-item.sel');
   await visible('.stop-item.sel');
+  assert.equal(page.url(), home);
+  await checkSharing(page, shared);
   await page.click('#resetLookup');
   await focus('#q');
   assert.equal(await page.inputValue('#q'), '');
@@ -122,6 +148,11 @@ async function testNavigation(browser, width, height) {
   await page.goto(shared);
   await atDetail();
   assert.equal(await page.locator('.sname').innerText(), address);
+  const english = home + 'en/';
+  const hash = new URL(shared).hash;
+  await page.goto(english + '?openExternalBrowser=1&utm_source=chat&map=0' + hash);
+  await atDetail();
+  await checkSharing(page, english + hash);
   assert.deepEqual(errors, []);
   console.log('PASS: navigation, focus, filters, map and shared links at ' + width + 'x' + height);
   await page.close();

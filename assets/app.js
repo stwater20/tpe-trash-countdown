@@ -152,23 +152,11 @@ $("installBtn").onclick = async () => {
 };
 addEventListener("appinstalled", () => { $("installBtn").hidden = true; });
 
-// ===== 搜尋正規化：全形/半形、臺/台、國字數字（二段 → 2段）=====
-const CN_DIGIT = { "〇":0, "零":0, "一":1, "二":2, "兩":2, "三":3, "四":4, "五":5, "六":6, "七":7, "八":8, "九":9 };
-function cnToNumber(text) {
-  let total = 0, current = 0;
-  for (const ch of text) {
-    if (ch === "百") { total += (current || 1) * 100; current = 0; }
-    else if (ch === "十") { total += (current || 1) * 10; current = 0; }
-    else current = CN_DIGIT[ch];
-  }
-  return String(total + current);
-}
-const normalize = text => String(text).normalize("NFKC").toLowerCase()
-  .replace(/臺/g, "台").replace(/\s+/g, "")
-  .replace(/[〇零一二兩三四五六七八九十百]+(?=[段巷弄號樓鄰])/g, cnToNumber);
+// 新北快查以相同規則辨識輸入的行政區。
+const { normalize } = window.TrashAddress;
 
 // ===== 行政區資料（快取，定位與收藏共用）=====
-const cityCache = new Map(), loadedCities = new Map();
+const cityCache = new Map(), loadedCities = new Map(), failedCities = new Map();
 // Some cities publish different weekday schedules with the same stop, vehicle and time.
 const stopKey = s => region ? region.stopKey(s) : s[0] + "|" + s[2] + "|" + s[8];
 function findSavedStop(data, key) {
@@ -206,17 +194,21 @@ function groupLocations(stops) {
 }
 function getCity(city) {
   if (!cityCache.has(city)) {
+    failedCities.delete(city);
     const request = region ? Promise.resolve({ stops: region.districts.get(city) }) : fetchJSON(`data/${encodeURIComponent(city)}.json`, city);
     const promise = request.then(data => {
       if (!Array.isArray(data.stops)) throw new Error("資料格式錯誤");
       for (const s of data.stops) {
-        s.k = normalize((region?.name || "") + `${city}|${s[0]}|${s[1]}|${s[8]}`);
+        s.k = TrashAddress.forStop(region?.name || "台北市", city, s);
       }
       const prepared = { city, stops: data.stops, ...groupLocations(data.stops) };
       loadedCities.set(city, prepared);
       return prepared;
     });
-    promise.catch(() => cityCache.delete(city));
+    promise.catch(() => {
+      cityCache.delete(city);
+      failedCities.set(city, Date.now());
+    });
     cityCache.set(city, promise);
   }
   return cityCache.get(city);
@@ -345,12 +337,16 @@ function returnToOrigin() {
   }
   if (from === "fav" && !$("favPanel").hidden) {
     const card = originView.trigger;
-    const target = card?.isConnected && card.matches(".fav-open,.fav-change button") ? card : $("favList").querySelector(".fav-open");
+    const target = card?.isConnected && !card.hidden && card.matches(".fav-open,.fav-alternative,.fav-change button") ? card : $("favList").querySelector(".fav-open");
     if (target) { reveal(target, target); return; }
   }
   if (from === "walk" && !$("walkPanel").hidden) {
     const trigger = originView.trigger;
     reveal($("walkPanel"), trigger?.isConnected && trigger.closest("#walkResults") ? trigger : $("walkType"));
+    return;
+  }
+  if (from === "next" && $("nextMatch")) {
+    reveal($("resultsTop"), $("nextMatch"));
     return;
   }
   const list = $("stops"), row = list.querySelector(".stop-item.sel");
@@ -511,10 +507,12 @@ async function findNearby([la, lo], request, version, fromMap, accuracy = 0) {
     showGeoMessage(t("最近的清運點在 {d} 外，你可能不在台北市。可改用行政區與路名查詢。", { d: fmtDist(nearest[0].d) }));
   }
   $("sortNext").checked = false;
+  resultWindow = "all";
   const walkable = !inNtpc && accuracy <= 100 ? distances.filter(row => row.d <= 800) : [];
   // Keep the short list on the home page. The map can pan across all the
   // already-loaded districts without repeating a location or network request.
-  setResultRows(nearest, "", { center: [la, lo], located: !fromMap, walkable, mappable: distances });
+  setResultRows(nearest, "", { center: [la, lo], located: !fromMap, walkable, mappable: distances,
+    missing: missingDistricts(results) });
   if ($("stopMap").hidden) {
     if (!$("geoMessage").hidden) reveal($("geoMessage"));
     else if (narrow() || $("resultsTop").getBoundingClientRect().bottom + 150 > innerHeight) reveal($("resultsTop"));
@@ -560,7 +558,8 @@ async function updateStopMap() {
       },
       onSelect: ({ data }, stop) => openResult(data, stop, "map"),
       onLocate: geoPolicyBlocked() ? null : geoLocate,
-      geoNote: mapCenter && !$("geoMessage").hidden ? $("geoMessage").querySelector("p")?.textContent : "",
+      geoNote: [all ? missingDistricts(results) : $("partialResults").textContent,
+        mapCenter && !$("geoMessage").hidden ? $("geoMessage").querySelector("p")?.textContent : ""].filter(Boolean).join(" "),
       onNearby: point => findNearby(point, ++geoVersion, loadVersion, true),
       onClose: () => {
         setMapOpen(false);
@@ -655,10 +654,11 @@ function openResult(data, stop, from = "list") {
   selectStop(stop, data, history.state?.view !== "detail");
   showDetail();
 }
-function nextGroupRun(group, now) {
+function nextGroupRun(group, now, scheduledOnly = false) {
   let stop = group[0], at = null;
   for (const s of group) {
-    const next = nextOccur(s, null, pickupWindow(s), now);
+    // Don't count the grace period for a stop without a confirmed departure as time left to get there.
+    const next = nextOccur(s, null, scheduledOnly ? dwellMs(s) : pickupWindow(s), now);
     if (next && (!at || next < at)) { stop = s; at = next; }
   }
   return { stop, at };
@@ -733,6 +733,7 @@ function renderFavs() {
         <span class="fav-addr">${f.label ? esc(f.name.replace(/^臺北市/, "")) : esc(cityLabel(f.city)) + esc(f.village)}</span>
         <span class="fav-when"><span><span class="fav-day">　</span><span class="fav-time">--:--</span></span><span class="fav-next" data-i="${i}">${esc(t("載入中…"))}</span></span>
       </button>
+      <button type="button" class="fav-alternative" hidden></button>
       <div class="fav-change" hidden></div>
       <span class="fav-acts">
         <button type="button" class="fav-act" data-rename="${i}" title="${esc(t("重新命名"))}" aria-label="${esc(t("重新命名 {name}", { name: f.label || f.name }))}">${icon("pencil")}</button>
@@ -742,8 +743,10 @@ function renderFavs() {
   $("favList").querySelectorAll(".fav-open").forEach(el => {
     el.onclick = async () => {
       const f = favs[+el.dataset.i];
+      if (!cityNames.includes(f.city)) return toast(t("已不在最新資料中"));
       const version = loadVersion;
       const data = await getCity(f.city).catch(() => null);
+      updateFavTimes();
       if (!data) { toast(t("資料載入失敗，請檢查網路後重試。")); return; }
       if (version !== loadVersion) return;
       const stop = findSavedStop(data, f.stopKey);
@@ -769,7 +772,7 @@ function renderFavs() {
     };
   });
   for (const city of new Set(favs.map(f => f.city))) {
-    if (!loadedCities.has(city) && cityNames.includes(city)) getCity(city).then(updateFavTimes, () => {});
+    if (!loadedCities.has(city) && cityNames.includes(city)) getCity(city).then(updateFavTimes, updateFavTimes);
   }
   updateFavTimes();
 }
@@ -803,17 +806,51 @@ function checkFavorite(card, saved, data, current) {
   box.replaceChildren(message, review);
   box.hidden = false;
 }
+// Offer an earlier run at this exact stop, without changing the saved time or its reminder.
+function earlierToday(data, stop, selected, now) {
+  const group = data.groupOf.get(stop);
+  if (!selected || group.length < 2 || selected.active) return null;
+  const run = nextGroupRun(group, now, true);
+  if (!run.at || run.stop === stop || dayNum(run.at) !== dayNum(now) ||
+      (!selected.passed && run.at >= selected.t)) return null;
+  return run;
+}
+function updateFavoriteAlternative(button, data, stop, n, now) {
+  const other = stop && earlierToday(data, stop, n, now);
+  button.hidden = !other;
+  if (!other) { button.onclick = null; return; }
+  const when = other.at <= now ? t("同站表定停靠中") : t("同站今天還有");
+  const text = when + " " + scheduleRange(other.stop) + " · " + runItems(other.stop, other.at).join(t("、"));
+  // After a suspended tab wakes up, the same label may describe a different service date.
+  const at = String(+other.at);
+  if (button.dataset.at === at && button.textContent === text && button.onclick) return;
+  button.dataset.at = at;
+  button.textContent = text;
+  button.onclick = () => {
+    const current = tpeNow();
+    const latest = earlierToday(data, stop, describeNext(stop, current), current);
+    if (latest?.stop !== other.stop || +latest.at !== +other.at) {
+      updateFavTimes();
+      return toast(t("班次已更新，請重新選擇。"));
+    }
+    openResult(data, other.stop, "fav");
+  };
+}
 function updateFavTimes() {
+  const now = tpeNow();
   const set = (el, text) => { if (el.textContent !== text) el.textContent = text; };
   $("favList").querySelectorAll(".fav-item").forEach(card => {
     const f = favs[+card.dataset.i], data = f && loadedCities.get(f.city);
     let day = "　", time = "--:--", next = t("載入中…"), soon = false;
-    if (data) {
+    if (!cityNames.includes(f.city)) next = t("已不在最新資料中");
+    else if (failedCities.has(f.city)) next = t("載入失敗，點此重試");
+    else if (data) {
       const s = findSavedStop(data, f.stopKey);
       checkFavorite(card, f, data, s);
+      const n = s && describeNext(s, now);
+      updateFavoriteAlternative(card.querySelector(".fav-alternative"), data, s, n, now);
       if (!s) next = t("已不在最新資料中");
       else {
-        const n = describeNext(s);
         time = scheduleRange(s);
         if (hasUnconfirmedSchedule(s)) next = t("收運項目待確認");
         else if (!n) next = t("目前無收運資訊");
@@ -856,7 +893,10 @@ async function loadCity(city, saved = {}, keepList = false) {
   if (!keepList) { $("q").value = saved.query || ""; syncControls(); }
   $("village").innerHTML = `<option value="">${esc(t("先選行政區"))}</option>`;
   if (!keepList) $("status").textContent = city ? t("正在載入清運點…") : DEFAULT_STATUS;
-  if (!city) { if (searchTerms().length) await searchAll(searchTerms()); return; }
+  if (!city) {
+    const terms = searchTerms();
+    return terms.length ? searchAll(terms) : true;
+  }
   let data;
   try {
     data = await getCity(city);
@@ -900,7 +940,7 @@ function stopItemHTML({ group, data, d }, i) {
   const street = s[0].replace(/^臺北市/, "");
   const address = street !== data.city && street.startsWith(data.city) ? street.slice(data.city.length) : street;
   return `<button type="button" class="stop-item" data-i="${i}" data-addr="${esc(s[0])}" data-city="${esc(data.city)}">
-      <span class="stop-name">${esc(address)}<br><span class="v">${esc(data.city + s[1])}・${group.length > 1 ? esc(t("這裡有 {n} 班", { n: group.length })) : esc(s[8])}</span></span>
+      <span class="stop-name">${esc(address)}<br><span class="v">${esc(data.city + s[1])}・${group.length > 1 ? esc(t("這裡有 {n} 班", { n: group.length })) : esc(s[8])}</span><span class="stop-service"></span></span>
       <span class="tcol"><span class="stop-day"></span><span class="t"></span>${d === undefined ? "" : `<span class="dist">${fmtDist(d)}</span>`}</span>
     </button>`;
 }
@@ -913,7 +953,13 @@ function markSelected() {
 }
 
 let resultRows = [], mapRows = [], shownRows = [], resultHint = "", resultMinute = -1, walkRows = [];
-function setResultRows(rows, hint = "", { center = null, located = false, walkable = [], mappable = rows } = {}) {
+const RESULT_BATCH = 60;
+let resultWindow = "all", resultLimit = RESULT_BATCH;
+function missingDistricts(results) {
+  const missing = cityNames.filter((_, i) => results[i]?.status === "rejected");
+  return missing.length ? t("部分班表未載入，結果不含{areas}。", { areas: missing.map(cityLabel).join(t("、")) }) : "";
+}
+function setResultRows(rows, hint = "", { center = null, located = false, walkable = [], mappable = rows, missing = "" } = {}) {
   mapCenter = center;
   mapLocated = located;
   mapRows = mappable;
@@ -921,10 +967,38 @@ function setResultRows(rows, hint = "", { center = null, located = false, walkab
   syncControls();
   resultRows = rows;
   resultHint = hint;
-  $("sortLabel").hidden = rows.length < 2;
+  $("partialResults").textContent = missing;
+  $("partialRetry").hidden = !missing || !!center;
+  resetResultList();
+  if (!$("stopMap").hidden) updateStopMap();
+}
+function resetResultList() {
+  resultLimit = RESULT_BATCH;
   $("stops").scrollTop = 0;
   refreshResultTimes(true);
-  if (!$("stopMap").hidden) updateStopMap();
+}
+function inResultWindow(at, now) {
+  if (resultWindow === "all") return true;
+  if (!at) return false;
+  // Includes scheduled dwell across midnight. Today ends at local midnight even for 24:xx runs.
+  return resultWindow === "today" ? dayNum(at) <= dayNum(now) : at - now <= 3600000;
+}
+function setResultWindow(value) {
+  resultWindow = value;
+  resetResultList();
+}
+$("timeFilter").onclick = event => {
+  const button = event.target.closest("[data-window]");
+  if (button && button.getAttribute("aria-pressed") !== "true") setResultWindow(button.dataset.window);
+};
+function timeFallback(upcoming, now) {
+  const first = upcoming && t("下一班表定 {day} {time}", {
+    day: dayLabel(upcoming.at, now), time: scheduleRange(upcoming.stop)
+  });
+  return `<div class="no-time"><b>${esc(t("這段時間沒有已確認的班次"))}</b>
+    ${first ? `<button type="button" class="next-match" id="nextMatch">
+      ${icon("calendar")}<strong>${esc(first)}</strong><span>${esc(upcoming.stop[0])}</span><span aria-hidden="true">›</span></button>` : ""}
+    <button type="button" id="showAllTimes" class="btn">${esc(t("查看全部時間"))}</button></div>`;
 }
 function refreshResultTimes(rebuild = false) {
   const now = tpeNow(), minute = Math.floor(now.getTime() / 60000);
@@ -932,25 +1006,73 @@ function refreshResultTimes(rebuild = false) {
   resultMinute = minute;
   refreshWalk(now);
   if (!rebuild) window.TrashMap?.refresh();
-  const sort = $("sortNext").checked;
-  const canReorder = sort && !$("stops").contains(document.activeElement);
-  if (rebuild || canReorder) {
-    const rows = sort ? resultRows.map(row => ({ row, at: nextGroupRun(row.group, now).at?.getTime() ?? Infinity }))
-      .sort((a, b) => a.at - b.at).map(({ row }) => row) : resultRows;
-    const visible = rows.slice(0, 200);
-    if (rebuild || visible.some((row, i) => row !== shownRows[i])) {
-      shownRows = visible;
-      $("stops").innerHTML = shownRows.map(stopItemHTML).join("") + resultHint;
-      markSelected();
+  const valid = (region || taipei).useful();
+  if (!valid) resultWindow = "all";
+  const filtered = resultWindow !== "all";
+  const list = $("stops"), focused = list.contains(document.activeElement) && document.activeElement;
+  const sort = valid && $("sortNext").checked;
+  $("timeFilter").hidden = !valid || !resultRows.length;
+  $("timeFilter").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.window === resultWindow));
+  $("sortLabel").hidden = !valid || resultRows.length < 2;
+  const runs = new Map();
+  const runFor = row => {
+    if (!runs.has(row)) runs.set(row, nextGroupRun(row.group, now, filtered));
+    return runs.get(row);
+  };
+  let upcoming;
+  let rows = filtered ? resultRows.filter(row => {
+    const run = runFor(row);
+    if (inResultWindow(run.at, now)) return true;
+    if (run.at && (!upcoming || run.at < upcoming.at)) upcoming = { ...run, data: row.data };
+    return false;
+  }) : resultRows;
+  if (sort && (rebuild || !focused || filtered)) {
+    rows = rows.slice().sort((a, b) => (runFor(a).at ?? Infinity) - (runFor(b).at ?? Infinity));
+  }
+  const count = filtered && resultRows.length ? t("符合 {n} 站", { n: rows.length }) : "";
+  if ($("timeCount").textContent !== count) $("timeCount").textContent = count;
+  const visible = sort && focused && !filtered && !rebuild ? shownRows : rows.slice(0, resultLimit);
+  const more = rows.length - visible.length;
+  const empty = filtered && resultRows.length && !rows.length;
+  // An empty list can stay empty at midnight while its next run changes from tomorrow to today.
+  const fallback = empty ? dayNum(now) + "/" + (upcoming?.at.getTime() ?? "") : "";
+  if (rebuild || visible.length !== shownRows.length || visible.some((row, i) => row !== shownRows[i]) ||
+      list.dataset.total !== String(rows.length) || list.dataset.fallback !== fallback) {
+    const oldIndex = focused ? +focused.dataset.i : -1;
+    const oldRow = shownRows[oldIndex];
+    shownRows = visible;
+    list.dataset.total = rows.length;
+    list.dataset.fallback = fallback;
+    const extra = more > 0 ? `<button type="button" class="btn more-stops" id="showMoreStops">${esc(t("再顯示 {n} 站（還有 {left} 站）", { n: Math.min(RESULT_BATCH, more), left: more }))}</button>` : "";
+    list.innerHTML = empty ? timeFallback(upcoming, now) : shownRows.map(stopItemHTML).join("") + extra + resultHint;
+    if (empty && upcoming) {
+      $("nextMatch").onclick = () => {
+        const now = tpeNow();
+        if (+nextOccur(upcoming.stop, null, dwellMs(upcoming.stop), now) !== +upcoming.at) {
+          refreshResultTimes(true);
+          return toast(t("班次已更新，請重新選擇。"));
+        }
+        openResult(upcoming.data, upcoming.stop, "next");
+      };
+    }
+    markSelected();
+    if (focused && !rebuild) {
+      const same = shownRows.indexOf(oldRow);
+      const target = same >= 0 ? list.children[same] : (focused.id && $(focused.id)) || list.children[oldIndex] || list.querySelector("button");
+      (target || $("resultsTop")).focus({ preventScroll: true });
     }
   }
-  $("stops").querySelectorAll(".stop-item").forEach((el, i) => {
-    const { stop, at } = nextGroupRun(shownRows[i].group, now);
+  list.querySelectorAll(".stop-item").forEach((el, i) => {
+    const { stop, at } = runFor(shownRows[i]);
     const active = !!at && at <= now && !!dwellMs(stop);
     const uncertain = hasUnconfirmedSchedule(stop);
     el.querySelector(".tcol").classList.toggle("active", active);
-    el.querySelector(".stop-day").textContent = uncertain ? t("收運項目待確認") : active ? t("表定停靠中") : at ? dayLabel(at, now) : t("目前無收運資訊");
+    const soon = at && at > now && at - now <= 3600000;
+    el.querySelector(".stop-day").textContent = uncertain ? t("收運項目待確認") : active ? t("表定停靠中") :
+      at ? dayLabel(at, now) + (soon ? " · " + shortCountdown(at - now) : "") : t("目前無收運資訊");
     el.querySelector(".t").textContent = at || uncertain ? scheduleRange(stop) : "";
+    const items = at ? runItems(stop, at) : [];
+    el.querySelector(".stop-service").textContent = items.length && items.length < TYPES.length ? items.join(t("、")) : "";
   });
 }
 const walkMinutes = meters => Math.max(1, Math.ceil(meters * 1.3 / 70));
@@ -1013,20 +1135,36 @@ function refreshWalk(now) {
   if (keep) (nodes.find(item => item.dataset.key === keep.dataset.key) || $("walkType")).focus({ preventScroll: true });
 }
 $("walkType").onchange = () => refreshWalk(tpeNow());
-$("sortNext").onchange = () => refreshResultTimes(true);
+$("sortNext").onchange = resetResultList;
 $("stops").onclick = async e => {
   const button = e.target.closest(".stop-item");
   if (button) {
     const { data, group } = shownRows[+button.dataset.i];
-    await openResult(data, nextGroupRun(group, tpeNow()).stop);
+    const now = tpeNow(), run = nextGroupRun(group, now, resultWindow !== "all");
+    if (!inResultWindow(run.at, now)) {
+      refreshResultTimes(true);
+      return toast(t("班次已更新，請重新選擇。"));
+    }
+    await openResult(data, run.stop);
+  } else if (e.target.closest("#showMoreStops")) {
+    const start = shownRows.length;
+    resultLimit += RESULT_BATCH;
+    refreshResultTimes(true);
+    const next = $("stops").children[start];
+    next?.focus({ preventScroll: true });
+    next?.scrollIntoView({ block: "nearest" });
+  } else if (e.target.closest("#showAllTimes")) {
+    setResultWindow("all");
+    $("timeFilter").querySelector("button").focus({ preventScroll: true });
+  } else if (e.target.closest("#searchRoadBtn")) {
+    $("q").value = e.target.closest("#searchRoadBtn").dataset.query;
+    if (await editSearch() && document.activeElement !== $("q")) {
+      reveal($("resultsTop"), $("stops").querySelector(".stop-item") || $("resultsTop"));
+    }
   } else if (e.target.closest("#searchAllBtn")) {
     const q = $("q").value;
     $("city").value = "";
-    await loadCity("");
-    $("q").value = q;
-    syncControls();
-    await renderStops();
-    reveal($("resultsTop"), $("resultsTop"));
+    if (await loadCity("", { query: q }) && document.activeElement !== $("q")) reveal($("resultsTop"), $("resultsTop"));
   }
 };
 function editSearch() {
@@ -1052,6 +1190,7 @@ $("resetLookup").onclick = () => {
   resetSelection();
   storage.removeItem("tpe-trash");
   $("sortNext").checked = false;
+  resultWindow = "all";
   $("q").value = $("city").value = "";
   loadCity("");
   reveal($("lookup"), $("q"));
@@ -1060,31 +1199,54 @@ $("q").onkeydown = async event => {
   if (event.isComposing || event.key !== "Enter") return;
   event.preventDefault();
   const current = $("q").value;
-  await renderStops();
-  if (current !== $("q").value || document.activeElement !== $("q")) return;
+  if (!await renderStops() || current !== $("q").value || document.activeElement !== $("q")) return;
   const row = $("stops").querySelector(".stop-item");
   if (row && shownRows.length === 1) row.click();
   else reveal($("resultsTop"), row || $("resultsTop"));
 };
 $("village").onchange = editSearch;
 $("q").oninput = editSearch;
-const searchTerms = () => $("q").value.split(/\s+/).map(normalize).filter(Boolean);
+const searchTerms = () => TrashAddress.terms($("q").value);
+
+// Offer a shorter query only when it really has matches in the current area.
+// A pickup point along a street is not necessarily the user's nearest stop.
+function emptySearch(stops, allowAll) {
+  const query = $("q").value.normalize("NFKC").trim();
+  const street = query.match(/^(.+(?:路|街|大道)(?:\s*[0-9〇零一二兩三四五六七八九十百千]+段)?)\s*[0-9〇零一二兩三四五六七八九十百千之巷弄號樓~－\s-]+$/u)?.[1];
+  const terms = street && TrashAddress.terms(street);
+  const suggestion = terms && stops.some(stop => terms.every(term => stop.k.includes(term)));
+  const message = suggestion ? esc(t("這個門牌沒有列為清運點，可改查同一路段。"))
+    : t("找不到清運點 😢<br>試試只輸入路名，例如「復興南路」或「市場」");
+  return `<div class="hint">${message}
+    ${suggestion ? `<button type="button" class="btn" id="searchRoadBtn" data-query="${esc(street)}">${esc(t("改查「{street}」", { street }))}</button>` : ""}
+    ${allowAll ? `<button type="button" class="btn map" id="searchAllBtn">${esc(t("改搜全台北市"))}</button>` : ""}</div>`;
+}
 
 // 沒選行政區時直接搜尋全台北市
 let searchVersion = 0;
+$("partialRetry").onclick = async () => {
+  $("partialRetry").disabled = true;
+  try {
+    resetSelection();
+    applyDistrict(null, "");
+    if (await searchAll(searchTerms()) && document.activeElement !== $("q")) reveal($("resultsTop"), $("resultsTop"));
+  } finally { $("partialRetry").disabled = false; }
+};
 async function searchAll(terms) {
   const version = ++searchVersion;
-  if (!terms.length) { setResultRows([]); $("status").textContent = DEFAULT_STATUS; return; }
+  if (!terms.length) { setResultRows([]); $("status").textContent = DEFAULT_STATUS; return true; }
+  // Don't let a tap on stale results select a district and cancel an in-flight query.
+  if ((resultRows.length || resultHint) && cityNames.some(city => !loadedCities.has(city))) setResultRows([]);
   $("status").textContent = t("正在搜尋全台北市…");
   const results = await Promise.allSettled(cityNames.map(getCity));
-  if (version !== searchVersion || cityData || $("city").value) return;
+  if (version !== searchVersion || cityData || $("city").value) return false;
   const cities = results.filter(r => r.status === "fulfilled").map(r => r.value);
-  if (!cities.length) { setResultRows([]); $("status").textContent = t("資料載入失敗，請檢查網路後重試。"); return; }
+  if (!cities.length) { setResultRows([]); $("status").textContent = t("資料載入失敗，請檢查網路後重試。"); return true; }
   const hits = cities.flatMap(c => groupStops(c.stops.filter(s => terms.every(t => s.k.includes(t))), c).map(group => ({ data: c, group })));
-  $("status").textContent = t("全台北市找到 {n} 個地點", { n: hits.length });
-  setResultRows(hits,
-    (hits.length > 200 ? `<div class="hint">${esc(t("還有 {n} 個地點，請加上行政區或更多關鍵字", { n: hits.length - 200 }))}</div>` : "") +
-    (hits.length === 0 ? `<div class="hint">${t("找不到清運點 😢<br>試試只輸入路名，例如「復興南路」或「市場」")}</div>` : ""));
+  const missing = missingDistricts(results);
+  $("status").textContent = missing ? t("找到 {n} 個清運點", { n: hits.length }) : t("全台北市找到 {n} 個地點", { n: hits.length });
+  setResultRows(hits, hits.length ? "" : emptySearch(cities.flatMap(c => c.stops), false), { missing });
+  return true;
 }
 
 function renderStops() {
@@ -1094,12 +1256,12 @@ function renderStops() {
   const v = $("village").value;
   let list = cityData.stops;
   if (v) list = list.filter(s => s[1] === v);
+  const area = list;
   if (terms.length) list = list.filter(s => terms.every(t => s.k.includes(t)));
   const groups = groupStops(list, cityData);
   $("status").textContent = groups.length === list.length ? t("找到 {n} 個清運點", { n: list.length }) : t("找到 {g} 個地點（共 {n} 個時段）", { g: groups.length, n: list.length });
-  setResultRows(groups.map(group => ({ data: cityData, group })),
-    (groups.length > 200 ? `<div class="hint">${esc(t("還有 {n} 個地點，請用搜尋縮小範圍", { n: groups.length - 200 }))}</div>` : "") +
-    (groups.length === 0 ? `<div class="hint">${t("找不到清運點 😢<br>試試只輸入路名，例如「復興南路」或「市場」")}${terms.length ? `<br><button type="button" class="btn map" id="searchAllBtn" style="margin-top:12px">${esc(t("改搜全台北市"))}</button>` : ""}</div>` : ""));
+  setResultRows(groups.map(group => ({ data: cityData, group })), groups.length ? "" : emptySearch(area, terms.length));
+  return true;
 }
 
 // ===== 時間計算（固定台北時間）=====
@@ -1144,6 +1306,10 @@ function dayLabel(date, now = tpeNow()) {
 const clockLabel = date => date.toISOString().slice(11, 16);
 // 來源把跨午夜的班次記在前一個服務日，例如週二 24:11 是週三 00:11。
 const crossesMidnight = stop => Number(stop[2].slice(0, 2)) >= 24;
+function runItems(stop, at) {
+  const day = (at.getUTCDay() + 7 - Number(crossesMidnight(stop))) % 7;
+  return TYPES.filter(type => stop[type.idx][day] === "1").map(type => type.id === "g" ? t("一般垃圾") : type.label);
+}
 const localClock = time => String(Number(time.slice(0, 2)) % 24).padStart(2, "0") + time.slice(2);
 const scheduleClock = stop => localClock(stop[2]);
 const scheduleRange = s => scheduleClock(s) + (dwellMs(s) ? "–" + localClock(s[9]) : "");
@@ -1316,7 +1482,7 @@ function renderDetail() {
         <div class="opt-row" role="group" aria-label="${esc(t("要提醒的項目"))}">
           ${TYPES.filter(t => !region || s[t.idx].includes("1")).map(t => `<label><input type="checkbox" data-type="${t.id}"${prefs.types.includes(t.id) ? " checked" : ""}> ${icon(t.icon, "ty-" + t.cls)}${t.label}</label>`).join("")}
         </div>
-        <p>${esc(t("設定會套用到「加入日曆」下載的檔案。Google 日曆按鈕會使用你帳號的預設通知時間。"))}</p>
+        <p>${esc(t("本頁提醒與下載的日曆檔會依照所選項目和提前時間提醒。Google 日曆使用帳號的預設通知時間。"))}</p>
       </details>
       <div class="btns">
         <button type="button" class="btn cal" onclick="downloadICS()">${icon("calendar")}${esc(t("加入日曆（每週提醒）"))}</button>
@@ -1356,6 +1522,11 @@ function renderDetail() {
     const p = { lead: +$("calLead").value, types: [...$("detail").querySelectorAll("[data-type]")].filter(c => c.checked).map(c => c.dataset.type) };
     storage.setItem("tpe-trash-cal", JSON.stringify(p));
     $("calSummary").textContent = calSummary(p);
+    if (hasAlarm(s) && !hasReminderItems(s, p)) {
+      storage.removeItem("tpe-trash-alarm");
+      syncActions();
+      toast(t("已取消本頁提醒"));
+    }
     renderGcal();
   };
   $("calLead").onchange = onPrefs;
@@ -1366,7 +1537,17 @@ function renderDetail() {
 function updateDetail() {
   const s = selStop, box = $("detail").querySelector(".result");
   if (!s || !box || hasUnconfirmedSchedule(s)) return;
-  const n = describeNext(s);
+  const now = tpeNow();
+  const n = describeNext(s, now);
+  const other = earlierToday(selectedData, s, n, now);
+  const siblings = selectedData.groupOf.get(s);
+  box.querySelectorAll(".slot").forEach((slot, i) => {
+    const label = other?.stop === siblings[i] ? (other.at <= now ? t("表定停靠中") : t("今天還有")) : "";
+    if (label && !slot.querySelector(".slot-sooner")) slot.appendChild(document.createElement("span")).className = "slot-sooner";
+    const badge = slot.querySelector(".slot-sooner");
+    if (badge && !label) badge.remove();
+    else if (badge && badge.textContent !== label) badge.textContent = label;
+  });
   const fmtD = date => !date ? "－" : `${date.getUTCMonth()+1}/${date.getUTCDate()}(${WD[date.getUTCDay()]}) ${clockLabel(date)}`;
   const set = (sel, text) => { const el = box.querySelector(sel); if (el.textContent !== text) el.textContent = text; };
   const weekday = n && (n.t.getUTCDay() - Number(crossesMidnight(s)) + 7) % 7;
@@ -1415,32 +1596,48 @@ const getAlarm = () => {
   return a && typeof a.city === "string" && typeof a.stopKey === "string" ? a : null;
 };
 const hasAlarm = s => { const a = getAlarm(); return !!a && !!selectedData && a.city === selectedData.city && findSavedStop(selectedData, a.stopKey) === s; };
+const hasReminderItems = (s, prefs) => TYPES.some(type => prefs.types.includes(type.id) && s[type.idx].includes("1"));
 async function toggleAlarm() {
-  const s = selStop;
+  const s = selStop, data = selectedData;
   if (!s || hasUnconfirmedSchedule(s)) return;
   if (hasAlarm(s)) {
     storage.removeItem("tpe-trash-alarm");
     toast(t("已取消本頁提醒"));
   } else {
+    if (!hasReminderItems(s, getCalPrefs())) {
+      const panel = $("detail").querySelector(".cal-opts");
+      panel.open = true;
+      panel.querySelector("input")?.focus();
+      return toast(t("請先在「提醒設定」勾選至少一個項目。"));
+    }
     try { audioCtx ||= new (window.AudioContext || window.webkitAudioContext)(); } catch {}
     if ("Notification" in window && Notification.permission === "default") {
       try { await Notification.requestPermission(); } catch {}
     }
-    storage.setItem("tpe-trash-alarm", JSON.stringify({ city: selectedData.city, stopKey: stopKey(s) }));
+    if (s !== selStop || data !== selectedData || hasUnconfirmedSchedule(s) || !hasReminderItems(s, getCalPrefs())) return;
+    storage.setItem("tpe-trash-alarm", JSON.stringify({ city: data.city, stopKey: stopKey(s) }));
     toast(t("好的！垃圾車表定到達前 {m} 分鐘會提醒你。請保持本頁開啟；手機鎖定時可能延遲，建議同時加入日曆。", { m: getCalPrefs().lead }), 8000);
   }
   syncActions();
 }
 function checkAlarm() {
   const a = getAlarm();
-  if (!a) return;
+  if (!a || !(region || taipei).useful()) return;
   const data = loadedCities.get(a.city);
-  if (!data) { if (cityNames.includes(a.city)) getCity(a.city).catch(() => {}); return; }
+  if (!data) {
+    if (cityNames.includes(a.city) && !cityCache.has(a.city) &&
+        (!failedCities.has(a.city) || Date.now() - failedCities.get(a.city) >= 60000)) getCity(a.city).catch(() => {});
+    return;
+  }
   const s = findSavedStop(data, a.stopKey);
   const n = s && describeNext(s);
-  if (!n || a.firedFor === n.t.getTime() || n.diff > getCalPrefs().lead * 60000) return;
+  if (!n || a.firedFor === n.t.getTime() || n.passed) return;
+  const prefs = getCalPrefs();
+  const weekday = (n.t.getUTCDay() + 7 - Number(crossesMidnight(s))) % 7;
+  if (n.diff > prefs.lead * 60000 || !TYPES.some(type =>
+    prefs.types.includes(type.id) && s[type.idx][weekday] === "1")) return;
   storage.setItem("tpe-trash-alarm", JSON.stringify({ ...a, firedFor: n.t.getTime() }));
-  if (!n.passed) fireAlarm(s, n);
+  fireAlarm(s, n);
 }
 function fireAlarm(s, n) {
   const message = t("🚛 垃圾車約 {m} 分鐘後到 {addr}（表定 {time}），慢慢來，辛苦了！", { m: Math.max(1, Math.ceil(n.diff / 60000)), addr: s[0].replace(/^臺北市/, ""), time: scheduleClock(s) });
@@ -1475,10 +1672,24 @@ function openMap() {
 }
 
 async function shareLink() {
-  const url = location.href.replace(/[?&]openExternalBrowser=1/, "");
+  // Back can leave the selected detail visible while the URL points at the list or map.
+  const link = new URL(location.href);
+  link.search = "";
+  link.hash = encodeURIComponent([selectedData.city, selStop[1], stopKey(selStop)].join("~"));
+  const url = link.href;
   const text = t("🚛 {addr} 的垃圾車時間表（台北市垃圾車倒數・sectools.tw）", { addr: selStop[0] });
-  if (navigator.share) { try { await navigator.share({ title: text, text, url }); } catch {} }
-  else { try { await navigator.clipboard.writeText(url); toast(t("連結已複製！可以貼給家人了")); } catch { prompt(t("請複製以下連結"), url); } }
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: text, text, url });
+      return;
+    } catch (error) {
+      if (error?.name === "AbortError") return;
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(url);
+    toast(t("連結已複製！可以貼給家人了"));
+  } catch { prompt(t("請複製以下連結"), url); }
 }
 
 // ===== 產生 .ics（每週重複 + 提醒）=====

@@ -5,6 +5,7 @@ Pass optional slugs to update only specific cards, e.g. `taipei album`.
 Set CHROME_PATH to use a local Chrome binary instead of Playwright's Chromium.
 """
 from html import escape
+from base64 import b64encode
 import json
 from pathlib import Path
 import subprocess
@@ -14,6 +15,7 @@ sys.dont_write_bytecode = True
 from album import THEMES
 from regions import NAMES
 import trucks
+import stickers
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -173,6 +175,30 @@ def cover():
       {postmark("台灣", cover=True)}""")
 
 
+def sticker_cover():
+    samples = []
+    for scene in stickers.SCENES.values():
+        for name in (scene["opening"][2], scene["reply"][0]):
+            data = b64encode((ROOT / f"assets/stickers/{name}.webp").read_bytes()).decode("ascii")
+            samples.append(f'<img src="data:image/webp;base64,{data}" width="192" height="162" alt="">')
+    return f"""<!doctype html><html lang="zh-Hant-TW"><meta charset="utf-8">
+    <style>
+      body {{ margin:0; background:#fffaf0; color:#193f35; font:700 34px/1.4 "PingFang TC","Noto Sans CJK TC",sans-serif; }}
+      main {{ display:flex; height:516px; align-items:center; gap:40px; margin:6px 50px 0; }}
+      b {{ color:#17734c; display:block; font-size:76px; margin:15px 0; font-weight:900; }}
+      span {{ background:linear-gradient(transparent 72%, #ffcf64 72%, #ffcf64 94%, transparent 94%); }}
+      article {{ display:grid; grid-template-columns:repeat(3,1fr); gap:30px 12px; background:#dceee6; padding:26px;
+        border:3px solid #193f35; border-radius:38px; box-shadow:7px 8px #193f35; }}
+      .panorama {{ width:1200px; height:108px; }}
+      .mini-truck {{ width:62px; position:absolute; left:300px; bottom:4px; }}
+    </style><body>
+    <main>
+      <section>貼圖小劇場<b>跟著垃圾車<br><span>逛台灣</span></b>24 張 LINE 動態貼圖</section>
+      <article>{"".join(samples)}</article>
+    </main>{trucks.skyline("")}
+    </body></html>"""
+
+
 RENDER = """
 const { chromium } = require('playwright');
 (async () => {
@@ -191,7 +217,7 @@ const { chromium } = require('playwright');
 """
 
 if __name__ == "__main__":
-    special = {"album": cover, "sectools": night_patrol}
+    special = {"album": cover, "sectools": night_patrol, "stickers": sticker_cover}
     keys = sys.argv[1:] or [*special, *THEMES]
     postcards = {key: special[key]() if key in special else postcard(key) for key in keys}
     subprocess.run(["node", "-e", RENDER], cwd=ROOT, input=json.dumps(postcards), text=True, check=True)

@@ -121,7 +121,7 @@ const { serveTaipeiStatus } = require('./health.cjs');
   // Keep-page-open alert: fires a toast when the run is within the lead time.
   await page.getByRole('button',{name:'開著本頁時提醒'}).click();
   await page.getByRole('button',{name:'取消本頁提醒'}).waitFor();
-  await page.evaluate(()=>{window._describeNext=describeNext; window.describeNext=()=>({t:new Date(Date.now()+3e5),diff:3e5,passed:false,passedMin:1,soon:true});});
+  await page.evaluate(()=>{window._describeNext=describeNext; window.describeNext=s=>({...window._describeNext(s),diff:3e5,passed:false,active:false,soon:true});});
   await page.locator('#toast',{hasText:'分鐘後到'}).waitFor();
   await page.evaluate(()=>{window.describeNext=window._describeNext;});
   await page.locator('#toast button').click();

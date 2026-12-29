@@ -350,5 +350,5 @@ def build(root, site, asset):
         folder = root / "trucks" / slug
         folder.mkdir(parents=True, exist_ok=True)
         (folder / "index.html").write_text(page(site, asset, groups, slug), "utf-8")
-        urls[site + "trucks/" + (slug + "/" if slug else "")] = "2026-12-28"
+        urls[site + "trucks/" + (slug + "/" if slug else "")] = "2026-12-29"
     return urls

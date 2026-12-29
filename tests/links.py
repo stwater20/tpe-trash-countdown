@@ -61,6 +61,9 @@ for url in urls:
     body = src.split("<body>")[1].split("<script>")[0]
     if 'id="q"' in body or path.parts[0] == "trucks":
         assert body.count('id="stickers"') == 1, path
+        assert body.count('class="support-note"') == 1, path
+        assert "碳吉的家" not in body and "Tanji’s Home" not in body, path
+        assert re.search(r'class="sticker-stories" href="(?:\.\./)*stickers/"', body), path
         assert body.count('href="https://store.line.me/stickershop/product/39010232/zh-Hant"') == 1, path
         samples = re.findall(r'(?:src|data-motion)="([^"]*assets/stickers/[^"]+)"', body)
         assert len(set(samples)) == 4, path

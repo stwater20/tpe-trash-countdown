@@ -69,7 +69,26 @@ select,input[type=search] { min-width:0; width:100%; border:1px solid #cbd8cb; b
 .result-bar { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:12px; font-size:13px; color:#52685c; scroll-margin-top:16px; }
 #resultsTop:focus,#detail:focus { outline:0; }
 .text-link { flex:none; min-height:42px; padding:0 5px; font-weight:700; font-size:13px; }
+.time-filter:not([hidden]) { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:3px; border-radius:14px; padding:3px; margin:6px 0; background:var(--card2); }
+.time-filter button { border:0; color:#486256; border-radius:11px; background:none; min-height:44px; padding:5px 3px; line-height:1.35; font-weight:700; font-size:14px; text-wrap:balance; overflow-wrap:anywhere; }
+.time-filter button:hover { background:#e1eadf; }
+.time-filter [aria-pressed=true],.time-filter [aria-pressed=true]:hover { background:var(--green); color:white; }
+.result-options { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0 12px; color:#52685c; font-size:13px; }
+#timeCount:not(:empty) { padding-block:5px; font-variant-numeric:tabular-nums; }
 .result-sort { display:flex; align-items:center; gap:9px; width:fit-content; font-size:13px; color:var(--green); min-height:44px; cursor:pointer; }
+.stops .more-stops { width:100%; margin:10px 0 4px; color:var(--green); }
+.no-time { text-align:center; padding:18px 10px 12px; color:var(--text); font-size:14px; }
+.no-time .btn { display:block; color:var(--green); margin:12px auto 0; }
+.next-match { width:100%; display:grid; grid-template-columns:auto minmax(0,1fr) auto; column-gap:10px; align-items:center; text-align:left; margin-top:12px; padding:13px; border-radius:14px; background:#f0f6ee; border:1px solid #d7e6d3; color:var(--green); line-height:1.55; overflow-wrap:anywhere; }
+.next-match:hover { border-color:var(--green); }
+.next-match svg,.next-match span:last-child { grid-row:1/3; font-size:18px; }
+.next-match span:last-child { grid-column:3; font-size:24px; }
+.next-match span:first-of-type { color:var(--text); font-size:13px; }
+.partial-note { color:#795221; font-size:13px; }
+.partial-note span:not(:empty) { display:inline-block; padding:5px 0; }
+.stops .hint .btn { display:block; max-width:100%; margin:10px auto 0; color:var(--green); overflow-wrap:anywhere; }
+.stop-service { display:block; color:var(--blue); font-weight:650; font-size:13px; margin-top:3px; }
+.stop-service:empty { display:none; }
 .result-sort input { width:18px; height:18px; accent-color:var(--green); }
 .result-sort[hidden],.stops:empty { display:none; }
 .stops { max-height:340px; overflow:auto; margin-top:6px; padding:3px; scrollbar-width:thin; scrollbar-color:var(--line) transparent; }
@@ -163,6 +182,11 @@ footer { border-top:1px solid var(--line); padding-top:22px; color:var(--muted);
 .fav-change { margin:0 14px 14px; padding:10px 12px 0; background:#fff2d7; color:#674420; border-radius:12px; overflow-wrap:anywhere; font-size:14px; }
 .fav-change button { color:var(--green); border:0; background:none; font-weight:700; min-height:44px; text-decoration:underline; text-underline-offset:3px; }
 .fav-when { flex-wrap:wrap; }
+.fav-alternative { display:block; width:calc(100% - 24px); margin:0 12px 12px; min-height:44px; padding:9px 12px; border:0; border-radius:11px; background:#e9f4ec; color:#185637; text-align:left; font-size:13px; line-height:1.6; font-weight:700; font-variant-numeric:tabular-nums; }
+.fav-alternative[hidden] { display:none; }
+.fav-alternative:hover { background:#def0e4; text-decoration:underline; }
+.slot-sooner { display:block; font-size:12px; font-weight:750; color:var(--green); }
+.slot:has(.slot-sooner) { background:#f3faf4; border-color:#94b99f; }
 .quick-links { display:flex; flex-wrap:wrap; gap:4px 18px; font-size:14px; margin-top:14px; font-weight:600; }
 .quick-links a { padding:6px 0; text-underline-offset:4px; }
 .return-link { display:inline-flex; align-items:center; gap:6px; font-weight:700; font-size:14px; min-height:44px; padding:4px 7px; margin-left:-7px; }
