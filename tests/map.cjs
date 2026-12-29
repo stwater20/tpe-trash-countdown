@@ -242,8 +242,8 @@ async function main() {
         group: [['測試路' + i + '號', '測試里', '19:15', 121.5 + i % 50 / 500, 25 + Math.floor(i / 50) / 500]],
       }));
       window.schedule = '今天 19:15';
-      window.show = (rows, lang = 'zh', selectedStop) => TrashMap.show({
-        container: document.getElementById('stopMap'), rows, lang, selectedStop,
+      window.show = (rows, lang = 'zh', selectedStop, regionName) => TrashMap.show({
+        container: document.getElementById('stopMap'), rows, lang, selectedStop, regionName,
         onSelect: row => { window.picked = row; },
         onNearby: coords => { window.area = coords; },
         onClose: () => TrashMap.hide(),
@@ -264,10 +264,12 @@ async function main() {
     assert(await page.getByRole('link', { name: 'OpenStreetMap' }).isVisible());
     await page.locator('.map-cluster').first().press('Enter');
     assert(await page.locator('.stop-map-stage').evaluate(el => el === document.activeElement));
-    await page.evaluate(() => show(rows.slice(0, 1)));
+    await page.evaluate(() => show(rows.slice(0, 1), 'zh', null, '新北市'));
+    assert.match(await page.locator('.stop-map-help strong').innerText(), /表定清運點.*選站.*完整班表.*查車/);
+    assert.match(await page.locator('.stop-map-privacy').innerText(), /OpenStreetMap 會收到地圖瀏覽範圍/);
     await pin.click();
     assert(await page.evaluate(() => !window.picked));
-    await page.click('.map-details');
+    await page.getByRole('button', { name: '完整班表', exact: true }).click();
     assert(await page.evaluate(() => window.picked === rows[0]));
     assert.equal(await pin.getAttribute('aria-current'), 'location');
     assert.match(await summary.getAttribute('aria-label'), /已選[\s\S]*測試路0號[\s\S]*下一班[\s\S]*今天 19:15/);

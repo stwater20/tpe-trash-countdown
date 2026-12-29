@@ -40,7 +40,8 @@ async function main() {
           '<base href="../"><link rel="stylesheet" href="assets/page.css"><link rel="stylesheet" href="assets/live.css">',
           '<button id="liveBtn" type="button" data-city="' + url.pathname.split("/")[2] + '">車輛即時位置</button>',
           '<div id="detail"><button data-live-plate="KED-1385">KED-1385 查位置</button>',
-          '<button data-live-line="227004" data-live-area="雙溪區">查這條路線的車</button></div>',
+          '<button data-live-line="227004" data-live-area="雙溪區" data-live-stop="魚行里站" ',
+          'data-live-at="12:45" data-live-lat="25.0278" data-live-lon="121.8803">查這條路線的車</button></div>',
           '<script src="assets/live.js" defer></script>'
         ].join("") });
       }
@@ -186,6 +187,32 @@ async function main() {
     const before = requests.length;
     await page.goto("http://localhost/site/new-taipei/");
     const line = page.locator("[data-live-line]");
+    const stop = page.locator("#liveMap .fleet-stop");
+    const checkAlignment = async () => {
+      const rect = id => page.locator(id).boundingBox();
+      const [scope, update, close, icon, field] = await Promise.all(
+        ["#liveScope", "#liveRefresh", "#liveClose", "#liveClose svg", "#liveSearch"].map(rect));
+      assert(scope.height >= 44 && update.height === scope.height);
+      assert(Math.abs(scope.y - update.y) < 1 && (!field || Math.abs(field.y - update.y) < 1));
+      assert(Math.abs(close.x + close.width / 2 - icon.x - icon.width / 2) < 1);
+      assert(Math.abs(close.y + close.height / 2 - icon.y - icon.height / 2) < 1);
+      await fit();
+    };
+    const checkStop = async () => {
+      await stop.waitFor();
+      assert.equal(await stop.count(), 1);
+      assert.match(await page.innerText("#liveLine"), /魚行里站/);
+      assert.match(await page.innerText("#liveLine"), /表定\s*12:45/);
+      assert.match(await rows.first().innerText(), /直線約 110 公尺/);
+    };
+    const checkEmpty = async () => {
+      assert.equal(await rows.count(), 0);
+      assert.equal(await pins.count(), 0);
+      assert.equal(await stop.count(), 0);
+      assert(await page.isHidden("#liveMap"));
+      assert.match(await page.innerText(".live-dialog"), /沒有回報不代表停收/);
+      assert(await page.isVisible("#liveBack"));
+    };
     assert.equal(requests.length, before);
     await line.click();
     await status(/2 輛車.*12:39:48/);
@@ -193,21 +220,49 @@ async function main() {
     assert.deepEqual(await rows.locator("strong").allTextContents(), [truck.car, another.car]);
     assert.match(await page.innerText("#liveHint"), /可能延遲.*5 分鐘.*隱藏/);
     assert.match(await page.innerText("#liveLine"), /雙溪區.*227004/);
+    await checkStop();
+    assert.match(await rows.first().innerText(), /1 分鐘內/);
     assert(!(await page.isChecked("#liveWatch")));
-    await fit();
+    await checkAlignment();
     await page.click("#liveScope");
     await status(/4 輛車/);
-    await fit();
+    assert.equal(await stop.count(), 0);
+    assert(await page.isHidden("#liveLine"));
+    assert.doesNotMatch(await page.innerText("#liveList"), /直線約/);
+    await checkAlignment();
     await page.click("#liveScope");
     await status(/2 輛車/);
+    await checkStop();
     assert.equal(requests.length, before + 1, "switching scope is local");
     response = ntpc(unrelated);
     await page.click("#liveRefresh");
     await status(/這條路線.*沒有車輛回報/);
-    assert.equal(await rows.count(), 0);
-    assert.equal(await pins.count(), 0);
+    await checkEmpty();
     assert.equal(new URL(await page.getAttribute(".live-links a:last-child", "href")).hostname, "crd-rubbish.epd.ntpc.gov.tw");
     await fit();
+    await page.click("#liveBack");
+    await page.clock.runFor(50);
+    assert.equal(await page.locator(".live-dialog").count(), 0);
+    assert(await line.evaluate(el => el === document.activeElement));
+
+    // A fresh report far outside the previous view must still be visible alongside the stop.
+    response = ntpc([truck]);
+    await line.click();
+    await status(/1 輛車/);
+    await checkStop();
+    await pins.waitFor();
+    response = ntpc([{ ...truck, time: "2026-12-15T12:39:55", longitude: 121.96 }]);
+    await page.click("#liveRefresh");
+    await status(/12:39:55/);
+    for (const marker of [pins, stop]) {
+      await marker.waitFor();
+      assert(await marker.evaluate(el => {
+        const map = el.closest("#liveMap").getBoundingClientRect();
+        const rect = el.getBoundingClientRect();
+        const x = rect.left + rect.width / 2, y = rect.top + rect.height / 2;
+        return x >= map.left && x <= map.right && y >= map.top && y <= map.bottom;
+      }), "both truck and stop belong in the refreshed map viewport");
+    }
     for (const [sample, text] of [
       [ntpc([]), /沒有提供/],
       [ntpc([], { lastReport: "2026-12-15T12:30:00" }), /12:30:00.*過期/],
@@ -221,8 +276,7 @@ async function main() {
       await page.click("#liveRefresh");
       await received;
       await status(text);
-      assert.equal(await rows.count(), 0);
-      assert.equal(await pins.count(), 0);
+      await checkEmpty();
     }
     response = ntpc([truck], { checked: "2026-12-15T04:35:02Z" });
     await page.click("#liveRefresh");
@@ -230,17 +284,18 @@ async function main() {
     await page.clock.fastForward(3000);
     await status(/回報已過期/);
     assert.equal(await rows.count(), 0, "expired snapshot must remove even a fresh report");
+    await checkEmpty();
     response = ntpc([truck]);
     await page.click("#liveRefresh");
     await status(/1 輛車/);
     const manual = requests.length;
     await page.clock.fastForward(181000);
     assert.equal(requests.length, manual, "no default polling");
+    assert.match(await rows.first().innerText(), /3 分鐘前/);
     await page.clock.setSystemTime(new Date("2026-12-15T04:44:49Z"));
     await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
     await status(/回報已過期/);
-    assert.equal(await rows.count(), 0);
-    assert.equal(await pins.count(), 0);
+    await checkEmpty();
     assert.equal(requests.length, manual);
     response = ntpc([{ ...truck, time: "2026-12-15T12:47:40" }], { checked: "2026-12-15T04:47:48Z" });
     await page.check("#liveWatch");
@@ -257,6 +312,18 @@ async function main() {
     await status(/1 輛車/);
     assert(!(await page.isChecked("#liveWatch")), "closing forgets the polling setting");
     assert(!(await page.isVisible("#liveScope")));
+    await page.click("#liveClose");
+    await page.clock.runFor(50);
+    // A device running two minutes slow must not extend the lifetime of a cached report.
+    await page.clock.setSystemTime(new Date("2026-12-15T04:50:00Z"));
+    response = { ...ntpc([{ ...truck, time: "2026-12-15T12:47:02" }], { checked: "2026-12-15T04:51:15Z" }),
+      headers: { Date: "Tue, 15 Dec 2026 04:52:00 GMT" } };
+    await line.click();
+    await status(/1 輛車/);
+    assert.match(await rows.first().innerText(), /4 分鐘前/);
+    await page.clock.fastForward(2100);
+    await status(/過期/);
+    await checkEmpty();
     await page.click("#liveClose");
     assert.deepEqual(errors, []);
     console.log("PASS: opt-in GPS, exact plates and New Taipei routes, batch and report expiry, filters and map");

@@ -109,6 +109,7 @@
     const settings = { span: prev?.settings.span || 0, clock: !!prev?.settings.clock, byTime: !!prev?.settings.byTime };
     hide();
     const copy = regionName ? { ...labels.zh, map: regionName + "清運點地圖",
+      schedule: regionName === "新北市" ? "地圖顯示表定清運點。選站後可在「完整班表」查車。" : labels.zh.schedule,
       title: regionName.slice(0, -1) + "倒垃圾" } : labels[lang] || labels.zh;
     const hasCoords = s => Number.isFinite(s[3]) && Number.isFinite(s[4]) && s[3] > 0 && s[4] > 0;
     const names = new Set(), repeated = new Set(), byGroup = new Map(), points = [];

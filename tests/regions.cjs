@@ -151,6 +151,10 @@ async function checkRegion(page, slug, { scheduled, uncertain, districts, geocod
     const button = page.locator('#detail button[data-live-line]');
     assert.equal(await button.getAttribute('data-live-line'), scheduled[11]);
     assert.equal(await button.getAttribute('data-live-area'), scheduled[1]);
+    assert.equal(await button.getAttribute('data-live-stop'), htmlAddress(scheduled[0]));
+    assert.equal(await button.getAttribute('data-live-at'), scheduled[2]);
+    assert.equal(Number(await button.getAttribute('data-live-lon')), scheduled[3]);
+    assert.equal(Number(await button.getAttribute('data-live-lat')), scheduled[4]);
     assert.equal(await page.locator('#detail a[href*="dbid="]').count(), 0);
     assert.equal(await page.locator('.live-dialog').count(), 0);
   }
@@ -334,6 +338,12 @@ async function main() {
       const fixture = fixtures.get(slug);
       await checkRegion(city, slug, fixture);
       await checkArtwork(city);
+      if (slug === 'new-taipei') {
+        await city.route('**/api/ntpc-gps', route => route.fulfill({ json: { ok: true, checked: iso(0), data: [] } }));
+        await city.click('.line-link');
+        await city.waitForSelector('#liveBack');
+        await city.check('#liveWatch');
+      }
       override = { ok: false };
       if (fixture.endpoint) {
         assert.equal(fixture.requests, 2, slug + ' should fetch on each page load');
@@ -342,6 +352,7 @@ async function main() {
         await city.evaluate(() => dispatchEvent(new Event('online')));
       }
       await paused(city);
+      assert.equal(await city.locator('.live-dialog[open]').count(), 0, 'an invalid timetable must stop route tracking');
       if (fixture.endpoint) assert(fixture.requests >= 3, slug + ' should attempt a fresh download');
       await city.close();
       override = {};

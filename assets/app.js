@@ -533,7 +533,7 @@ function mapFile(path) {
 }
 function loadMapAssets() {
   if (!mapAssets) mapAssets = Promise.all([
-    mapFile("assets/map.css?v=83216eaa4e34"), mapFile("assets/map.js?v=e7d754d18e15"),
+    mapFile("assets/map.css?v=83216eaa4e34"), mapFile("assets/map.js?v=5bc84a9a73ca"),
     mapFile("assets/streets.js?v=c7ff5ea81ee8").then(() => TrashStreets.load())
   ]).catch(error => { mapAssets = null; throw error; });
   return mapAssets;
@@ -1450,9 +1450,12 @@ function renderDetail() {
   const siblings = selectedData.groupOf.get(s) || [s];
   const canCheck = !uncertain && $("liveBtn")?.getAttribute("aria-haspopup") === "dialog";
   const plate = canCheck && region?.plateFor(s);
-  const route = plate && plate === s[8] ? "" : esc(s[8]) + "・";
-  const vehicle = canCheck && region?.slug === "new-taipei" && /^\d{6}$/.test(s[11])
-    ? `<button type="button" class="line-link" data-live-line="${esc(s[11])}" data-live-area="${esc(selectedData.city)}" aria-haspopup="dialog">查這條路線的車</button>`
+  const checkLine = canCheck && region?.slug === "new-taipei" && /^\d{6}$/.test(s[11]);
+  const route = plate && plate === s[8] ? "" : esc(s[8]) + (checkLine ? "" : "・");
+  const vehicle = checkLine
+    ? `<button type="button" class="line-link" data-live-line="${esc(s[11])}" data-live-area="${esc(selectedData.city)}"
+        data-live-stop="${esc(s[0])}" data-live-at="${esc(scheduleRange(s))}" data-live-lat="${esc(s[4])}" data-live-lon="${esc(s[3])}"
+        aria-haspopup="dialog">${icon("truck")}查這條路線的車</button>`
     : plate ? `<button type="button" class="plate-link" data-live-plate="${esc(plate)}" aria-haspopup="dialog">${esc(plate)} 查位置</button>` : "";
   const prefs = getCalPrefs();
   if (region) prefs.types = prefs.types.filter(id => TYPES.some(type => type.id === id && s[type.idx].includes("1")));
@@ -1466,7 +1469,7 @@ function renderDetail() {
         <button type="button" id="saveStop" class="btn fav" onclick="toggleFav()"></button>
       </div>
       <div class="sname">${icon("pin")}${esc(s[0])}</div>
-      <div class="route">${esc(cityLabel(selectedData.city))}${esc(s[1])}・${route}<span>${esc(t("表定 {time}", { time: scheduleRange(s) }))}</span> ${vehicle}</div>
+      <div class="route"><span class="route-info">${esc(cityLabel(selectedData.city))}${esc(s[1])}・${route}<span>${esc(t("表定 {time}", { time: scheduleRange(s) }))}</span></span> ${vehicle}</div>
       ${siblings.length > 1 ? `<div class="slots" role="group" aria-label="${esc(t("此地點的收運時段"))}"><span>${esc(t("這裡共有 {n} 班：", { n: siblings.length }))}</span>${siblings.map((x, i) =>
         `<button type="button" class="slot${x === s ? " sel" : ""}" data-slot="${i}" aria-pressed="${x === s}">${esc(scheduleRange(x))}<small>${esc(x[8])}</small></button>`).join("")}</div>` : ""}
       ${uncertain ? `<p class="today-box"><b>${esc(t("收運項目待確認"))}</b><br>${region ? "此站沒有可確認的每週班表，暫停倒數和提醒。請先查看官方資料。" : !taipei.useful() ? esc(t("無法確認最新班表，暫停倒數與提醒。可查閱上次的時刻表，連線後請重新載入。")) : esc(t("官方備註有列星期及表定時間，請向清潔隊確認收運項目。本站暫停這一班的倒數、日曆與提醒。"))}</p>` : `

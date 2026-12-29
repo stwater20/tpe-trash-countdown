@@ -22,27 +22,38 @@ html:has(.live-dialog[open]){overflow:hidden}
 }
 .live-dialog button:disabled,.live-dialog input:disabled{cursor:default;opacity:.6}
 .live-dialog :focus-visible{outline:3px solid #376c78;outline-offset:-3px}
-#liveClose{font:26px/1 sans-serif;width:44px;flex:none;background:#e6efe6;color:var(--live-green)}
+#liveClose,#liveRefresh,#liveScope,#liveBack{display:inline-flex;align-items:center;justify-content:center;gap:5px;line-height:1.25;min-height:44px;white-space:nowrap}
+#liveClose{width:44px;flex:none;padding:0;background:#e6efe6;color:var(--live-green)}
+#liveClose svg,#liveRefresh svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#liveRefresh svg{width:16px;height:16px}
 #liveHint,#liveStatus,#liveMapError{margin:6px 0 10px;color:var(--live-note);font-size:13px;line-height:1.55}
+#liveHint span{display:inline-block;max-width:100%;text-wrap:pretty}
 .live-dialog .live-tools{flex:none}
-#liveSearch{width:100%;min-width:0;height:46px;background:white;border:1px solid var(--live-border);font-size:16px;cursor:text;padding:0 10px}
+#liveSearch{width:100%;min-width:0;height:44px;background:white;border:1px solid var(--live-border);font-size:16px;cursor:text;padding:0 10px}
 #liveLine{flex:1;min-width:0;overflow-wrap:anywhere;font-size:15px;color:var(--live-green)}
+#liveLine strong{display:block}
+#liveLine small{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 9px;font-size:12px;color:var(--live-note);margin-top:2px;font-variant-numeric:tabular-nums}
 #liveScope{flex:none;padding:0 10px;background:#e6efe6;color:var(--live-green);font-size:14px;font-weight:700}
-#liveRefresh{background:var(--live-green);color:#fff;font-size:15px;font-weight:700;flex:none;min-width:64px;height:46px}
+#liveRefresh{background:var(--live-green);color:#fff;font-size:14px;font-weight:700;flex:none;min-width:64px}
 #liveRefresh:focus-visible{outline-color:#f2ce68;outline-offset:-5px}
 #liveStatus{font-weight:650;color:var(--live-green);font-variant-numeric:tabular-nums;margin:10px 0}
 #liveMap{border:1px solid var(--live-border);border-radius:14px;flex:0 0 clamp(155px,32vh,320px);background:#e6eee5;isolation:isolate}
 #liveMap .leaflet-control-attribution{font-size:10px}
 #liveMap .leaflet-tooltip{border-radius:9px;border:0;padding:6px 9px;color:#224c39}
-#liveList:not(:empty){margin-top:10px;background:white;border-radius:14px;max-height:34vh;min-height:92px;overflow-y:auto;overscroll-behavior:contain;border:1px solid var(--live-border)}
+#liveList:not(:empty){display:flex;flex-direction:column;margin-top:10px;background:white;border-radius:14px;max-height:34vh;min-height:80px;overflow-y:auto;overscroll-behavior:contain;border:1px solid var(--live-border)}
 #liveList button{
-  width:100%;display:grid;align-items:center;grid-template-columns:minmax(0,1fr) auto;
+  width:100%;flex:1 0 auto;display:grid;align-items:center;align-content:center;grid-template-columns:minmax(0,1fr) auto;
   background:#fff;padding:10px 14px;border-radius:0;gap:2px 10px;
-  border-bottom:1px solid var(--live-border);text-align:left;font-size:15px;overflow-wrap:anywhere;
+  text-align:left;font-size:15px;overflow-wrap:anywhere;
 }
-#liveList button:last-child{border:0}
+#liveList button:not([hidden]) ~ button:not([hidden]){border-top:1px solid var(--live-border)}
 #liveList span{grid-column:1/-1;font-size:13px;color:var(--live-note)}
 #liveList time{font-size:14px;color:var(--live-green);font-variant-numeric:tabular-nums}
+#liveList time small{margin-left:4px;font-size:12px;color:var(--live-note)}
+#liveList .fleet-distance{color:#24577b;font-weight:650}
+#liveFallback{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;background:#e9f1e8;border-radius:14px;padding:10px 12px;margin:6px 0}
+#liveFallback p{margin:0;font-size:14px}
+#liveBack{flex:none;background:#fff;color:var(--live-green);font-weight:650;font-size:14px}
 #liveList button:hover{background:#eef4ec}
 #liveList button[aria-pressed=true]{background:#fcf3d9;box-shadow:inset 4px 0 #b45815}
 .live-dialog .live-links{margin-top:4px;flex:none}
@@ -51,26 +62,34 @@ html:has(.live-dialog[open]){overflow:hidden}
   .live-dialog{padding:10px 12px 4px;width:calc(100% - 16px);max-height:calc(100dvh - 16px);border-radius:16px}
   #liveSearch::placeholder{font-size:13px}
   #liveList button{padding:9px 10px}
-  #liveLine{font-size:13px}
+  #liveLine{font-size:14px}
   #liveScope{padding:0 8px}
-  #liveScope:not([hidden]) + #liveRefresh{min-width:54px}
+  #liveRefresh{padding:0 9px}
+  #liveBack{width:100%}
+  #liveHint span{display:block}
+}
+@media(max-width:360px){
+  #liveScope:not([hidden]) + #liveRefresh{min-width:56px}
+  #liveScope:not([hidden]) + #liveRefresh svg{display:none}
+  #liveLine small{flex-direction:column}
 }
 @media(max-height:500px){
   .live-dialog .live-head{position:sticky;top:-14px;z-index:2;background:#f8f9f4}
   #liveMap{flex-basis:155px}
 }
 @media(min-width:540px) and (max-height:500px){
-  .live-dialog[open]{display:grid;grid-template-columns:1fr 1fr;column-gap:12px;padding-top:6px}
+  .live-dialog[open]{--map-height:clamp(128px,calc(100dvh - 218px),200px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:12px;max-height:calc(100dvh - 12px);padding:4px 14px 0}
   .live-dialog>*{grid-column:1/-1}
   .live-dialog .live-head{position:static;grid-area:1 / 1 / 2 / 3}
-  #liveHint{margin:2px 0 7px}
+  .live-dialog .live-links{margin:0}
+  #liveHint{margin:0 0 4px}
   #liveStatus{margin:4px 0}
-  #liveMap{grid-area:5 / 1;height:155px}
-  #liveMap:not([hidden])~#liveList:not(:empty){grid-area:5 / 2;margin:0;max-height:155px}
+  #liveMap{grid-area:5 / 1;height:var(--map-height)}
+  #liveMap:not([hidden])~#liveList:not(:empty){grid-area:5 / 2;margin:0;max-height:var(--map-height)}
   #liveMapError{grid-row:6}
 }
 .live-dialog .live-controls { display:flex; flex-wrap:wrap; gap:0 8px; align-items:center; justify-content:space-between; }
-.live-dialog:has(#liveList:is(:empty,[hidden])) #liveStatus { color:#79501d; margin-bottom:0; text-wrap:pretty; }
+.live-dialog:has(#liveList:is(:empty,[hidden])) #liveStatus { color:#79501d; flex:1 1 134px; text-wrap:pretty; }
 .live-controls label { display:flex; flex:none; margin-left:auto; align-items:center; gap:5px; font-size:13px; color:var(--live-green); min-height:44px; cursor:pointer; }
 .live-dialog #liveWatch { margin:0; width:17px; height:17px; min-height:17px; padding:0; accent-color:var(--live-green); }
 .live-dialog .fleet-marker button {
@@ -79,6 +98,14 @@ html:has(.live-dialog[open]){overflow:hidden}
   border-radius:14px; box-shadow:0 2px 6px #16342c33,0 0 0 1px #377551;
 }
 .live-dialog .fleet-marker button[aria-pressed=true] { background:#fff2ce; box-shadow:0 0 0 2px #995223,0 2px 8px #15362744; }
+.live-dialog .fleet-stop {
+  background:#24577b;color:white;font-size:13px;line-height:26px;font-weight:700;text-align:center;
+  border-radius:9px;box-shadow:0 0 0 2px white,0 2px 5px #193b5344;pointer-events:none;
+}
+.live-dialog .fleet-stop::before {
+  content:"";position:absolute;bottom:100%;left:calc(50% - 5px);border:5px solid transparent;border-bottom-color:#24577b;
+}
+.live-dialog .fleet-stop.above::before { top:100%;bottom:auto;transform:rotate(180deg); }
 .live-dialog .fleet-truck svg { display:block; width:100%; height:auto; }
 .live-dialog .fleet-marker .fleet-count { color:#fff; background:#256143; border:2px solid white; box-shadow:0 2px 6px #16342c33; }
 @media(min-height:720px) {
@@ -91,11 +118,20 @@ html:has(.live-dialog[open]){overflow:hidden}
 /* 車輛查詢獨立於班表，下載中或暫停倒數時也可使用。 */
 .sync-state #liveBtn { display:inline-flex; align-items:center; min-height:44px; margin-left:auto; text-decoration:none; }
 .sync-state #liveBtn[hidden] { display:none; }
-.route:has(.plate-link,.line-link) > span { white-space:nowrap; }
+.route:has(.plate-link,.line-link) .route-info span { white-space:nowrap; }
+.route:has(.line-link) { display:flex;align-items:center;justify-content:space-between;gap:6px 10px;flex-wrap:wrap; }
+.route:has(.line-link) .route-info { flex:1 1 120px;min-width:0;overflow-wrap:anywhere; }
+.route:has(.line-link) .route-info span { display:block;font-variant-numeric:tabular-nums; }
 .plate-link,.line-link {
   border:0; padding:0 4px; min-height:44px; background:none; color:var(--green);
   font-weight:600; white-space:nowrap; text-decoration:underline; text-underline-offset:3px;
 }
+.route .line-link {
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;flex:none;
+  font-size:13px;padding:0 10px;background:#edf3e9;border-radius:12px;text-decoration:none;
+}
+.route .line-link:hover { background:#dfebda; }
+.route .line-link .ic { width:18px;height:18px; }
 .sync-state:has(#liveBtn) #officialSource { display:inline-flex; align-items:center; min-height:44px; }
 @media(max-width:420px) {
   .sync-state:has(#liveBtn) { padding-inline:0; gap:4px 7px; }

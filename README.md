@@ -73,7 +73,9 @@
 
 **車輛 GPS 和自動更新都預設關閉。** 點「查車輛位置」後才會載入最近的回報。回報可能延遲，請看每台車旁邊的時間。位置到期會自動消失，倒數仍依班表計算。勾選自動更新後，切到其他分頁會暫停，關閉視窗就停止，下次開啟需重新勾選。
 
-在[新北倒垃圾](https://tpe-trash-countdown.sectools.tw/new-taipei/)選好清運點，點「查這條路線的車」即可查看該區同一路線的出勤車輛。新北只顯示未滿 5 分鐘的回報，可手動更新或勾選「每 3 分鐘更新」。沒有近期回報不代表停收。可點「看全市」或查看[新北市官方動態地圖](https://crd-rubbish.epd.ntpc.gov.tw/dispPageBox/Ntpcepd/NtpMP.aspx?ddsPageID=MAP)。
+在[新北倒垃圾](https://tpe-trash-countdown.sectools.tw/new-taipei/)選好清運點，點「查這條路線的車」。地圖會一起標出清運點和同區、同路線車輛的回報位置。清單顯示回報時間，以及車輛回報時與清運點的直線距離。車輛可能繞行或已經過站，無法用距離推算到站時間。
+
+新北只顯示未滿 5 分鐘的回報，可手動更新或勾選「每 3 分鐘更新」。沒有近期回報不代表停收，可回班表確認表定時間，或查看[新北市官方動態地圖](https://crd-rubbish.epd.ntpc.gov.tw/dispPageBox/Ntpcepd/NtpMP.aspx?ddsPageID=MAP)。點「看全市」可改用車號、行政區或回報地點搜尋。
 
 在[台中](https://tpe-trash-countdown.sectools.tw/taichung/)或[高雄](https://tpe-trash-countdown.sectools.tw/kaohsiung/)選好清運點後，點車號旁的「查位置」就能查看同一車號最近的 GPS 回報。台中只顯示近 15 分鐘的回報，高雄為 5 分鐘。沒有符合的車輛時可清除車號查看全市。車輛可能臨時調度，請以現場為準。
 

@@ -53,11 +53,16 @@
   }
   const clock = time => new Date(time + 8 * 3600000).toISOString().slice(11, 19);
   const norm = s => s.normalize("NFKC").toLowerCase().replace(/臺/g, "台").replace(/[-\s]/g, "");
+  function separation([lat, lon], [y, x]) {
+    // Approximate a short straight line locally, even when the map cannot load.
+    const meters = Math.hypot((lat - y) * 110600, (lon - x) * 111320 * Math.cos(lat * Math.PI / 180));
+    if (meters < 10) return "距清運點直線不到 10 公尺";
+    return "距清運點直線約 " + (meters < 1000 ? Math.round(meters / 10) * 10 + " 公尺" : (meters / 1000).toFixed(1) + " 公里");
+  }
   const maxAge = city.minutes * 60000;
-  function parse(data) {
+  function parse(data, now) {
     const rows = Array.isArray(data) ? data : data?.data;
     if (!Array.isArray(rows)) throw new Error("Unexpected format");
-    const now = Date.now();
     // The relay's fetch time and each truck's GPS time have independent deadlines.
     let expires = Infinity;
     if (ntpc) {
@@ -116,23 +121,29 @@
   });
   function openFleet(trigger) {
     const { livePlate: plate = "", liveLine: line, liveArea: area } = trigger.dataset;
+    const { liveStop: stopName, liveAt: scheduledTime, liveLat, liveLon } = trigger.dataset;
+    const lat = Number(liveLat), lon = Number(liveLon);
+    const stop = line && lat > 24.5 && lat < 25.5 && lon > 120.9 && lon < 122.1 ? [lat, lon] : null;
     let routeOnly = Boolean(line);
     const dialog = document.createElement("dialog");
     dialog.className = "live-dialog";
     dialog.setAttribute("aria-labelledby", "liveTitle");
     dialog.setAttribute("aria-describedby", "liveHint");
     dialog.innerHTML = [
-      '<div class="live-head"><h2 id="liveTitle"></h2><button id="liveClose" type="button" aria-label="關閉車輛位置" autofocus>×</button></div>',
+      '<div class="live-head"><h2 id="liveTitle"></h2><button id="liveClose" type="button" aria-label="關閉車輛位置" autofocus>',
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>',
       '<p id="liveHint"></p>',
-      '<div class="live-tools"><strong id="liveLine" hidden></strong>',
+      '<div class="live-tools"><div id="liveLine" hidden></div>',
       '<input type="search" id="liveSearch" placeholder="搜尋車號或地點" aria-label="搜尋車號、編號或地點" autocomplete="off" enterkeyhint="search">',
       '<button type="button" id="liveScope" hidden></button>',
-      '<button type="button" id="liveRefresh">更新</button></div>',
+      '<button type="button" id="liveRefresh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0-.9 6M20 4v6h-6"/></svg>更新</button></div>',
       '<div class="live-controls"><p id="liveStatus" role="status"></p>',
       '<label><input type="checkbox" id="liveWatch" autocomplete="off"> ' + (ntpc ? '每 3 分鐘更新' : '每分鐘更新') + '</label></div>',
       '<div id="liveMap" aria-label="車輛回報地圖" role="region" hidden></div>',
       '<p id="liveMapError" hidden>地圖暫時無法載入，仍可查看下方的回報清單。</p>',
       '<div id="liveList" role="region" aria-label="車輛回報清單"></div>',
+      '<div id="liveFallback" hidden><p>沒有回報不代表停收，請依班表準備。</p>',
+      '<button id="liveBack" type="button">回清運點班表</button></div>',
       '<div class="live-links"><a target="_blank" rel="noopener noreferrer">市府開放資料</a>',
       '<a target="_blank" rel="noopener noreferrer"></a></div>'
     ].join("");
@@ -140,27 +151,52 @@
     const stage = get("liveMap"), list = get("liveList"), status = get("liveStatus");
     const query = get("liveSearch"), refresh = get("liveRefresh");
     query.value = plate;
+    if (ntpc) {
+      query.placeholder = line ? "車號或地點" : "車號、行政區或回報地點";
+      query.setAttribute("aria-label", "搜尋車號、行政區、路線編號或回報地點");
+      get("liveBack").textContent = line ? "回清運點班表" : "回班表查詢";
+      get("liveBack").onclick = () => dialog.close();
+    }
     if (line) {
       const label = get("liveLine"), scope = get("liveScope");
-      label.textContent = area + " · " + line;
+      const name = document.createElement("strong"), meta = document.createElement("small");
+      name.textContent = stopName || area;
+      const route = document.createElement("span");
+      route.textContent = area + " · " + line;
+      meta.append(route);
+      if (scheduledTime) {
+        const time = document.createElement("span");
+        time.textContent = "表定 " + scheduledTime;
+        meta.append(time);
+      }
+      label.append(name, meta);
       scope.hidden = false;
       function showScope() {
         label.hidden = !routeOnly;
         query.hidden = routeOnly;
         scope.textContent = routeOnly ? "看全市" : "回此路線";
+        showHint();
       }
       showScope();
       scope.addEventListener("click", () => {
         routeOnly = !routeOnly;
         query.value = "";
+        selected = null;
         showScope();
         if (cars.length) render();
       });
     }
     const exactPlate = () => plate && norm(query.value) === norm(plate);
-    get("liveTitle").textContent = city.name + "車輛回報位置";
-    get("liveHint").textContent = "GPS 回報可能延遲，滿 " + city.minutes + " 分鐘即隱藏。" +
-      (plate ? "車輛可能臨時調度，" : "") + "時間以台灣為準，倒數依班表計算。";
+    get("liveTitle").textContent = ntpc ? "新北垃圾車位置" : city.name + "車輛回報位置";
+    function showHint() {
+      const hint = get("liveHint");
+      hint.textContent = "GPS 回報可能延遲，滿 " + city.minutes + " 分鐘即隱藏。";
+      const note = document.createElement("span");
+      note.textContent = routeOnly && stop ? "直線距離僅供參考，倒數依班表計算。" :
+        (plate ? "車輛可能臨時調度，" : "") + "時間以台灣為準，倒數依班表計算。";
+      hint.append(note);
+    }
+    if (!line) showHint();
     const [source, official] = dialog.querySelectorAll(".live-links a");
     source.href = city.source;
     official.href = city.official;
@@ -173,16 +209,26 @@
     const truck = document.querySelector(".skyline .mini-truck");
     let map, markers, controller, expiry, library, timer, observer;
     let cars = [], shown = [], selected = null, snapshotExpiry = Infinity;
+    // A slow device clock must not extend a report beyond the relay's five-minute window.
+    let serverStart = 0;
+    const reportNow = () => Math.max(Date.now(), serverStart + performance.now());
     const buttons = new Map();
     function removeMap() {
       observer?.disconnect();
       map?.remove();
       map = markers = null;
       stage.hidden = true;
-
+      get("liveMapError").hidden = true;
+    }
+    function frameRoute() {
+      const points = selected ? [selected.coords] : shown.map(c => c.coords);
+      // Leave room for the zoom control and map credits without compressing a short landscape view.
+      const compact = map.getSize().y < 200;
+      map.fitBounds([stop, ...points], { paddingTopLeft: [64, compact ? 28 : 56],
+        paddingBottomRight: [40, compact ? 44 : 60], maxZoom: 18, animate: false });
     }
     function select(car, fromMap) {
-      if (Date.now() >= Math.min(snapshotExpiry, car.time + maxAge)) { expire(); return; }
+      if (reportNow() >= Math.min(snapshotExpiry, car.time + maxAge)) { expire(); return; }
       buttons.get(selected)?.setAttribute("aria-pressed", "false");
       selected = car;
       const button = buttons.get(car);
@@ -192,14 +238,30 @@
         button.focus({ preventScroll: true });
       }
       if (!map) return;
-      map.setView(car.coords, Math.max(map.getZoom(), 16), { animate: false });
+      if (routeOnly && stop) frameRoute();
+      else map.setView(car.coords, Math.max(map.getZoom(), 16), { animate: false });
       if (!fromMap) stage.scrollIntoView({ block: "nearest" });
     }
 
     function drawVehicles() {
       if (!map || !shown.length) return;
       markers.clearLayers();
-      for (const { group, position } of TrashStreets.groups(map, shown, 51, 46)) {
+      const groups = TrashStreets.groups(map, shown, 51, 46);
+      if (routeOnly && stop) {
+        const point = map.project(stop);
+        const near = groups.find(({ position }) => Math.abs(position.x - point.x) < 56 && Math.abs(position.y - point.y) < 56);
+        // Keep the stop label on the opposite side of a nearby truck.
+        const above = near && near.position.y > point.y + 1;
+        const gap = near ? Math.max(8, 28 - Math.abs(near.position.y - point.y)) : 8;
+        library.marker(stop, {
+          icon: library.divIcon({ html: "清運點", className: "fleet-stop" + (above ? " above" : ""),
+            iconSize: [58, 26], iconAnchor: [29, above ? 26 + gap : -gap] }),
+          interactive: false, keyboard: false, zIndexOffset: 300
+        }).addTo(markers);
+        library.circleMarker(stop, { radius: 5, color: "#fff", weight: 2, fillColor: "#24577b",
+          fillOpacity: 1, interactive: false }).addTo(markers);
+      }
+      for (const { group, position } of groups) {
         const picked = group.includes(selected);
         const car = picked ? selected : group[0];
         const cluster = group.length > 1 && !picked;
@@ -219,7 +281,7 @@
           icon: library.divIcon({ html: button, className: "fleet-marker", iconSize: [46, 44] }),
           keyboard: false, zIndexOffset: picked ? 500 : 0
         }).addTo(markers);
-        if (picked) {
+        if (picked && !(routeOnly && shown.length === 1)) {
           const label = document.createElement("strong");
           label.textContent = car.car + " · " + clock(car.time);
           pin.bindTooltip(label, { direction: "top", offset: [0, -18], permanent: true }).openTooltip();
@@ -241,14 +303,24 @@
           scrollWheelZoom: false, zoomAnimation: false, fadeAnimation: false, zoomControl: false, maxZoom: 19, minZoom: 7
         });
         library.control.zoom({ zoomInTitle: "放大地圖", zoomOutTitle: "縮小地圖" }).addTo(map);
-        TrashStreets.add(map, failed => { get("liveMapError").hidden = !failed; });
+        const current = map;
+        TrashStreets.add(map, failed => { if (map === current) get("liveMapError").hidden = !failed; });
         markers = library.layerGroup().addTo(map);
         map.on("moveend", drawVehicles);
-        observer = new ResizeObserver(() => map?.invalidateSize({ animate: false }));
+        observer = new ResizeObserver(() => {
+          if (map !== current) return;
+          map.invalidateSize({ animate: false });
+          if (routeOnly && stop && shown.length) frameRoute();
+        });
         observer.observe(stage);
         keepView = false;
       }
-      if (selected) {
+      if (routeOnly && stop) {
+        const bounds = keepView && map.getBounds().pad(-0.15);
+        if (bounds && bounds.contains(stop) && (selected ? bounds.contains(selected.coords) :
+            shown.some(car => bounds.contains(car.coords)))) drawVehicles();
+        else frameRoute();
+      } else if (selected) {
         if (keepView && map.getBounds().contains(selected.coords)) drawVehicles();
         else map.setView(selected.coords, Math.max(map.getZoom() || 0, 16), { animate: false });
       } else if (keepView) drawVehicles();
@@ -256,6 +328,7 @@
     }
     function summary() {
       list.hidden = !shown.length;
+      get("liveFallback").hidden = !ntpc || !!shown.length || !routeOnly;
       if (shown.length) {
         status.textContent = shown.length + " 輛車 · 最新回報 " + clock(shown[0].time);
       } else {
@@ -274,6 +347,7 @@
       if (!visible.has(selected)) selected = null;
       for (const [car, button] of buttons) {
         button.hidden = !visible.has(car);
+        if (car.distance) car.distance.hidden = !routeOnly;
         button.setAttribute("aria-pressed", String(car === selected));
       }
       if (!keepView) list.scrollTop = 0;
@@ -287,11 +361,11 @@
       buttons.clear();
       list.replaceChildren();
       removeMap();
-      get("liveMapError").hidden = true;
+      get("liveFallback").hidden = !ntpc;
     }
     function expire() {
       clearTimeout(expiry);
-      const now = Date.now();
+      const now = reportNow();
       const previousCount = cars.length;
       while (cars.length && cars[cars.length - 1].time + maxAge <= now) {
         const old = cars.pop();
@@ -311,7 +385,17 @@
         summary();
         drawVehicles();
       }
-      expiry = setTimeout(expire, Math.min(snapshotExpiry, cars[cars.length - 1].time + maxAge) - now);
+      let next = Math.min(snapshotExpiry, cars[cars.length - 1].time + maxAge);
+      if (ntpc) {
+        for (const car of cars) {
+          const minutes = Math.floor((now - car.time) / 60000);
+          const label = minutes ? minutes + " 分鐘前" : "1 分鐘內";
+          const age = car.age;
+          if (age.textContent !== label) age.textContent = label;
+          next = Math.min(next, car.time + (minutes + 1) * 60000);
+        }
+      }
+      expiry = setTimeout(expire, Math.ceil(next - now));
     }
     function schedule() {
       clearTimeout(timer);
@@ -320,8 +404,10 @@
     async function update() {
       clearTimeout(timer);
       if (!dialog.open || refresh.disabled) return;
+      if (line && window.RegionalSchedule && !window.RegionalSchedule.useful()) return dialog.close();
       refresh.disabled = true;
       if (!cars.length) {
+        get("liveFallback").hidden = true;
         query.disabled = true;
         status.textContent = "正在讀取市府車輛回報…";
       }
@@ -332,7 +418,10 @@
           signal: controller.signal, credentials: "omit", cache: "no-store", referrerPolicy: "no-referrer"
         });
         if (!response.ok) throw new Error("Feed unavailable");
-        const payload = parse(await response.json());
+        const serverTime = Date.parse(response.headers.get("Date"));
+        // HTTP dates have only second precision. Prefer expiring up to a second early.
+        if (ntpc && Number.isFinite(serverTime)) serverStart = serverTime + 999 - performance.now();
+        const payload = parse(await response.json(), reportNow());
         if (!dialog.open) return;
         if (!payload.cars.length) { clear(); status.textContent = payload.empty; return; }
         const previous = selected?.car, keepView = !!map, offset = list.scrollTop;
@@ -348,10 +437,20 @@
           const plate = document.createElement("strong"), at = document.createElement("time"), detail = document.createElement("span");
           plate.textContent = car.car;
           at.textContent = clock(car.time);
+          if (ntpc) {
+            car.age = document.createElement("small");
+            at.append(" ", car.age);
+          }
           // linid in the southern feeds does not identify a timetable route.
           const idLabel = ntpc || slug === "taichung" ? "路線 " : "編號 ";
           detail.textContent = [car.location || car.area, car.route && idLabel + car.route].filter(Boolean).join(" · ");
           button.append(plate, at, detail);
+          if (stop && car.route === line && car.area === area) {
+            car.distance = document.createElement("span");
+            car.distance.className = "fleet-distance";
+            car.distance.textContent = separation(stop, car.coords);
+            button.append(car.distance);
+          }
           button.addEventListener("click", () => select(car, false));
           buttons.set(car, button);
           list.append(button);
@@ -390,12 +489,19 @@
     });
     refresh.addEventListener("click", update);
     get("liveClose").addEventListener("click", () => dialog.close());
+    // The fleet is independent, but a stop lookup relies on the current timetable.
+    const main = line && trigger.closest("main[data-region]");
+    const availability = main && new MutationObserver(() => {
+      if (main.classList.contains("paused")) dialog.close();
+    });
+    if (availability) availability.observe(main, { attributes: true, attributeFilter: ["class"] });
     const resume = () => { if (!document.hidden && cars.length) expire(); schedule(); };
     document.addEventListener("visibilitychange", resume);
     window.addEventListener("pageshow", resume);
     dialog.addEventListener("close", () => {
       clearTimeout(timer);
       controller?.abort();
+      if (availability) availability.disconnect();
       document.removeEventListener("visibilitychange", resume);
       window.removeEventListener("pageshow", resume);
       clear();
