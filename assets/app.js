@@ -1444,11 +1444,16 @@ function renderDetail() {
   const s = selStop;
   if (!s || !selectedData) return;
   const uncertain = hasUnconfirmedSchedule(s);
-  const official = region ? (s[11] && /^\d+$/.test(s[11]) ? region.source.replace("ddsPageID=ROUTE", "ddsPageID=LINEINFO") + "&dbid=" + s[11] : region.source) : "https://www.dep-trash-can.gov.taipei/tcr/";
+  const nationalRoute = region?.source.includes("ddsPageID=ROUTE") && /^\d+$/.test(s[11]);
+  const official = nationalRoute ? region.source.replace("ddsPageID=ROUTE", "ddsPageID=LINEINFO") + "&dbid=" + s[11]
+    : region?.source || "https://www.dep-trash-can.gov.taipei/tcr/";
   const siblings = selectedData.groupOf.get(s) || [s];
-  const plate = !uncertain && $("liveBtn")?.getAttribute("aria-haspopup") === "dialog" && region?.plateFor(s);
+  const canCheck = !uncertain && $("liveBtn")?.getAttribute("aria-haspopup") === "dialog";
+  const plate = canCheck && region?.plateFor(s);
   const route = plate && plate === s[8] ? "" : esc(s[8]) + "・";
-  const vehicle = plate ? `<button type="button" class="plate-link" data-live-plate="${esc(plate)}" aria-haspopup="dialog">${esc(plate)} 查位置</button>` : "";
+  const vehicle = canCheck && region?.slug === "new-taipei" && /^\d{6}$/.test(s[11])
+    ? `<button type="button" class="line-link" data-live-line="${esc(s[11])}" data-live-area="${esc(selectedData.city)}" aria-haspopup="dialog">查這條路線的車</button>`
+    : plate ? `<button type="button" class="plate-link" data-live-plate="${esc(plate)}" aria-haspopup="dialog">${esc(plate)} 查位置</button>` : "";
   const prefs = getCalPrefs();
   if (region) prefs.types = prefs.types.filter(id => TYPES.some(type => type.id === id && s[type.idx].includes("1")));
   const inAppNote = IN_APP === "line"

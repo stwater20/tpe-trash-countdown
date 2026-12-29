@@ -75,12 +75,15 @@ def days(text):
 
 
 def ntpc(row):
+    # The GPS feed uses the same identifier. Keep all six digits, including zeros.
+    if not re.fullmatch(r"[0-9]{6}", row["lineid"]):
+        raise ValueError("Invalid New Taipei route identifier")
     encoded = {"Y": "1", "N": "0", "": "0"}
     flags = ["".join(encoded[row[kind + d]] for d in DAYS) for kind in KINDS]
     if flags == [NONE, NONE, NONE]:
         raise ValueError("Row has no service days")
     return [row["name"], row["city"], clock(row["time"]), *coordinates(row, "longitude", "latitude"),
-            *flags, row["linename"], None, row["village"]]
+            *flags, row["linename"], None, row["village"], row["lineid"]]
 
 
 def hsinchu_days(route, name):
@@ -170,13 +173,19 @@ def convert(city, text):
             raise ValueError("Missing Yilan schedules or recycling routes")
     elif city == "new-taipei":
         stops = [ntpc(row) for row in rows]
+        routes = {}
+        for stop in stops:
+            route = (stop[1], stop[8])
+            if routes.setdefault(stop[11], route) != route:
+                raise ValueError("Conflicting New Taipei route identifier")
     else:
         stops = [timed_stop(row) for row in rows]
     if any(not s[0] or not s[1] or not s[8] for s in stops):
         raise ValueError("Missing stop, area or route")
     if len({s[1] for s in stops}) != n_areas:
         raise ValueError("Incomplete district coverage")
-    if len({tuple(s) for s in stops}) != len(stops):
+    # Route IDs are auxiliary and do not participate in shared links or favorites.
+    if len({tuple(s[:11]) for s in stops}) != len(stops):
         raise ValueError("Duplicate output schedules")
     return sorted(stops, key=lambda s: (s[1], s[0], s[2], s[8], s[3], s[4]))
 

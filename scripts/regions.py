@@ -22,9 +22,8 @@ GROUPS = {
     "南部": ("chiayi-city", "chiayi-county", "tainan", "kaohsiung", "pingtung"),
     "東部與離島": ("hualien", "taitung", "penghu", "kinmen", "lienchiang"),
 }
-LIVE = {"taichung", "tainan", "kaohsiung"}
+LIVE = {"new-taipei", "taichung", "tainan", "kaohsiung"}
 OFFICIAL_MAPS = {
-    "new-taipei": "https://crd-rubbish.epd.ntpc.gov.tw/dispPageBox/Ntpcepd/NtpMP.aspx?ddsPageID=MAP",
     "taoyuan": "https://route.tyoem.gov.tw/",
     "hsinchu-city": "https://7966.hccg.gov.tw/WEB/cleanPoint.html",
     "keelung": "https://green-cycle.klcg.gov.tw/",
@@ -113,8 +112,8 @@ def search_copy(slug, districts):
                 f"台中市垃圾車今天有收嗎？輸入路名、門牌或里名，查西屯、北屯等 {districts} 區的清運點、下一班表定時間和資源回收日。開啟車輛即時位置，可看市府最近的 GPS 回報。")
     if slug == "new-taipei":
         lead = "用定位或路名找附近清運點，查看下一班表定時間。"
-        return (prefix + "清運點地圖與下一班倒數", lead,
-                f"在地圖上找新北市 {districts} 區的垃圾車停靠點，查每週收運日和下一班表定時間。想知道車在哪裡，也可前往新北市環保局的即時地圖。")
+        return (prefix + "清運點地圖、下一班倒數與車輛位置", lead,
+                f"在地圖上找新北市 {districts} 區的垃圾車停靠點，查每週收運日和下一班表定時間。選好清運點後可查這條路線近 5 分鐘的 GPS 回報，位置可能延遲。")
     if slug in LIVE:
         feature = "清運點地圖" if slug in GEO else "清運路線"
         lead = f"查{city}垃圾車班表，也能看市府最近回報的車輛位置。"
@@ -210,7 +209,7 @@ def render(root, site, asset, src, slug, areas):
     # GPS and the timetable have separate sources and separate failure states.
     quick_live = ""
     if live:
-        quick_live = f'<button type="button" id="liveBtn" data-city="{slug}">車輛即時位置</button>'
+        quick_live = f'<button type="button" id="liveBtn" data-city="{slug}">查車輛位置</button>'
     elif slug in OFFICIAL_MAPS:
         quick_live = (f'<a id="liveBtn" href="{escape(OFFICIAL_MAPS[slug])}" target="_blank" rel="noopener noreferrer" '
                       f'aria-label="{city}官方清運動態（另開分頁）">官方清運動態</a>')

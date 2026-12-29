@@ -71,7 +71,9 @@
 - 「同車下一站」依台北同一行政區、服務日、路線與車次的表定順序判斷。其他縣市顯示「同線下一站」。無法確認下一站時，會在同區找一小時內、直線一公里內且能收相同項目的其他班次。沒有符合的資料就不推薦。
 - 地圖上的倒數依據已核對的班表。資料過期、檢查失敗或收運項目不明時，暫停相關倒數和推薦。
 
-台中、台南及高雄的「車輛即時位置」會用各地小車標出市府最近的 GPS 回報。預設在開啟或手動更新時讀取。可勾選「每分鐘更新」，切換分頁時暫停，關閉視窗即停止。超過有效時間的回報會隱藏，兩次回報之間不推算位置。車輛位置不會改動班表倒數。
+**車輛 GPS 和自動更新都預設關閉。** 點「查車輛位置」後才會載入最近的回報。回報可能延遲，請看每台車旁邊的時間。位置到期會自動消失，倒數仍依班表計算。勾選自動更新後，切到其他分頁會暫停，關閉視窗就停止，下次開啟需重新勾選。
+
+在[新北倒垃圾](https://tpe-trash-countdown.sectools.tw/new-taipei/)選好清運點，點「查這條路線的車」即可查看該區同一路線的出勤車輛。新北只顯示未滿 5 分鐘的回報，可手動更新或勾選「每 3 分鐘更新」。沒有近期回報不代表停收。可點「看全市」或查看[新北市官方動態地圖](https://crd-rubbish.epd.ntpc.gov.tw/dispPageBox/Ntpcepd/NtpMP.aspx?ddsPageID=MAP)。
 
 在[台中](https://tpe-trash-countdown.sectools.tw/taichung/)或[高雄](https://tpe-trash-countdown.sectools.tw/kaohsiung/)選好清運點後，點車號旁的「查位置」就能查看同一車號最近的 GPS 回報。台中只顯示近 15 分鐘的回報，高雄為 5 分鐘。沒有符合的車輛時可清除車號查看全市。車輛可能臨時調度，請以現場為準。
 
@@ -79,7 +81,7 @@
 
 [台中市府元旦公告](https://www.taichung.gov.tw/3438622/post)列出的 2027 年 1 月 1 日和 3 日不提供沿街收運。網站倒數、提醒和新下載的日曆檔會略過這兩天。已匯入的行程與 Google 日曆每週重複提醒仍需自行調整。公告提示於台灣時間 1 月 4 日自動隱藏。
 
-台北首頁的「查新北市」可搜尋[新北倒垃圾](https://ntpc-trash-countdown.sectools.tw/)的表定班次。[新北](https://crd-rubbish.epd.ntpc.gov.tw/dispPageBox/Ntpcepd/NtpMP.aspx?ddsPageID=MAP)、[桃園](https://route.tyoem.gov.tw/)、[新竹市](https://7966.hccg.gov.tw/WEB/cleanPoint.html)和[基隆](https://green-cycle.klcg.gov.tw/)各縣市頁也提供「官方清運動態」，點選後會另開市府查詢頁。
+台北首頁的「查新北市」可搜尋[新北倒垃圾](https://ntpc-trash-countdown.sectools.tw/)的表定班次。[桃園](https://route.tyoem.gov.tw/)、[新竹市](https://7966.hccg.gov.tw/WEB/cleanPoint.html)和[基隆](https://green-cycle.klcg.gov.tw/)各縣市頁也提供「官方清運動態」，點選後會另開市府查詢頁。
 
 ## 隱私與離線使用
 
@@ -92,7 +94,7 @@
 
 ## 開發
 
-這是部署在 GitHub Pages 的靜態網站。儲存庫已包含清運資料與產生好的頁面，預覽只需要 Python 3。搜尋、倒數和日曆都在瀏覽器執行。
+班表網站部署在 GitHub Pages。新北查車另用 Cloudflare Worker。儲存庫已包含清運資料與產生好的頁面，預覽只需要 Python 3。搜尋、倒數和日曆都在瀏覽器執行。
 
 ```sh
 git clone https://github.com/stwater20/tpe-trash-countdown.git
@@ -110,7 +112,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 | 縣市小車與頁尾風景 | [車色、車頂與構圖](scripts/trucks.py) · [北部地標](scripts/landmarks_north.py) · [中南部地標](scripts/landmarks_west.py) · [東部和離島地標](scripts/landmarks_east.py) |
 | 小車圖鑑、集章與分享 | [車名、故事與頁面](scripts/album.py) · [集章與分享](assets/album.js) · [樣式](assets/album.css) · [明信片產生器](scripts/truck_postcards.py) |
 | 貼圖小劇場與試播 | [情境和文案](scripts/stickers.py) · [試播與切換](assets/stories.js) · [樣式](assets/stories.css) · [分享圖](assets/postcards/stickers-family.png) |
-| 車輛回報 | [live.js](assets/live.js) · [live.css](assets/live.css) |
+| 車輛回報 | [live.js](assets/live.js) · [live.css](assets/live.css) · [新北查車 Worker](workers/ntpc-gps.mjs) |
 | 清運點地圖、共用街景與新北快查 | [map.js](assets/map.js) · [streets.js](assets/streets.js) · [ntpc.js](assets/ntpc.js) |
 | 區、里、道路時間表與語系頁 | [build-pages.py](scripts/build-pages.py) · [page.js](assets/page.js) · [page.css](assets/page.css) |
 | 今天與明天的班表、跨日班次與版本檢查 | [班表彙整](scripts/build-pages.py) · [today.js](assets/today.js) · [today.css](assets/today.css) |
@@ -138,6 +140,16 @@ python3 -m http.server 8000 --bind 127.0.0.1
 | [環境部全國垃圾車清運路線查詢網](https://hwms.moenv.gov.tw/dispPageBox/route/routeCP.aspx?ddsPageID=ROUTE) 其餘 13 縣市 | [每週三 01:09](.github/workflows/update-regions.yml) | `python3 -B scripts/sync_regions.py national` |
 | [臺北市行人專用清潔箱](https://data.gov.tw/dataset/121355) | [每月 2 日 06:00](.github/workflows/update-bins.yml) | `node scripts/fetch-bins.mjs` |
 | [臺北市社會福利團體(機構)設置舊衣回收設施據點](https://data.gov.tw/dataset/147163) | [每月 2 日 07:00](.github/workflows/update-clothes.yml) | `node scripts/fetch-clothes.mjs` |
+
+### 新北車輛位置服務
+
+新北市政府環境保護局提供的[新北市垃圾清運車輛所在位置](https://data.gov.tw/dataset/122972)與[新北市垃圾車路線](https://data.gov.tw/dataset/125664)依[政府資料開放授權條款第 1 版](https://data.gov.tw/license)提供。班表每天同步，保留市府的六位數路線編號 `lineid`。瀏覽器按路線編號及行政區比對車輛，查詢時不會傳送所選清運點。
+
+- Cloudflare Worker `ntpc-trash-gps` 僅綁定 `https://tpe-trash-countdown.sectools.tw/api/ntpc-gps`。它在使用者查車時下載市府公開 CSV，同一服務節點最多共用 180 秒。無定時背景下載，瀏覽器和離線快取都不保存回報。
+- 伺服器和瀏覽器都依車機時間排除滿 5 分鐘的座標。即使取得快取，仍須重新檢查。車機資料全部過期時，只提供最後回報時間。市府服務出錯時回傳 503，不沿用舊位置。
+- 修改 [Worker 程式](workers/ntpc-gps.mjs) 後，執行 `node --test tests/ntpc-gps.test.mjs`，再到 Cloudflare Workers 編輯及部署同一個 Worker。GitHub Pages 只會發布前端。自行架站若未部署該路由，仍可查班表並開啟官方地圖。
+
+### 班表同步與驗證
 
 依資料來源使用 Node.js 22 或 Python 3.10 以上與 curl。全國資料採限速分頁下載，可附加 `--city kaohsiung` 單獨同步。首次新增縣市要指定 `--city`，先通過整份班表驗證，再執行建置及測試。日常排程只處理已有班表與狀態檔的縣市。可在 Actions 選擇 `check_only` 試跑，避免修改正式資料。
 

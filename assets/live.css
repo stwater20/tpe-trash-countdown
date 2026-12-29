@@ -26,6 +26,8 @@ html:has(.live-dialog[open]){overflow:hidden}
 #liveHint,#liveStatus,#liveMapError{margin:6px 0 10px;color:var(--live-note);font-size:13px;line-height:1.55}
 .live-dialog .live-tools{flex:none}
 #liveSearch{width:100%;min-width:0;height:46px;background:white;border:1px solid var(--live-border);font-size:16px;cursor:text;padding:0 10px}
+#liveLine{flex:1;min-width:0;overflow-wrap:anywhere;font-size:15px;color:var(--live-green)}
+#liveScope{flex:none;padding:0 10px;background:#e6efe6;color:var(--live-green);font-size:14px;font-weight:700}
 #liveRefresh{background:var(--live-green);color:#fff;font-size:15px;font-weight:700;flex:none;min-width:64px;height:46px}
 #liveRefresh:focus-visible{outline-color:#f2ce68;outline-offset:-5px}
 #liveStatus{font-weight:650;color:var(--live-green);font-variant-numeric:tabular-nums;margin:10px 0}
@@ -49,6 +51,9 @@ html:has(.live-dialog[open]){overflow:hidden}
   .live-dialog{padding:10px 12px 4px;width:calc(100% - 16px);max-height:calc(100dvh - 16px);border-radius:16px}
   #liveSearch::placeholder{font-size:13px}
   #liveList button{padding:9px 10px}
+  #liveLine{font-size:13px}
+  #liveScope{padding:0 8px}
+  #liveScope:not([hidden]) + #liveRefresh{min-width:54px}
 }
 @media(max-height:500px){
   .live-dialog .live-head{position:sticky;top:-14px;z-index:2;background:#f8f9f4}
@@ -64,8 +69,9 @@ html:has(.live-dialog[open]){overflow:hidden}
   #liveMap:not([hidden])~#liveList:not(:empty){grid-area:5 / 2;margin:0;max-height:155px}
   #liveMapError{grid-row:6}
 }
-.live-dialog .live-controls { display:flex; gap:8px; align-items:center; justify-content:space-between; }
-.live-controls label { display:flex; flex:none; align-items:center; gap:5px; font-size:13px; color:var(--live-green); min-height:44px; cursor:pointer; }
+.live-dialog .live-controls { display:flex; flex-wrap:wrap; gap:0 8px; align-items:center; justify-content:space-between; }
+.live-dialog:has(#liveList:is(:empty,[hidden])) #liveStatus { color:#79501d; margin-bottom:0; text-wrap:pretty; }
+.live-controls label { display:flex; flex:none; margin-left:auto; align-items:center; gap:5px; font-size:13px; color:var(--live-green); min-height:44px; cursor:pointer; }
 .live-dialog #liveWatch { margin:0; width:17px; height:17px; min-height:17px; padding:0; accent-color:var(--live-green); }
 .live-dialog .fleet-marker button {
   display:flex; justify-content:center; align-items:center; width:46px; height:44px; padding:0 2px;
@@ -85,8 +91,8 @@ html:has(.live-dialog[open]){overflow:hidden}
 /* 車輛查詢獨立於班表，下載中或暫停倒數時也可使用。 */
 .sync-state #liveBtn { display:inline-flex; align-items:center; min-height:44px; margin-left:auto; text-decoration:none; }
 .sync-state #liveBtn[hidden] { display:none; }
-.route:has(.plate-link) > span { white-space:nowrap; }
-.plate-link {
+.route:has(.plate-link,.line-link) > span { white-space:nowrap; }
+.plate-link,.line-link {
   border:0; padding:0 4px; min-height:44px; background:none; color:var(--green);
   font-weight:600; white-space:nowrap; text-decoration:underline; text-underline-offset:3px;
 }

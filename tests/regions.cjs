@@ -118,7 +118,7 @@ async function checkRegion(page, slug, { scheduled, uncertain, districts, geocod
     assert((await page.title()).startsWith(city + '垃圾車時間查詢｜'), slug);
   }
   const official = {
-    'new-taipei': 'crd-rubbish.epd.ntpc.gov.tw', taoyuan: 'route.tyoem.gov.tw',
+    taoyuan: 'route.tyoem.gov.tw',
     'hsinchu-city': '7966.hccg.gov.tw', keelung: 'green-cycle.klcg.gov.tw'
   }[slug];
   if (official) {
@@ -127,7 +127,7 @@ async function checkRegion(page, slug, { scheduled, uncertain, districts, geocod
     assert.equal(await map.getAttribute('target'), '_blank');
     assert.match(await map.getAttribute('rel'), /noreferrer/);
     assert.equal(await page.locator('script[src*="assets/live.js"]').count(), 0);
-  } else if (['taichung', 'tainan', 'kaohsiung'].includes(slug)) {
+  } else if (['new-taipei', 'taichung', 'tainan', 'kaohsiung'].includes(slug)) {
     assert(await page.locator('.sync-state button#liveBtn').isVisible());
   }
   assert.equal(await page.title(), await page.getAttribute('meta[property="og:title"]', 'content'));
@@ -147,6 +147,13 @@ async function checkRegion(page, slug, { scheduled, uncertain, districts, geocod
     await page.click('#resetLookup');
   }
   await selectStop(page, scheduled);
+  if (slug === 'new-taipei') {
+    const button = page.locator('#detail button[data-live-line]');
+    assert.equal(await button.getAttribute('data-live-line'), scheduled[11]);
+    assert.equal(await button.getAttribute('data-live-area'), scheduled[1]);
+    assert.equal(await page.locator('#detail a[href*="dbid="]').count(), 0);
+    assert.equal(await page.locator('.live-dialog').count(), 0);
+  }
   if (slug === 'kaohsiung') {
     const plate = plates?.[scheduled[11]];
     assert.equal(await page.locator('.plate-link').count(), plate ? 1 : 0);

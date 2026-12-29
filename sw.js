@@ -3,7 +3,7 @@ const CACHE = "tpe-trash-v3";
 const SHELL = ["./", "index.html", "privacy/", "data/index.json", "manifest.webmanifest", "assets/icon.svg", "assets/icon-192.png",
   "assets/stickers.css?v=0ddda5bcb9fa", "assets/stickers.js?v=00b3a20c32b0",
   "assets/address.js?v=b2070d8bf181",
-  "assets/app.js?v=d531b75a9594", "assets/app.css?v=43a14fd5b239", "assets/ntpc.js?v=6bd4f836e288", "assets/ntpc.css?v=83c2dd46798b"];
+  "assets/app.js?v=29214caf2dab", "assets/app.css?v=43a14fd5b239", "assets/ntpc.js?v=6bd4f836e288", "assets/ntpc.css?v=83c2dd46798b"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -38,7 +38,7 @@ self.addEventListener("fetch", e => {
   if (req.method !== "GET" || !req.url.startsWith(self.registration.scope)) return;
   // 僅快取本站公開資源，略過 CDN 注入的驗證、分析等端點。
   const path = req.url.slice(self.registration.scope.length).split("?")[0];
-  if (path.startsWith("cdn-cgi/") || path.endsWith(".status.json")) return;
+  if (path.startsWith("cdn-cgi/") || path.startsWith("api/") || path.endsWith(".status.json")) return;
   if (req.mode !== "navigate" && !/^(assets\/|data\/|manifest\.webmanifest$)/.test(path)) return;
   const key = req.mode === "navigate" ? req.url.split("?")[0] : req;
 

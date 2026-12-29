@@ -1,5 +1,7 @@
 """Offline fixtures for scripts/fetch-north.py. Run with python3 tests/test_north.py."""
+import csv
 import importlib.util
+import io
 import json
 import tempfile
 import unittest
@@ -13,22 +15,56 @@ north = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(north)
 
 
+def ntpc_row(**changes):
+    row = {kind + day: "" for day in north.DAYS for kind in north.KINDS}
+    row.update(city="板橋區", village="文化里", name="測試路1號", linename="下午",
+               lineid="001234", rank="1", longitude="121.53", latitude="25.02", time="7:08",
+               garbagemonday="Y", garbagesaturday="Y", recyclingsunday="Y")
+    return {**row, **changes}
+
+
+def csv_text(*rows):
+    output = io.StringIO()
+    writer = csv.DictWriter(output, fieldnames=rows[0].keys())
+    writer.writeheader()
+    writer.writerows(rows)
+    return output.getvalue()
+
+
 class NorthTests(unittest.TestCase):
     def test_ntpc_independent_weekdays_and_missing_data(self):
-        row = {kind + day: "" for day in north.DAYS for kind in north.KINDS}
-        row.update(city="板橋區", village="文化里", name="測試路1號", linename="下午",
-                   longitude="121.53", latitude="25.02", time="7:08",
-                   garbagemonday="Y", garbagesaturday="Y", recyclingsunday="Y")
+        row = ntpc_row()
         self.assertEqual(north.ntpc(row), [
             "測試路1號", "板橋區", "07:08", 121.53, 25.02, "0100001", "1000000",
-            "0000000", "下午", None, "文化里",
+            "0000000", "下午", None, "文化里", "001234",
         ])
+        for lineid in ("", "12345", "1234567", "１２３４５６", "1234-5", "A12345"):
+            with self.subTest(lineid=lineid), self.assertRaises(ValueError):
+                north.ntpc(ntpc_row(lineid=lineid))
         with self.assertRaises(KeyError):
             north.ntpc(dict(row, recyclingmonday="unrecognized"))
         with self.assertRaises(ValueError):
             north.ntpc(dict(row, time="24:90"))
         with self.assertRaises(ValueError):
             north.ntpc(dict(row, latitude="NaN"))
+
+    def test_ntpc_route_id_only_change_and_ambiguous_rows(self):
+        slug = "new-taipei"
+        with tempfile.TemporaryDirectory() as tmp, patch.object(north, "download") as download, \
+                patch.dict(north.SOURCES, {slug: (125664, "test", 1, 1)}):
+            target = Path(tmp) / f"{slug}.json"
+            download.return_value = csv_text(ntpc_row())
+            north.sync(slug, Path(tmp))
+            first = json.loads(target.read_bytes())["stops"][0]
+            download.return_value = csv_text(ntpc_row(lineid="220001"))
+            north.sync(slug, Path(tmp))
+            previous = target.read_bytes()
+            self.assertEqual(json.loads(previous)["stops"], [[*first[:11], "220001"]])
+            for extra in (ntpc_row(rank="2", linename="晚間"), ntpc_row(lineid="220001")):
+                with self.subTest(extra=extra), self.assertRaises(ValueError):
+                    download.return_value = csv_text(ntpc_row(), extra)
+                    north.sync(slug, Path(tmp))
+                self.assertEqual(target.read_bytes(), previous)
 
     def test_missing_days_cannot_create_sunday_service(self):
         self.assertEqual(north.days("0"), north.UNKNOWN)

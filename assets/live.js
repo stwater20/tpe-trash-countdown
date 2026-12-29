@@ -3,6 +3,13 @@
   const opener = document.getElementById("liveBtn");
   if (!opener) return;
   const cities = {
+    "new-taipei": {
+      name: "新北市", minutes: 5, pollMinutes: 3,
+      api: "/api/ntpc-gps",
+      source: "https://data.gov.tw/dataset/122972",
+      official: "https://crd-rubbish.epd.ntpc.gov.tw/dispPageBox/Ntpcepd/NtpMP.aspx?ddsPageID=MAP",
+      label: "新北市官方動態地圖"
+    },
     taichung: {
       name: "台中市", minutes: 15,
       api: "https://newdatacenter.taichung.gov.tw/api/v1/no-auth/resource.download?rid=c923ad20-2ec6-43b9-b3ab-54527e99f7bc",
@@ -24,6 +31,7 @@
   };
   const slug = opener.dataset.city;
   const city = cities[slug];
+  const ntpc = slug === "new-taipei";
   if (!city?.official) { opener.hidden = true; return; }
 
   if (typeof HTMLDialogElement === "undefined" || !HTMLDialogElement.prototype.showModal) {
@@ -33,7 +41,7 @@
   }
   opener.setAttribute("aria-haspopup", "dialog");
 
-  // 三市採用不同格式，且都以台灣當地時間回報。避免瀏覽器用裝置時區解讀。
+  // 車機採用不同格式，且都以台灣當地時間回報。避免瀏覽器用裝置時區解讀。
   function reportTime(time) {
     const match = /^(\d{4})-?(\d{2})-?(\d{2})[ T](\d{2}):?(\d{2}):?(\d{2})$/.exec(time);
     if (!match) return NaN;
@@ -50,12 +58,25 @@
     const rows = Array.isArray(data) ? data : data?.data;
     if (!Array.isArray(rows)) throw new Error("Unexpected format");
     const now = Date.now();
+    // The relay's fetch time and each truck's GPS time have independent deadlines.
+    let expires = Infinity;
+    if (ntpc) {
+      const checked = Date.parse(data.checked);
+      if (data.ok !== true || !/(Z|[+-]\d{2}:\d{2})$/.test(data.checked) ||
+          !Number.isFinite(checked) || checked > now) throw new Error("Invalid GPS snapshot");
+      expires = checked + maxAge;
+      if (expires <= now) return { cars: [], empty: "整批回報已過期，暫不顯示位置。請稍後再更新。" };
+    }
     const cars = new Map();
-    let outdated = 0;
+    const latest = ntpc ? reportTime(data.lastReport) : NaN;
+    let outdated = latest + maxAge <= now ? latest : 0;
     for (const row of rows) {
       const car = String(row?.car ?? "").trim();
       if (!car) continue;
-      const lat = Number(row.Y ?? row.y), lon = Number(row.X ?? row.x);
+      const lat = ntpc ? row.latitude : Number(row.Y ?? row.y);
+      const lon = ntpc ? row.longitude : Number(row.X ?? row.x);
+      if (ntpc && (!Number.isFinite(lat) || !Number.isFinite(lon) ||
+          !/^\d{6}$/.test(row.lineid) || typeof row.cityname !== "string" || !row.cityname.trim())) continue;
       if (!(lat > 21.8 && lat < 25.5 && lon > 119.8 && lon < 122.1)) continue;
       const time = reportTime(row.time);
       if (!Number.isFinite(time) || time > now) continue;
@@ -63,13 +84,14 @@
       const identity = norm(car);
       if (!identity || (cars.has(identity) && cars.get(identity).time >= time)) continue;
       const route = String(row.lineid ?? row.linid ?? "").trim();
+      const area = ntpc ? row.cityname.trim() : "";
       const location = String(row.location ?? "").trim();
-      cars.set(identity, { car, route, location, time, coords: [lat, lon], key: norm([car, route, location].join("|")) });
+      cars.set(identity, { car, route, area, location, time, coords: [lat, lon], key: norm([car, route, area, location].join("|")) });
     }
-    const empty = !rows.length ? "目前市府沒有提供車輛回報。"
-      : outdated ? "市府最新回報為 " + new Date(outdated + 8 * 3600000).toISOString().slice(0, 16).replace("T", " ") + "，已過期，暫不顯示位置。"
+    const empty = outdated ? "市府最新回報為 " + new Date(outdated + 8 * 3600000).toISOString().slice(0, 19).replace("T", " ") + "，已過期，暫不顯示位置。"
+      : !rows.length ? "目前市府沒有提供車輛回報。"
       : "目前沒有時間與座標都有效的回報，請稍後再試。";
-    return { cars: [...cars.values()].sort((a, b) => b.time - a.time), empty };
+    return { cars: [...cars.values()].sort((a, b) => b.time - a.time), empty, expires };
   }
 
   async function loadMap() {
@@ -86,23 +108,28 @@
   }
 
   opener.addEventListener("click", () => openFleet(opener));
-  if (slug === "taichung" || slug === "kaohsiung") {
-    document.getElementById("detail")?.addEventListener("click", event => {
-      const trigger = event.target.closest("button[data-live-plate]");
-      if (trigger && (!window.RegionalSchedule || window.RegionalSchedule.useful())) openFleet(trigger, trigger.dataset.livePlate);
-    });
-  }
-  function openFleet(trigger, plate = "") {
+  document.getElementById("detail")?.addEventListener("click", event => {
+    const trigger = event.target.closest(ntpc ? "button[data-live-line]" : "button[data-live-plate]");
+    if (!trigger || (window.RegionalSchedule && !window.RegionalSchedule.useful())) return;
+    if (ntpc && (!/^\d{6}$/.test(trigger.dataset.liveLine) || !trigger.dataset.liveArea)) return;
+    openFleet(trigger);
+  });
+  function openFleet(trigger) {
+    const { livePlate: plate = "", liveLine: line, liveArea: area } = trigger.dataset;
+    let routeOnly = Boolean(line);
     const dialog = document.createElement("dialog");
     dialog.className = "live-dialog";
     dialog.setAttribute("aria-labelledby", "liveTitle");
+    dialog.setAttribute("aria-describedby", "liveHint");
     dialog.innerHTML = [
       '<div class="live-head"><h2 id="liveTitle"></h2><button id="liveClose" type="button" aria-label="關閉車輛位置" autofocus>×</button></div>',
       '<p id="liveHint"></p>',
-      '<div class="live-tools"><input type="search" id="liveSearch" placeholder="搜尋車號或地點" aria-label="搜尋車號、編號或地點" autocomplete="off" enterkeyhint="search">',
+      '<div class="live-tools"><strong id="liveLine" hidden></strong>',
+      '<input type="search" id="liveSearch" placeholder="搜尋車號或地點" aria-label="搜尋車號、編號或地點" autocomplete="off" enterkeyhint="search">',
+      '<button type="button" id="liveScope" hidden></button>',
       '<button type="button" id="liveRefresh">更新</button></div>',
       '<div class="live-controls"><p id="liveStatus" role="status"></p>',
-      '<label><input type="checkbox" id="liveWatch"> 每分鐘更新</label></div>',
+      '<label><input type="checkbox" id="liveWatch" autocomplete="off"> ' + (ntpc ? '每 3 分鐘更新' : '每分鐘更新') + '</label></div>',
       '<div id="liveMap" aria-label="車輛回報地圖" role="region" hidden></div>',
       '<p id="liveMapError" hidden>地圖暫時無法載入，仍可查看下方的回報清單。</p>',
       '<div id="liveList" role="region" aria-label="車輛回報清單"></div>',
@@ -113,10 +140,27 @@
     const stage = get("liveMap"), list = get("liveList"), status = get("liveStatus");
     const query = get("liveSearch"), refresh = get("liveRefresh");
     query.value = plate;
+    if (line) {
+      const label = get("liveLine"), scope = get("liveScope");
+      label.textContent = area + " · " + line;
+      scope.hidden = false;
+      function showScope() {
+        label.hidden = !routeOnly;
+        query.hidden = routeOnly;
+        scope.textContent = routeOnly ? "看全市" : "回此路線";
+      }
+      showScope();
+      scope.addEventListener("click", () => {
+        routeOnly = !routeOnly;
+        query.value = "";
+        showScope();
+        if (cars.length) render();
+      });
+    }
     const exactPlate = () => plate && norm(query.value) === norm(plate);
     get("liveTitle").textContent = city.name + "車輛回報位置";
-    get("liveHint").textContent = "只顯示近 " + city.minutes + " 分鐘的 GPS 回報。" +
-      (plate ? "表定車輛可能臨時調度，請以現場為準。" : "車輛可能已移動，時間以台灣為準。");
+    get("liveHint").textContent = "GPS 回報可能延遲，滿 " + city.minutes + " 分鐘即隱藏。" +
+      (plate ? "車輛可能臨時調度，" : "") + "時間以台灣為準，倒數依班表計算。";
     const [source, official] = dialog.querySelectorAll(".live-links a");
     source.href = city.source;
     official.href = city.official;
@@ -125,9 +169,10 @@
     dialog.showModal();
 
     const watch = get("liveWatch");
+    watch.checked = false;
     const truck = document.querySelector(".skyline .mini-truck");
     let map, markers, controller, expiry, library, timer, observer;
-    let cars = [], shown = [], selected = null;
+    let cars = [], shown = [], selected = null, snapshotExpiry = Infinity;
     const buttons = new Map();
     function removeMap() {
       observer?.disconnect();
@@ -137,7 +182,7 @@
 
     }
     function select(car, fromMap) {
-      if (Date.now() >= car.time + maxAge) { expire(); return; }
+      if (Date.now() >= Math.min(snapshotExpiry, car.time + maxAge)) { expire(); return; }
       buttons.get(selected)?.setAttribute("aria-pressed", "false");
       selected = car;
       const button = buttons.get(car);
@@ -215,13 +260,15 @@
         status.textContent = shown.length + " 輛車 · 最新回報 " + clock(shown[0].time);
       } else {
         removeMap();
-        status.textContent = exactPlate() ? "這個車號最近沒有回報。清除車號可查看其他車輛。" :
+        status.textContent = routeOnly ? "這條路線近 " + city.minutes + " 分鐘沒有車輛回報。" :
+          exactPlate() ? "這個車號最近沒有回報。清除車號可查看其他車輛。" :
           "找不到符合的車輛，請試試部分車號或路名。";
       }
     }
     function render(keepView = false) {
       const terms = query.value.trim().split(/\s+/).map(norm);
-      shown = exactPlate() ? cars.filter(car => norm(car.car) === norm(plate)) :
+      shown = routeOnly ? cars.filter(car => car.route === line && car.area === area) :
+        exactPlate() ? cars.filter(car => norm(car.car) === norm(plate)) :
         cars.filter(car => terms.every(term => car.key.includes(term)));
       const visible = new Set(shown);
       if (!visible.has(selected)) selected = null;
@@ -252,7 +299,7 @@
         buttons.delete(old);
         if (selected === old) selected = null;
       }
-      if (!cars.length) {
+      if (!cars.length || now >= snapshotExpiry) {
         clear();
         query.disabled = true;
         status.textContent = "回報已過期，請按「更新」重新查詢。";
@@ -264,11 +311,11 @@
         summary();
         drawVehicles();
       }
-      expiry = setTimeout(expire, cars[cars.length - 1].time + maxAge - now);
+      expiry = setTimeout(expire, Math.min(snapshotExpiry, cars[cars.length - 1].time + maxAge) - now);
     }
     function schedule() {
       clearTimeout(timer);
-      if (dialog.open && watch.checked && !document.hidden && !refresh.disabled) timer = setTimeout(update, 60000);
+      if (dialog.open && watch.checked && !document.hidden && !refresh.disabled) timer = setTimeout(update, (city.pollMinutes || 1) * 60000);
     }
     async function update() {
       clearTimeout(timer);
@@ -293,6 +340,7 @@
         buttons.clear();
         list.replaceChildren();
         cars = payload.cars;
+        snapshotExpiry = payload.expires;
         selected = cars.find(c => c.car === previous) || null;
         for (const car of cars) {
           const button = document.createElement("button");
@@ -301,8 +349,8 @@
           plate.textContent = car.car;
           at.textContent = clock(car.time);
           // linid in the southern feeds does not identify a timetable route.
-          const idLabel = slug === "taichung" ? "路線 " : "編號 ";
-          detail.textContent = [car.location, car.route && idLabel + car.route].filter(Boolean).join(" · ");
+          const idLabel = ntpc || slug === "taichung" ? "路線 " : "編號 ";
+          detail.textContent = [car.location || car.area, car.route && idLabel + car.route].filter(Boolean).join(" · ");
           button.append(plate, at, detail);
           button.addEventListener("click", () => select(car, false));
           buttons.set(car, button);
@@ -344,10 +392,12 @@
     get("liveClose").addEventListener("click", () => dialog.close());
     const resume = () => { if (!document.hidden && cars.length) expire(); schedule(); };
     document.addEventListener("visibilitychange", resume);
+    window.addEventListener("pageshow", resume);
     dialog.addEventListener("close", () => {
       clearTimeout(timer);
       controller?.abort();
       document.removeEventListener("visibilitychange", resume);
+      window.removeEventListener("pageshow", resume);
       clear();
       dialog.remove();
       (trigger.isConnected ? trigger : opener).focus({ preventScroll: true });

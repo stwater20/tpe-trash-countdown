@@ -27,13 +27,20 @@ async function main() {
     page.on("pageerror", e => errors.push(e.message));
     await page.route("**/*", route => {
       const url = new URL(route.request().url());
+      if (url.pathname === "/api/ntpc-gps") {
+        assert.equal(url.href, "http://localhost/api/ntpc-gps", "route and stop stay on device");
+        assert(!route.request().headers().referer);
+        requests.push("ntpc");
+        return route.fulfill(response);
+      }
       if (url.hostname === "localhost") {
         if (url.pathname.includes("/assets/")) return route.fulfill({ path: join(__dirname, "..", url.pathname.slice(6)) });
         return route.fulfill({ contentType: "text/html", body: [
           '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">',
           '<base href="../"><link rel="stylesheet" href="assets/page.css"><link rel="stylesheet" href="assets/live.css">',
           '<button id="liveBtn" type="button" data-city="' + url.pathname.split("/")[2] + '">車輛即時位置</button>',
-          '<div id="detail"><button data-live-plate="KED-1385">KED-1385 查位置</button></div>',
+          '<div id="detail"><button data-live-plate="KED-1385">KED-1385 查位置</button>',
+          '<button data-live-line="227004" data-live-area="雙溪區">查這條路線的車</button></div>',
           '<script src="assets/live.js" defer></script>'
         ].join("") });
       }
@@ -159,8 +166,100 @@ async function main() {
     await page.click("#liveClose");
     await page.clock.fastForward(65000);
     assert.equal(requests.length, loaded + 2, "closing the map stops updates");
+
+    await page.clock.setSystemTime(new Date("2026-12-15T04:40:00Z"));
+    const truck = {
+      lineid: "227004", cityname: "雙溪區", car: "KEU-5212", time: "2026-12-15T12:39:48",
+      location: "雙溪區魚行里", longitude: 121.8803, latitude: 25.0268
+    };
+    const another = { ...truck, car: "KEU-5213", longitude: 121.89 };
+    const unrelated = [
+      { ...truck, car: "WRONG-AREA", cityname: "三峽區" },
+      { ...truck, car: "WRONG-LINE", lineid: "227005", location: "227004" }
+    ];
+    const ntpc = (data, overrides = {}) => ({
+      json: { ok: true, checked: "2026-12-15T12:39:57+08:00", data, ...overrides }
+    });
+    response = ntpc([truck, another, ...unrelated, { ...truck, car: "SHORT", lineid: "2270" },
+      { ...truck, car: "INVALID", latitude: 0 }, { ...truck, car: "FUTURE", time: "2026-12-15T12:40:10" },
+      { ...truck, car: "OLD", time: "2026-12-15T12:35:00" }]);
+    const before = requests.length;
+    await page.goto("http://localhost/site/new-taipei/");
+    const line = page.locator("[data-live-line]");
+    assert.equal(requests.length, before);
+    await line.click();
+    await status(/2 輛車.*12:39:48/);
+    assert.equal(requests.length, before + 1);
+    assert.deepEqual(await rows.locator("strong").allTextContents(), [truck.car, another.car]);
+    assert.match(await page.innerText("#liveHint"), /可能延遲.*5 分鐘.*隱藏/);
+    assert.match(await page.innerText("#liveLine"), /雙溪區.*227004/);
+    assert(!(await page.isChecked("#liveWatch")));
+    await fit();
+    await page.click("#liveScope");
+    await status(/4 輛車/);
+    await fit();
+    await page.click("#liveScope");
+    await status(/2 輛車/);
+    assert.equal(requests.length, before + 1, "switching scope is local");
+    response = ntpc(unrelated);
+    await page.click("#liveRefresh");
+    await status(/這條路線.*沒有車輛回報/);
+    assert.equal(await rows.count(), 0);
+    assert.equal(await pins.count(), 0);
+    assert.equal(new URL(await page.getAttribute(".live-links a:last-child", "href")).hostname, "crd-rubbish.epd.ntpc.gov.tw");
+    await fit();
+    for (const [sample, text] of [
+      [ntpc([]), /沒有提供/],
+      [ntpc([], { lastReport: "2026-12-15T12:30:00" }), /12:30:00.*過期/],
+      [ntpc([truck], { checked: "2026-12-15T04:35:00Z" }), /整批回報已過期/],
+      [ntpc([truck], { checked: "2026-12-15T04:40:10Z" }), /無法取得/],
+      [ntpc([truck], { ok: false }), /無法取得/],
+      [{ status: 503 }, /無法取得/]
+    ]) {
+      response = sample;
+      const received = page.waitForResponse("http://localhost/api/ntpc-gps");
+      await page.click("#liveRefresh");
+      await received;
+      await status(text);
+      assert.equal(await rows.count(), 0);
+      assert.equal(await pins.count(), 0);
+    }
+    response = ntpc([truck], { checked: "2026-12-15T04:35:02Z" });
+    await page.click("#liveRefresh");
+    await status(/1 輛車/);
+    await page.clock.fastForward(3000);
+    await status(/回報已過期/);
+    assert.equal(await rows.count(), 0, "expired snapshot must remove even a fresh report");
+    response = ntpc([truck]);
+    await page.click("#liveRefresh");
+    await status(/1 輛車/);
+    const manual = requests.length;
+    await page.clock.fastForward(181000);
+    assert.equal(requests.length, manual, "no default polling");
+    await page.clock.setSystemTime(new Date("2026-12-15T04:44:49Z"));
+    await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+    await status(/回報已過期/);
+    assert.equal(await rows.count(), 0);
+    assert.equal(await pins.count(), 0);
+    assert.equal(requests.length, manual);
+    response = ntpc([{ ...truck, time: "2026-12-15T12:47:40" }], { checked: "2026-12-15T04:47:48Z" });
+    await page.check("#liveWatch");
+    await page.clock.fastForward(179000);
+    assert.equal(requests.length, manual);
+    await page.clock.fastForward(1100);
+    await status(/1 輛車.*12:47:40/);
+    await page.click("#liveClose");
+    await page.clock.runFor(50);
+    assert(await line.evaluate(el => el === document.activeElement));
+    await page.clock.fastForward(181000);
+    assert.equal(requests.length, manual + 1);
+    await page.click("#liveBtn");
+    await status(/1 輛車/);
+    assert(!(await page.isChecked("#liveWatch")), "closing forgets the polling setting");
+    assert(!(await page.isVisible("#liveScope")));
+    await page.click("#liveClose");
     assert.deepEqual(errors, []);
-    console.log("PASS: opt-in vehicle GPS, exact plates, three response formats, Taipei time, expiry, filters and map");
+    console.log("PASS: opt-in GPS, exact plates and New Taipei routes, batch and report expiry, filters and map");
   } finally {
     await browser.close();
   }
