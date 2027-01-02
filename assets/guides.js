@@ -3,23 +3,59 @@
   const week = "日一二三四五六";
   const types = ["停收", "平面", "立體", "停收", "立體", "平面", "立體"];
   const day = 86400000;
+  const unavailable = "暫時無法確認假日異動，請重新整理或查環保局公告。";
   const today = () => new Date(Math.floor((Date.now() + 8 * 3600000) / day) * day);
   const label = d => (d.getUTCMonth() + 1) + "/" + d.getUTCDate() + "（週" + week[d.getUTCDay()] + "）";
+  const special = date => window.Spring2027?.special("", date);
+  const service = date => {
+    const mode = special(date);
+    if (mode === "extra") return "加班";
+    if (mode === "closed") return "停收";
+    return types[date.getUTCDay()];
+  };
+  // 春節加班時平面、立體與其他類回收物均收運。
+  const collects = (date, days) => {
+    const mode = special(date);
+    return mode === "extra" || (!mode && days.includes(String(date.getUTCDay())));
+  };
   const nextDay = (date, days) => {
     const next = new Date(date.getTime() + day);
-    while (!days.includes(String(next.getUTCDay()))) next.setUTCDate(next.getUTCDate() + 1);
+    while (!collects(next, days)) next.setUTCDate(next.getUTCDate() + 1);
     return label(next);
   };
+  const summary = date => {
+    const kind = service(date);
+    if (kind === "加班") return window.Spring2027.note("", date);
+    if (kind === "停收") return special(date) ? "春節停收。" : "例行停收。";
+    return "收一般垃圾、廚餘與" + kind + "類回收物。";
+  };
+
+  function onNewDay(refresh) {
+    let displayed = today();
+    const check = () => {
+      const now = today();
+      if (+now !== +displayed) {
+        refresh(displayed, now);
+        displayed = now;
+      }
+    };
+    setInterval(check, 60000);
+    document.addEventListener("visibilitychange", check);
+    window.addEventListener("pageshow", check);
+  }
 
   if (get("month")) {
+    if (!window.Spring2027) {
+      get("month").textContent = unavailable;
+      get("month").hidden = false;
+      return;
+    }
     const dates = get("dates");
     let selected = today();
     function select(date) {
       selected = date;
       dates.querySelectorAll("button").forEach(btn => btn.setAttribute("aria-pressed", +btn.value === +date));
-      const type = types[date.getUTCDay()];
-      const summary = type === "停收" ? "例行停收" : "收一般垃圾、廚餘與" + type + "類回收物";
-      get("selection").textContent = label(date) + summary + "。下一個例行收運日為 " + nextDay(date, "12456") + "。";
+      get("selection").textContent = label(date) + summary(date) + "下一個收運日為 " + nextDay(date, "12456") + "。";
     }
     function show(date) {
       const year = date.getUTCFullYear(), month = date.getUTCMonth();
@@ -37,11 +73,12 @@
         const btn = document.createElement("button");
         if (n === 1) btn.style.gridColumnStart = wd + 1;
         if (+current === +today()) btn.setAttribute("aria-current", "date");
-        if (types[wd] === "停收") btn.className = "rest";
-        btn.setAttribute("aria-label", label(current) + types[wd]);
+        const type = service(current);
+        if (type === "停收") btn.className = "rest";
+        btn.setAttribute("aria-label", label(current) + type);
         btn.value = +current;
         btn.append(String(n), document.createElement("small"));
-        btn.lastChild.textContent = types[wd];
+        btn.lastChild.textContent = type;
         btn.onclick = () => select(current);
         dates.append(btn);
       }
@@ -53,13 +90,15 @@
     get("resetMonth").onclick = () => show(today());
     show(selected);
     get("month").hidden = false;
+    onNewDay((previous, now) => show(+selected === +previous ? now : selected));
   }
 
   if (get("item")) {
     const groups = [...get("materials").children];
     function search() {
-      const now = today(), kind = types[now.getUTCDay()];
-      get("kindToday").textContent = "今天 " + label(now) + (kind === "停收" ? "例行停收。" : "回收" + kind + "類。");
+      const now = today(), kind = service(now);
+      get("kindToday").textContent = !window.Spring2027 ? unavailable : "今天 " + label(now) +
+        (kind === "停收" || kind === "加班" ? summary(now) : "回收" + kind + "類。");
       get("kindToday").hidden = false;
       const term = get("item").value.trim();
       const matches = [];
@@ -68,15 +107,15 @@
         const items = group.querySelector("p").textContent.split("、").filter(name => name.includes(term));
         group.hidden = !items.length;
         if (items.length && term) {
-          const date = days.includes(String(now.getUTCDay())) ? "今天" : nextDay(now, days);
-          matches.push(items.join("、") + "屬於" + kind + "類，例行回收日為" + date + "。");
+          const date = window.Spring2027 && (collects(now, days) ? "今天" : nextDay(now, days));
+          matches.push(items.join("、") + "屬於" + kind + "類" + (date ? "，可回收日為" + date : "") + "。");
         }
       }
       get("answer").textContent = !term ? "" : matches.join(" ") || "常見品項中沒有符合的結果。請縮短品名，或向環保局確認。";
     }
     get("item").oninput = search;
     search();
-    document.addEventListener("visibilitychange", search);
+    onNewDay(search);
   }
 
   if (get("reminder")) {

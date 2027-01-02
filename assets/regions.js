@@ -33,7 +33,9 @@ window.RegionalSchedule = (() => {
     [Date.UTC(2027, 0, 1), "元旦改定時定點"],
     [Date.UTC(2027, 0, 3), "例假日停收"]
   ]) : null;
-  const serviceException = date => exceptions?.get(Math.floor(date.getTime() / dayMs) * dayMs);
+  const serviceException = date => exceptions?.get(Math.floor(date.getTime() / dayMs) * dayMs) ||
+    window.Spring2027?.exception(slug, date);
+  const exceptionDays = [...(exceptions?.keys() || []), ...(window.Spring2027?.days(slug) || [])];
   let updateNotice;
   if (exceptions) {
     const notice = document.createElement("div");
@@ -148,6 +150,7 @@ window.RegionalSchedule = (() => {
     return { stamp, data };
   }
   async function load() {
+    if (!window.Spring2027 && ["new-taipei", "taichung"].includes(slug)) throw Error("Missing holiday schedule");
     const { stamp, data } = await (direct ? fromCity() : fromSite());
     if (slug === "kaohsiung") plates = data.plates;
     for (const row of data.stops) {
@@ -173,5 +176,5 @@ window.RegionalSchedule = (() => {
   addEventListener("pageshow", event => { if (event.persisted) verify(); });
   addEventListener("online", verify);
   return { slug, name, title, agency, hasMap, source, districts, direct, useful, load, suspend,
-    stopKey, plateFor, serviceException, exceptionDays: exceptions ? [...exceptions.keys()] : [] };
+    stopKey, plateFor, serviceException, exceptionDays };
 })();

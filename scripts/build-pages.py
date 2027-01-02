@@ -18,6 +18,8 @@ from urllib.parse import quote
 sys.dont_write_bytecode = True
 from guides import build_guides
 import regions
+import season
+import spring_page
 import album
 import stickers
 import trucks
@@ -25,10 +27,10 @@ import trucks
 ROOT = Path(__file__).resolve().parent.parent
 SITE = "https://tpe-trash-countdown.sectools.tw/"
 DISTRICT_DIR = re.compile(r"^[一-鿿]+區$")
-TAIPEI_PAGES_UPDATED = "2026-12-29"
+TAIPEI_PAGES_UPDATED = "2027-01-02"
 DATASET = "https://data.taipei/dataset/detail?id=6bb3304b-4f46-4bb0-8cd1-60c66dcd1cae"
 TODAY_DIR = "今天有垃圾車嗎"
-TODAY_UPDATED = "2026-12-18"
+TODAY_UPDATED = "2027-01-02"
 BINS_DIR = "行人清潔箱"
 PRIVACY_URL = SITE + "privacy/"
 PRIVACY_UPDATED = "2026-12-29"
@@ -84,7 +86,7 @@ def asset(path):
 
 def refresh_shell_assets():
     # Keep the original homepage, its translated copies and the offline cache in sync.
-    pattern = r'(assets/(?:streets|map|ntpc|stickers|app|address)\.(?:js|css))(?:\?v=[a-f0-9]+)?(?=")'
+    pattern = r'(assets/(?:streets|map|ntpc|stickers|app|address|spring)\.(?:js|css))(?:\?v=[a-f0-9]+)?(?=")'
     for path in [ROOT / "assets/live.js", ROOT / "assets/app.js", ROOT / "index.html", ROOT / "sw.js"]:
         asset.cache_clear()
         original = path.read_text("utf-8")
@@ -97,6 +99,11 @@ def page(title, description, canonical, depth, body, ld, attrs="", script="asset
     up = "../" * depth
     extra_css = f'\n<link rel="stylesheet" href="{up}{asset(style)}">' if style else ""
     address_script = f'\n<script src="{up}{asset("assets/address.js")}" defer></script>' if "data-week=" in attrs else ""
+    seasonal = "data-week=" in attrs or script == "assets/today.js" or any(canonical == SITE + quote(name) + "/" for name, _ in GUIDES)
+    if seasonal:
+        extra_css += f'''
+<link rel="stylesheet" href="{up}{asset('assets/spring.css')}">
+<script src="{up}{asset('assets/spring.js')}" defer></script>'''
     metadata = json.dumps(ld, ensure_ascii=False).replace("<", "\\u003c")
     privacy = f'<a href="{up}privacy/">隱私權聲明</a>' if canonical != PRIVACY_URL else f'<a href="{up}">回到查詢</a>'
     return f"""<!DOCTYPE html>
@@ -126,6 +133,7 @@ def page(title, description, canonical, depth, body, ld, attrs="", script="asset
 <body>
 <main class="wrap"{attrs}>
 <nav class="top" aria-label="網站導覽"><a href="{up}"><img class="mark" src="{up}assets/icon.svg" alt="" width="30" height="30"> 台北倒垃圾</a></nav>
+{season.link(up=up) if seasonal else ""}
 {body}
 <footer>表定時間僅供參考，實際以現場為準。颱風、節慶停收請看<a href="https://www.dep.gov.taipei/" rel="noopener">環保局公告</a>。
 <div class="footer-links">{privacy}<a href="https://github.com/stwater20/tpe-trash-countdown#授權與署名" target="_blank" rel="noopener noreferrer">資料與授權</a>
@@ -421,6 +429,7 @@ def build_privacy():
 def main():
     refresh_shell_assets()
     regional = regions.build(ROOT, SITE, asset)
+    regional.update(spring_page.build(ROOT, SITE, asset))
     regional.update(album.build(ROOT, SITE, asset))
     regional.update(stickers.build(ROOT, SITE, asset))
     index = json.loads((ROOT / "data/index.json").read_text("utf-8"))
@@ -514,7 +523,8 @@ def main():
     timetable_urls = set(urls[1:])
     today_url = build_today(index, updated)
     urls.append(today_url)
-    urls.extend(build_guides(ROOT, SITE, page, updated, asset))
+    guide_urls = build_guides(ROOT, SITE, page, updated, asset)
+    urls.extend(guide_urls)
     bins_url = build_bins()
     if bins_url:
         urls.append(bins_url)
@@ -535,7 +545,7 @@ def main():
             stamp = max(stamp, TAIPEI_PAGES_UPDATED)
         if u == clothes_url:
             stamp = max(CLOTHES_PUBLISHED, iso_date(json.loads((ROOT / "data/clothes.json").read_bytes())["updated"]))
-        if u == today_url:
+        if u == today_url or u in guide_urls:
             stamp = max(stamp, TODAY_UPDATED)
         if u == SITE or u in languages:
             stamp = max(stamp, regions.LOOKUP_UPDATED)

@@ -11,6 +11,10 @@
       offline: "目前離線，無法載入新北清運資料。", error: "暫時無法載入新北清運資料。",
       retry: "重新載入", source: "開啟新北倒垃圾", schedule: "表定時間",
       live: "新北垃圾車即時位置",
+      extra: "新北今天加班收運，各站時間請向清潔隊確認。",
+      early: "新北除夕提前收運，最晚至傍晚 6 點。",
+      closed: "新北今天停收，春節定點站另有開放時段。",
+      unverified: "無法核對假日異動，暫不顯示班次時間。",
     },
     en: {
       title: "Find New Taipei pickup stops", close: "Close", district: "District", choose: "Choose a district",
@@ -20,6 +24,10 @@
       offline: "You’re offline. New Taipei pickup data isn’t available.", error: "New Taipei pickup data couldn’t be loaded.",
       retry: "Try again", source: "Open the New Taipei site", schedule: "Scheduled time",
       live: "Live New Taipei garbage truck map",
+      extra: "New Taipei has extra pickups today. Check the Lunar New Year schedule.",
+      early: "Pickups start earlier today and finish by 6 pm. Regular times do not apply.",
+      closed: "No regular pickups in New Taipei today. Holiday drop-off sites have limited hours.",
+      unverified: "Pickup times are hidden until holiday changes can be checked.",
     },
     vi: {
       title: "Tìm điểm thu gom ở Tân Bắc", close: "Đóng", district: "Quận", choose: "Chọn quận",
@@ -29,6 +37,10 @@
       offline: "Không có kết nối mạng để tải dữ liệu thu gom của Tân Bắc.", error: "Tạm thời không tải được dữ liệu thu gom của Tân Bắc.",
       retry: "Thử lại", source: "Mở trang thu gom Tân Bắc", schedule: "Giờ theo lịch",
       live: "Vị trí xe thu gom Tân Bắc theo thời gian thực",
+      extra: "Hôm nay Tân Bắc có chuyến thu gom bổ sung. Vui lòng xem lịch Tết.",
+      early: "Hôm nay xe đến sớm hơn và kết thúc muộn nhất lúc 18 giờ. Không áp dụng lịch thường.",
+      closed: "Hôm nay Tân Bắc tạm ngừng thu gom theo tuyến. Các điểm thu gom Tết có giờ mở cửa riêng.",
+      unverified: "Tạm ẩn giờ thu gom vì chưa xác nhận được lịch ngày lễ.",
     },
     id: {
       title: "Cari titik pengangkutan di New Taipei", close: "Tutup", district: "Distrik", choose: "Pilih distrik",
@@ -38,6 +50,10 @@
       offline: "Anda sedang offline. Data pengangkutan New Taipei tidak dapat dimuat.", error: "Data pengangkutan New Taipei tidak dapat dimuat saat ini.",
       retry: "Coba lagi", source: "Buka situs New Taipei", schedule: "Waktu terjadwal",
       live: "Lokasi terkini truk sampah New Taipei",
+      extra: "Ada pengangkutan tambahan di New Taipei hari ini. Periksa jadwal Imlek.",
+      early: "Pengangkutan hari ini dimulai lebih awal dan selesai paling lambat pukul 18.00.",
+      closed: "Pengangkutan rutin di New Taipei libur hari ini. Tempat penampungan Imlek buka pada jam tertentu.",
+      unverified: "Jam pengangkutan disembunyikan sementara karena jadwal libur belum dapat diperiksa.",
     },
   };
   const copy = translations[LANG] || translations.zh;
@@ -71,6 +87,7 @@
         <label>${copy.keyword}<input type="search" id="ntpcQuery" placeholder="${copy.placeholder}" disabled></label>
       </div>
       <p id="ntpcStatus" class="ntpc-status" role="status"></p>
+      <p id="ntpcHoliday" class="ntpc-status" hidden></p>
       <ul id="ntpcResults" class="ntpc-results"></ul>
       <div class="ntpc-footer"><button type="button" id="ntpcRetry" hidden>${copy.retry}</button><a id="ntpcSource" href="${site}">${copy.source}</a></div>
     </div>`;
@@ -81,6 +98,17 @@
   const status = dialog.querySelector("#ntpcStatus");
   const results = dialog.querySelector("#ntpcResults");
   const retry = dialog.querySelector("#ntpcRetry");
+  const holiday = dialog.querySelector("#ntpcHoliday");
+  let holidayTimer;
+  function checkHoliday() {
+    if (!dialog.open) return;
+    const mode = window.Spring2027?.special("new-taipei", new Date(Date.now() + 8 * 3600000));
+    const note = window.Spring2027 ? copy[mode] || "" : copy.unverified;
+    if (holiday.textContent === note) return;
+    holiday.textContent = note;
+    holiday.hidden = !note;
+    results.querySelectorAll(".ntpc-time").forEach(el => { el.hidden = !!note; });
+  }
 
   function queryCity() {
     const text = normalize(query.value);
@@ -99,6 +127,7 @@
     description.append(name, meta);
     const scheduled = document.createElement("span");
     scheduled.className = "ntpc-time";
+    scheduled.hidden = !holiday.hidden;
     const label = document.createElement("span");
     label.className = "ntpc-sr";
     label.textContent = `${copy.schedule} `;
@@ -191,11 +220,17 @@
     if (dialog.open) return;
     query.value = document.getElementById("q")?.value.trim() || "";
     dialog.showModal();
+    checkHoliday();
+    clearInterval(holidayTimer);
+    holidayTimer = setInterval(checkHoliday, 60000);
     void prepare();
   });
+  document.addEventListener("visibilitychange", checkHoliday);
+  window.addEventListener("pageshow", checkHoliday);
   dialog.querySelector("#ntpcClose").addEventListener("click", () => dialog.close());
   dialog.addEventListener("close", () => {
     if (dialog.open) return;
+    clearInterval(holidayTimer);
     request++;
     activeStops = null;
     results.replaceChildren();

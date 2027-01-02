@@ -85,6 +85,16 @@
 
 台北首頁的「查新北市」可搜尋[新北倒垃圾](https://ntpc-trash-countdown.sectools.tw/)的表定班次。[桃園](https://route.tyoem.gov.tw/)、[新竹市](https://7966.hccg.gov.tw/WEB/cleanPoint.html)和[基隆](https://green-cycle.klcg.gov.tw/)各縣市頁也提供「官方清運動態」，點選後會另開市府查詢頁。
 
+## [2027 春節垃圾車時間](https://tpe-trash-countdown.sectools.tw/spring-2027/)
+
+春節專頁整理[台北市](https://www.gov.taipei/News_Content.aspx?n=D0042A87C2F0270A&s=08DEF80AEA1B5B6D&sms=78D644F2755ACCAA)和[新北市](https://crd-rubbish.epd.ntpc.gov.tw/dispPageBox/Ntpcepd/NtpCp.aspx?dbid=5111179310&ddsPageID=NTPEPD)的加班、停收與復收日期。[台中市](https://cleaner.epb.taichung.gov.tw/schedule.aspx)只列已公告改為定時定點的 2 月 6 日及 8 日。
+
+- [新北定點查詢](https://tpe-trash-countdown.sectools.tw/spring-2027/#stations)可按行政區、日期、時間、路名或地標篩選。市府公告 73 處，依附件 2 合併同址時段後有 28 區、72 個地點。66 處可在地圖查看，其餘保留地址及時段。地圖需自行開啟，座標以門牌、路口或鄰近地標為準。
+- 網站倒數、網頁提醒與新下載的 `.ics` 會跳過停收日，以及加班或提前收運卻沒有逐站時刻的日期。Google 日曆每週提醒與先前匯入的行程需手動調整。跨午夜的 24 點班次依前一個服務日判斷。
+- 台灣時間 2 月 10 日起關閉新北春節定點查詢，2 月 11 日收起首頁入口與燈籠裝飾，2 月 12 日起專頁標示為歷史紀錄。跨年度不套用舊公告。
+
+維護時請一併核對 [清運異動](assets/spring.js)、[專頁日程](scripts/spring_page.py) 和 [新北定點資料](data/ntpc-spring-2027.json)，再重新產生網頁。定點資料保留原始附件網址、SHA-256 和圖釘來源。部分路口座標來自 [© OpenStreetMap contributors（ODbL）](https://www.openstreetmap.org/copyright)。
+
 ## 隱私與離線使用
 
 - **定位可選。** 瀏覽器取得授權後在裝置上計算距離。若內嵌瀏覽器限制定位，可獨立開啟網站，或直接搜尋路名、在地圖上選位置。

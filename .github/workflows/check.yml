@@ -12,7 +12,7 @@ jobs:
           node-version: 22
       - run: node --check scripts/fetch-data.mjs
       - run: node --test tests/*.test.mjs
-      - run: for file in assets/{app,address,album,stickers,stories,regions,live,map,streets,municipal,page,district}.js; do node --check "$file"; done
+      - run: for file in assets/{app,address,album,stickers,stories,regions,live,map,streets,municipal,page,district,spring,spring-page,guides,today,ntpc}.js; do node --check "$file"; done
       - run: python3 -B -m unittest discover -s tests -p 'test_*.py'
       - name: Check generated pages before installing browser dependencies
         run: |
@@ -43,4 +43,6 @@ jobs:
           node tests/ntpc.cjs
           node tests/live.cjs
           node tests/regions.cjs
+          node tests/spring.cjs
+          node tests/spring-guides.cjs
           node tests/offline.cjs

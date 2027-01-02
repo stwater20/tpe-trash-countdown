@@ -166,6 +166,7 @@
       meta.append(route);
       if (scheduledTime) {
         const time = document.createElement("span");
+        time.id = "liveScheduledTime";
         time.textContent = "表定 " + scheduledTime;
         meta.append(time);
       }
@@ -192,8 +193,15 @@
       const hint = get("liveHint");
       hint.textContent = "GPS 回報可能延遲，滿 " + city.minutes + " 分鐘即隱藏。";
       const note = document.createElement("span");
-      note.textContent = routeOnly && stop ? "直線距離僅供參考，倒數依班表計算。" :
-        (plate ? "車輛可能臨時調度，" : "") + "時間以台灣為準，倒數依班表計算。";
+      const today = new Date(Date.now() + 8 * 3600000);
+      const holiday = window.Spring2027?.special(slug, today) && window.Spring2027.note(slug, today);
+      const time = get("liveScheduledTime");
+      if (time) time.hidden = !!holiday;
+      get("liveFallback").querySelector("p").textContent = holiday
+        ? "車輛回報不能確認本站今天是否收運，請查看春節公告。"
+        : "沒有回報不代表停收，請依班表準備。";
+      note.textContent = holiday || (routeOnly && stop ? "直線距離僅供參考，倒數依班表計算。" :
+        (plate ? "車輛可能臨時調度，" : "") + "時間以台灣為準，倒數依班表計算。");
       hint.append(note);
     }
     if (!line) showHint();
@@ -405,6 +413,7 @@
       clearTimeout(timer);
       if (!dialog.open || refresh.disabled) return;
       if (line && window.RegionalSchedule && !window.RegionalSchedule.useful()) return dialog.close();
+      showHint();
       refresh.disabled = true;
       if (!cars.length) {
         get("liveFallback").hidden = true;
@@ -495,7 +504,7 @@
       if (main.classList.contains("paused")) dialog.close();
     });
     if (availability) availability.observe(main, { attributes: true, attributeFilter: ["class"] });
-    const resume = () => { if (!document.hidden && cars.length) expire(); schedule(); };
+    const resume = () => { showHint(); if (!document.hidden && cars.length) expire(); schedule(); };
     document.addEventListener("visibilitychange", resume);
     window.addEventListener("pageshow", resume);
     dialog.addEventListener("close", () => {

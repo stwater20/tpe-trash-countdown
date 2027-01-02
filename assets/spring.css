@@ -1,0 +1,25 @@
+/* One compact link, above search. Date switching follows the Taipei calendar. */
+.spring-trim,.spring-link[hidden] { display:none; }
+.spring-season .spring-trim { display:inline; }
+@media (prefers-reduced-motion:no-preference) {
+  .truck-art .paper-cut { animation:bob 1.8s ease-in-out infinite; }
+}
+main a.spring-link:not([hidden]) {
+  display:flex; gap:10px; align-items:center; box-sizing:border-box; min-height:44px;
+  margin:0 0 16px; padding:10px 14px; background:#fff1dc; color:#803721;
+  border-radius:13px; font-size:14px; font-weight:650; line-height:1.55;
+  text-wrap:pretty; text-decoration:none; overflow-wrap:anywhere;
+}
+.spring-link svg { flex:none; width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.spring-link svg:last-child { margin-left:auto; width:16px; }
+main a.spring-link:hover { background:#ffe5c5; }
+main a.spring-link:focus-visible { outline:3px solid #376c78; outline-offset:2px; }
+@media(max-width:420px){
+  main a.spring-link:not([hidden]) { padding:9px 11px; gap:7px; font-size:13px; margin-bottom:12px; }
+}
+.result .detail-holiday:not([hidden]) {
+  display:block; margin-top:12px; padding:11px 13px; border-radius:12px;
+  color:#78371d; background:#fff1dc; font-size:14px; line-height:1.65; text-decoration:none;
+}
+.result .detail-holiday:hover { text-decoration:underline; text-underline-offset:3px; }
+.result .calendar-holiday { margin:10px 0 0; font-size:13px; line-height:1.6; color:var(--muted); text-align:left; text-wrap:pretty; }

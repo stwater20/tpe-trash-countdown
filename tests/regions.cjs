@@ -232,7 +232,10 @@ async function taichungNewYear(context, scheduled) {
   await page.goto(city);
   await selectStop(page, scheduled);
   assert.match(await page.textContent('.today-box'), /後天.*08:00/);
-  assert.doesNotMatch(await page.evaluate(() => makeEvent(selStop, TYPES[0], 10)), /EXDATE/);
+  const exceptions = await page.evaluate(() => makeEvent(selStop, TYPES[0], 10));
+  assert.doesNotMatch(exceptions, /EXDATE.*20270101/);
+  assert.match(exceptions, /EXDATE;TZID=Asia\/Taipei:20270206T080000/);
+  assert.match(exceptions, /EXDATE;TZID=Asia\/Taipei:20270208T080000/);
   await at('2027-01-01T07:55');
   await page.waitForFunction(() => document.getElementById('dayLead').textContent.includes('元旦改定時定點'));
   assert.match(await page.textContent('.today-box'), /明天.*08:00/);
@@ -267,6 +270,19 @@ async function taichungNewYear(context, scheduled) {
   await at('2027-01-04T00:01');
   await notice.waitFor({ state: 'detached' });
   await page.waitForSelector('#areaResults a');
+  for (const date of ['2027-02-06', '2027-02-08']) {
+    await at(date + 'T07:55');
+    await page.goto(district);
+    await page.waitForSelector('#days button');
+    assert.match(await page.textContent('#dayLead'), /定時定點/);
+    assert.equal(await page.locator('#areaResults a').count(), 0);
+    await page.goto(city);
+    await page.waitForSelector('#q:enabled');
+    await selectStop(page, scheduled);
+    assert.match(await page.innerText('.detail-holiday'), /定點/);
+    assert.match(await page.innerText('.today-box'), /08:00/);
+    assert.match(await page.innerText('.today-box'), date.endsWith('06') ? /2\/9/ : /明天/);
+  }
   await page.close();
 }
 

@@ -4,6 +4,7 @@ from html import escape
 from urllib.parse import quote
 
 import trucks
+import season
 
 
 def directory(slug, areas):
@@ -89,6 +90,7 @@ def build(root, site, asset, slug, city, areas, agency, source, flags, schedule_
 <meta name="theme-color" content="#276747">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="{asset('assets/app.css')}">
+<link rel="stylesheet" href="{asset('assets/spring.css')}">
 <link rel="stylesheet" href="{asset('assets/district.css')}">
 <script type="application/ld+json">{metadata}</script>
 </head>
@@ -103,13 +105,14 @@ def build(root, site, asset, slug, city, areas, agency, source, flags, schedule_
       <h1><span class="place-label">{city}</span>{area}垃圾車時間表</h1>
       <p>{guide}，查各站的表定時間與{extra}。</p>
     </div>
-    <a class="hero-art" href="trucks/{slug}/" aria-label="查看{city}小車圖鑑">{trucks.hero(slug)}</a>
+    <a class="hero-art" href="trucks/{slug}/" aria-label="查看{city}小車圖鑑">{trucks.hero(slug, spring=True)}</a>
   </header>
   <div class="sync-state" role="status" data-nosnippet>
     <span id="syncNote">正在核對{area}班表…</span>
     <a id="officialSource" href="{escape(source)}" target="_blank" rel="noopener noreferrer">官方班表</a>
     <button type="button" id="retrySync" hidden>重新檢查</button>
   </div>
+{season.link(slug)}
   <noscript>查詢最新班次需要 JavaScript，也可以直接開啟上方官方班表。</noscript>
   <section class="workspace" aria-labelledby="districtTitle" inert>
     <div class="filters-area">
@@ -132,6 +135,7 @@ def build(root, site, asset, slug, city, areas, agency, source, flags, schedule_
   <footer><a href="{parent}">回到{city}查詢其他地區</a>　<a href="privacy/">隱私權聲明</a></footer>
 </main>
 {schedule_script}
+<script src="{asset('assets/spring.js')}"></script>
 <script src="{asset('assets/regions.js')}"></script>
 <script src="{asset('assets/address.js')}"></script>
 <script src="{asset('assets/district.js')}"></script>

@@ -39,6 +39,7 @@ const taipei = (() => {
   }
   async function verify() {
     if (checking || failed) return;
+    if (!window.Spring2027) { await Promise.resolve(); return pause(); }
     checking = true;
     try {
       const response = await fetch("data/index.status.json?check=" + Math.floor(Date.now() / 60000), {
@@ -115,6 +116,10 @@ picker.addEventListener("click", event => {
 });
 let emptyDetail = $("detail").innerHTML;
 const tpeNow = () => new Date(Date.now() + 8 * 3600000);
+const spring = window.Spring2027;
+const citySlug = region?.slug || "";
+const serviceException = region ? region.serviceException : date => spring?.exception("", date);
+const exceptionDays = region ? region.exceptionDays : spring?.days("") || [];
 
 // ===== App 內建瀏覽器（LINE／FB／IG）常擋檔案下載 =====
 const UA = navigator.userAgent;
@@ -1271,14 +1276,15 @@ function nextOccur(s, flagIdx, grace = 0, now = tpeNow()) {
   if (hasUnconfirmedSchedule(s)) return null;
   // null 代表任一項目，含僅資源回收的班次。
   const [hh, mm] = s[2].split(":").map(Number);
-  // A once-weekly pickup can be 14 days away when next week's date is suspended.
-  for (let d = -1; d <= 14; d++) {
+  // Two Wednesdays can be affected. Test the service date before rolling 24:xx into the next day.
+  for (let d = -1; d <= 21; d++) {
     const cand = new Date(now);
     cand.setUTCDate(now.getUTCDate() + d);
     const weekday = cand.getUTCDay();
     if (flagIdx === null ? !TYPES.some(type => s[type.idx][weekday] === "1") : s[flagIdx][weekday] !== "1") continue;
+    if (serviceException(cand)) continue;
     cand.setUTCHours(hh, mm, 0, 0);
-    if (cand.getTime() > now.getTime() - grace && !region?.serviceException(cand)) return cand;
+    if (cand.getTime() > now.getTime() - grace) return cand;
   }
   return null;
 }
@@ -1340,6 +1346,8 @@ function todayBoxHTML(s, n) {
 // ===== 一點溫柔的話 =====
 // 依台北時間顯示常用站問候及例行收運日。
 function greeting() {
+  const holiday = spring?.headline("", tpeNow());
+  if (holiday) return holiday;
   const h = tpeNow().getUTCHours(), w = tpeNow().getUTCDay();
   if (w === 3 || w === 0) return h >= 5 && h < 12 ? t("早安！今天垃圾車休息，你也慢慢來就好 ☕") : t("今天垃圾車休息，你也給自己放個小假吧 ☕");
   if (h >= 5 && h < 11) return t("早安！今天也慢慢來就好，倒垃圾的時間我幫你記著 🌤");
@@ -1352,6 +1360,7 @@ function updateGreeting() {
   const now = tpeNow(), day = now.getUTCDay(), key = dayNum(now) + ":" + now.getUTCHours();
   if (key === renderedDay) return;
   renderedDay = key;
+  spring?.refresh();
   if (region) {
     if (!region.useful()) return;
     $("favGreeting").textContent = region.title;
@@ -1364,23 +1373,31 @@ function updateGreeting() {
   $("favGreeting").textContent = greeting();
   const date = t("{m}/{d}（週{wd}）", { m: now.getUTCMonth()+1, d: now.getUTCDate(), wd: WD[day] });
   const kind = RECYCLE_KIND(day);
-  const state = kind ? t("今日例行收運") : t("今日例行停收");
+  const holiday = spring?.headline("", now);
+  const state = holiday || (kind ? t("今日例行收運") : t("今日例行停收"));
   $("dayLead").textContent = date + " · " + state;
-  $("dayLead").classList.toggle("rest", !kind);
+  $("dayLead").classList.toggle("rest", holiday ? spring.special("", now) === "closed" : !kind);
+  $("dayGuide").parentElement.hidden = !!holiday;
   $("dayGuideText").textContent = kind ? t("今天回收{kind}", { kind }) : t("停收日哪裡可以倒垃圾？");
   $("dayGuide").href = kind ? "今天有垃圾車嗎/" : "今天有垃圾車嗎/#dropoff";
   if (!$("weekStrip")) return;
+  let holidayWeek = false;
   $("weekStrip").replaceChildren(...[1,2,3,4,5,6,0].map(i => {
     const cell = document.createElement("div");
-    if (!RECYCLE_KIND(i)) cell.className = "off";
+    const onDate = new Date(+now + ((i + 6) % 7 - (day + 6) % 7) * 86400000);
+    const mode = spring?.special("", onDate);
+    if (mode) holidayWeek = true;
+    const rest = mode ? mode === "closed" : !RECYCLE_KIND(i);
+    if (rest) cell.className = "off";
     if (i === day) cell.setAttribute("aria-current", "date");
     const dow = document.createElement("span");
     dow.textContent = WD[i];
-    cell.append(dow, i === day ? t("今天") : i === 0 || i === 3 ? t("休") : "✓");
+    cell.append(dow, i === day ? t("今天") : rest ? t("休") : "✓");
     return cell;
   }));
+  document.querySelector(".regular-days").hidden = holidayWeek;
   $("daySummary").textContent = date + " · " + state;
-  $("dayItems").textContent = kind ? t("一般垃圾、廚餘與{kind}回收物", { kind }) :
+  $("dayItems").textContent = holiday ? spring.affected("", now) : kind ? t("一般垃圾、廚餘與{kind}回收物", { kind }) :
     t("明天恢復例行收運，可準備一般垃圾、廚餘與{kind}回收物。", { kind: RECYCLE_KIND(day+1) });
 }
 updateGreeting();
@@ -1473,6 +1490,7 @@ function renderDetail() {
       ${siblings.length > 1 ? `<div class="slots" role="group" aria-label="${esc(t("此地點的收運時段"))}"><span>${esc(t("這裡共有 {n} 班：", { n: siblings.length }))}</span>${siblings.map((x, i) =>
         `<button type="button" class="slot${x === s ? " sel" : ""}" data-slot="${i}" aria-pressed="${x === s}">${esc(scheduleRange(x))}<small>${esc(x[8])}</small></button>`).join("")}</div>` : ""}
       ${uncertain ? `<p class="today-box"><b>${esc(t("收運項目待確認"))}</b><br>${region ? "此站沒有可確認的每週班表，暫停倒數和提醒。請先查看官方資料。" : !taipei.useful() ? esc(t("無法確認最新班表，暫停倒數與提醒。可查閱上次的時刻表，連線後請重新載入。")) : esc(t("官方備註有列星期及表定時間，請向清潔隊確認收運項目。本站暫停這一班的倒數、日曆與提醒。"))}</p>` : `
+      <a class="detail-holiday" href="spring-2027/#${citySlug || "taipei"}" hidden></a>
       <div class="countdown">
         <div class="next-label">${esc(t("距下次表定收運"))}</div>
         <div class="big"></div>
@@ -1500,6 +1518,7 @@ function renderDetail() {
         <button type="button" class="btn cal" onclick="downloadICS()">${icon("calendar")}${esc(t("加入日曆（每週提醒）"))}</button>
         <span class="gcal-wrap" id="gcal"></span>
       </div>
+      <p class="calendar-holiday" hidden></p>
       <div class="wtable">
         <div class="wt-cell wt-label"></div>
         ${WD.map(w => `<div class="wt-cell wt-head">${w}</div>`).join("")}
@@ -1551,6 +1570,17 @@ function updateDetail() {
   if (!s || !box || hasUnconfirmedSchedule(s)) return;
   const now = tpeNow();
   const n = describeNext(s, now);
+  const holiday = box.querySelector(".detail-holiday");
+  const reminderNote = box.querySelector(".calendar-holiday");
+  const dayKey = dayNum(now) + ":" + (n ? dayNum(n.t) : "");
+  if (holiday && holiday.dataset.day !== dayKey) {
+    holiday.dataset.day = dayKey;
+    const message = spring?.affected(citySlug, now) || spring?.upcoming(citySlug, now, n?.t);
+    holiday.hidden = !message;
+    holiday.textContent = message ? message + " " + spring.guide : "";
+    reminderNote.hidden = !spring?.active(now) || !exceptionDays.some(day => day >= dayNum(now) * 86400000);
+    reminderNote.textContent = reminderNote.hidden ? "" : spring.calendar;
+  }
   const other = earlierToday(selectedData, s, n, now);
   const siblings = selectedData.groupOf.get(s);
   box.querySelectorAll(".slot").forEach((slot, i) => {
@@ -1576,7 +1606,7 @@ function updateDetail() {
   set(".sub", same ? "" : t("垃圾 {g}｜回收 {r}｜廚餘 {f}", { g: fmtD(nG), r: fmtD(nR), f: fmtD(nF) }));
   const today = todayBoxHTML(s, n), tb = box.querySelector(".today-box");
   if (tb.dataset.html !== today) { tb.innerHTML = today; tb.dataset.html = today; }
-  const wd = region?.serviceException(now) ? -1 :
+  const wd = serviceException(now) ? -1 :
     n?.active && crossesMidnight(s) ? (n.t.getUTCDay() + 6) % 7 : now.getUTCDay();
   box.querySelectorAll(".wt-head").forEach((head, i) => head.classList.toggle("today", i === wd));
 }
@@ -1730,8 +1760,8 @@ function makeEvent(s, type, lead) {
   if (!start) return "";
   const end = new Date(start.getTime() + eventDuration(s));
   const days = byDay(s, s[type.idx]);
-  const excluded = (region?.exceptionDays || [])
-    .map(day => new Date(day + start.getTime() % 86400000))
+  const excluded = exceptionDays
+    .map(day => new Date(day + Number(crossesMidnight(s)) * 86400000 + start.getTime() % 86400000))
     .filter(date => date > start && days.split(",").includes(ICS_DAY[date.getUTCDay()]))
     .map(icsDate);
   return [
@@ -1741,7 +1771,7 @@ function makeEvent(s, type, lead) {
     `DTSTART;TZID=Asia/Taipei:${icsDate(start)}`,
     `DTEND;TZID=Asia/Taipei:${icsDate(end)}`,
     `RRULE:FREQ=WEEKLY;BYDAY=${days}`,
-    ...(excluded.length ? [`EXDATE;TZID=Asia/Taipei:${excluded.join(",")}`] : []),
+    ...excluded.map(date => `EXDATE;TZID=Asia/Taipei:${date}`),
     `SUMMARY:${icsText(t("{emoji} {label}車來了－{addr}", { emoji: type.emoji, label: type.label, addr: s[0] }))}`,
     `LOCATION:${selectedData.city}${icsText(s[1])} ${icsText(s[0])}`,
     `DESCRIPTION:${icsText(t("表定時間 {time}（{route}）", { time: scheduleRange(s), route: s[8] }))}\\n${icsText((region ? "資料來源 " + region.agency : t("資料來源：臺北市資料大平臺")))}`,

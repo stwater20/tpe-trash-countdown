@@ -49,8 +49,10 @@
     }
     const subset = rows.filter(row => terms.every(t => row.key.includes(t)));
     // Each weekday tab represents its next occurrence, including today.
-    const exceptions = Array.from({ length: 7 }, (_, d) =>
-      feed.serviceException(new Date((currentDate + (d + 7 - current) % 7) * dayMs)));
+    const dates = Array.from({ length: 7 }, (_, d) => new Date((currentDate + (d + 7 - current) % 7) * dayMs));
+    const exceptions = dates.map(date => feed.serviceException(date));
+    const special = dates.map(date => window.Spring2027?.special(feed.slug, date));
+    const change = { extra: "加班", early: "提前", fixed: "定點", closed: "停收" };
     const perDay = Array.from({ length: 7 }, (_, d) => exceptions[d] ? [] : subset.filter(row =>
       filter.some(i => row.stop[i][d] === "1")));
     matches = perDay[day];
@@ -59,19 +61,20 @@
       button.setAttribute("aria-pressed", day === d);
       button.setAttribute("aria-label", "週" + week[d] + "，" + (exceptions[d] || perDay[d].length + " 班"));
       button.firstChild.textContent = d === current ? "今天" : "週" + week[d];
-      button.lastChild.textContent = perDay[d].length.toLocaleString("zh-TW");
+      button.lastChild.textContent = change[special[d]] || perDay[d].length.toLocaleString("zh-TW");
     }
     el("dayLead").textContent = "週" + week[day] + " · " + (exceptions[day] || matches.length.toLocaleString("zh-TW") + " 班表定收運");
     list.replaceChildren();
     offset = 0;
     if (!matches.length) {
-      list.append(node("p", exceptions[day] ? "這天暫停沿街收運。" : "這天沒有符合條件的已確認班次。"));
-      const next = [1,2,3,4,5,6].map(i => (i + day) % 7).find(d => perDay[d].length);
+      const message = special[day] && window.Spring2027.note(feed.slug, dates[day]);
+      list.append(node("p", message || (exceptions[day] ? "這天暫停沿街收運。" : "這天沒有符合條件的已確認班次。")));
+      const next = [1,2,3,4,5,6].map(i => (i + day) % 7).find(d => dates[d] > dates[day] && perDay[d].length);
       if (next !== undefined) {
         const button = node("button", "查看週" + week[next] + "的班次");
         button.onclick = () => { selected = next; render(); el("dayLead").focus({ preventScroll: true }); };
         list.append(button);
-      } else list.append(node("p", "試試其他路名，或重設篩選條件。"));
+      } else if (!exceptions[day]) list.append(node("p", "試試其他路名，或重設篩選條件。"));
     }
     more();
   }

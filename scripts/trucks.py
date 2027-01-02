@@ -202,7 +202,25 @@ def vehicle(slug):
     </g>"""
 
 
-def hero(slug):
+def spring_trim():
+    # Lanterns flank the local roof emblem. A tiny plum blossom paper-cut sits on the cab.
+    lantern = """<path d="M0 0v9m0 22v10" stroke="#a63d2e" stroke-width="2"/>
+      <path d="M-6 8H6V32H-6Z" fill="#a63625"/>
+      <rect x="-13" y="10" width="26" height="20" rx="10" fill="#d84730"/>
+      <ellipse cy="20" rx="7" ry="10" fill="#f76539"/>
+      <path d="M-5 10H5M-5 30H5M0 12v16" stroke="#ffd482" fill="none" stroke-width="1.7"/>
+      <path d="M-2 36H2L3 44H-3Z" fill="#df492c"/>"""
+    return f"""<g class="spring-trim">
+      <g transform="translate(55 0) scale(.86)">{lantern}</g>
+      <g transform="translate(225 0) scale(1.08)">{lantern}</g>
+      <g transform="translate(193 105)"><g class="paper-cut">
+        <path d="M0-11 11 0 0 11-11 0Z" fill="#c73024" stroke="#ffe198" stroke-width="1.5"/>
+        <path d="M0-3C-6-9-8 1-3 0-9 6 1 7 0 3 6 9 8-1 3 0 9-6-1-7 0-3" fill="#ffdf83"/>
+      </g></g>
+    </g>"""
+
+
+def hero(slug, spring=False):
     t = THEMES[slug]
     sea = t.landscape in ("port", "coast")
     if sea:
@@ -223,7 +241,7 @@ def hero(slug):
       <path class="road" d="M9 134H251" stroke="#b7cab9" fill="none" stroke-width="3" stroke-linecap="round" stroke-dasharray="14 10"/>
       <path class="note" fill="#{t.body}" d="M70 30v13a5 4 0 1 0 3 4V36l8 3v-5z"/>
       <path class="note n2" fill="#{t.cab}" d="M184 23v13a4.5 3.5 0 1 0 3 4V28l9-2v8a4.5 3.5 0 1 0 3 4V20z"/>
-      <g transform="translate(8 0)">{vehicle(slug)}</g>
+      <g transform="translate(8 0)">{vehicle(slug)}</g>{spring_trim() if spring else ""}
     </svg>"""
 
 

@@ -7,10 +7,11 @@ from hwms import CITY, INDEX
 import district_pages
 import stickers
 import trucks
+import season
 
 # Date of the last change to the public lookup pages, independent of feed checks.
-LOOKUP_UPDATED = "2026-12-29"
-DISTRICTS_UPDATED = "2026-12-29"
+LOOKUP_UPDATED = "2027-01-02"
+DISTRICTS_UPDATED = "2027-01-02"
 NAMES = {
     "": "台北市", "new-taipei": "新北市", "hsinchu-city": "新竹市",
     "taichung": "台中市", "tainan": "台南市", "yilan": "宜蘭縣",
@@ -97,7 +98,7 @@ def between(src, start, end):
 
 def album_link(slug):
     return f"""<a class="hero-art album-link" href="trucks/" target="_blank" rel="noopener noreferrer">
-    {trucks.hero(slug)}
+    {trucks.hero(slug, spring=True)}
     <span><span data-i18n>小車圖鑑</span>{menu_icon('m9 5 7 7-7 7')}</span>
     </a>"""
 
@@ -187,6 +188,7 @@ def render(root, site, asset, src, slug, areas):
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
 <link rel="stylesheet" href="{asset('assets/app.css')}">
+<link rel="stylesheet" href="{asset('assets/spring.css')}">
 <link rel="stylesheet" href="{asset('assets/stickers.css')}">
 <script src="{asset('assets/stickers.js')}" defer></script>
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>"""
@@ -263,6 +265,7 @@ def render(root, site, asset, src, slug, areas):
     <a id="officialSource" href="{escape(source)}" target="_blank" rel="noopener noreferrer">{"市府查詢" if slug == "taichung" else "官方班表"}</a>
     <button type="button" id="retrySync" hidden>重新檢查</button>{quick_live}
   </div>
+{season.link(slug)}
   {lookup}
   {detail}
 {district_pages.directory(slug, areas)}
@@ -276,6 +279,7 @@ def render(root, site, asset, src, slug, areas):
     本站{frequency}自動檢查班表。<span data-nosnippet>若檢查失敗或逾期，暫停倒數和提醒。已匯入的日曆行程須自行更新。</span>
     {footer}
 {schedule_script}
+<script src="{asset('assets/spring.js')}"></script>
 <script src="{asset('assets/regions.js')}"></script>
 <script src="{asset('assets/address.js')}"></script>
 {live_script}
@@ -289,6 +293,7 @@ def build(root, site, asset):
     home = root / "index.html"
     src = with_menu(home.read_text("utf-8"), root)
     src = src.replace(between(src, '<a class="hero-art', '  </header>'), album_link("") + "\n")
+    src = src.replace(between(src, '<!-- spring -->', '<!-- /spring -->'), '<!-- spring -->' + season.link())
     src = src.replace(between(src, '<div class="sticker-promo"', '  <div class="explore"'), stickers.banner(asset) + "\n")
     src = src.replace(between(src, '<div class="skyline"', '  <footer>'), trucks.skyline("") + "\n")
     home.write_text(src, "utf-8")

@@ -17,25 +17,37 @@
   const { district, digest } = main.dataset;
   let expires = 0, checking = null, notice = "";
   const usable = () => Date.now() < expires;
+  const shift = (date, days) => new Date(+date + days * 86400000);
+  const special = date => window.Spring2027?.special("", date);
 
-  function daySummary(day, label, nowMin) {
+  function daySummary(date, label, nowMin) {
+    const day = date.getUTCDay();
+    const mode = special(date);
     const { counts, first, last, end } = week[day];
     const title = label + "（週" + WD[day] + "）";
     const overnight = week[(day + 6) % 7].end;
-    const ongoing = overnight.startsWith("24:") && (nowMin == null || nowMin < toMin(overnight) - 1440);
+    const ongoing = !special(shift(date, -1)) && overnight.startsWith("24:") && (nowMin == null || nowMin < toMin(overnight) - 1440);
     const carry = ongoing ? "前一晚班次延續至凌晨 " + overnight.replace("24:", "00:") + "。" : "";
-    if (!first || (nowMin != null && nowMin >= toMin(end) && nowMin > toMin(last))) {
+    if (mode === "extra") return title + window.Spring2027.note("", date) + carry;
+    if (mode === "closed" || !first || (nowMin != null && nowMin >= toMin(end) && nowMin > toMin(last))) {
       let next = "";
       if (nowMin != null) {
-        for (let offset = 1; offset <= 7; offset++) {
-          const w = (day + offset) % 7;
+        for (let offset = 1; offset <= 14; offset++) {
+          const candidate = shift(date, offset);
+          const w = candidate.getUTCDay(), service = special(candidate);
+          if (service === "closed") continue;
+          const when = (candidate.getUTCMonth() + 1) + "/" + candidate.getUTCDate() + "（週" + WD[w] + "）";
+          if (service === "extra") {
+            next = "台北市 " + when + " 加班收運，請查春節公告。";
+            break;
+          }
           if (week[w].first) {
-            next = "下個收運日為週" + WD[w] + "。";
+            next = "下個表定收運日為 " + when + "。";
             break;
           }
         }
       }
-      const state = first ? "表定班次已結束。" : ongoing ? "沒有例行班次。" : "停收。";
+      const state = mode === "closed" ? "春節停收。" : first ? "表定班次已結束。" : ongoing ? "沒有例行班次。" : "停收。";
       return title + state + carry + next;
     }
     const names = types.map((name, i) => {
@@ -63,8 +75,10 @@
 
   // 只在表定停靠中或今天仍有班次時提示，不把已過站的班次當成下一班。
   let target;
-  function markNext(day, nowMin, verified) {
+  function markNext(date, nowMin, verified) {
     if (!jump) return;
+    const day = date.getUTCDay(), mode = special(date);
+    const previousService = !special(shift(date, -1));
     list.querySelectorAll(".next").forEach(tr => {
       tr.classList.remove("next");
       tr.querySelector(".badge").remove();
@@ -81,7 +95,8 @@
       if (!verified) continue;
       const end = Math.max(row.start + 1, row.end);
       const yesterday = (day + 6) % 7;
-      const previous = end > 1440 + nowMin && row.days.some(flags => flags[yesterday] === "1");
+      const previous = previousService && end > 1440 + nowMin && row.days.some(flags => flags[yesterday] === "1");
+      if (!previous && mode) continue;
       const weekday = previous ? yesterday : day;
       const arriving = row.start - (previous ? 1440 : 0);
       if (nowMin >= end - (previous ? 1440 : 0)) continue;
@@ -108,8 +123,9 @@
     if (target) jump.textContent = target.label + " ↓";
     const count = document.getElementById("filterCount");
     const label = filter.value.trim() ? "符合 " + shown + " 班" : "共 " + rows.length + " 班";
-    const text = !shown || target ? label : label + (unconfirmed ? " · 部分收運項目待確認" :
-      verified ? " · 今天已無表定班次" : " · 班表待確認");
+    const text = !shown || target ? label : label + (!verified ? " · 班表待確認" :
+      mode === "extra" ? " · 加班收運，以下僅列平日班表" : mode === "closed" ? " · 春節停收" :
+      unconfirmed ? " · 部分收運項目待確認" : " · 今天已無表定班次");
     if (count.textContent !== text) count.textContent = text;
   }
 
@@ -117,7 +133,7 @@
     const verified = usable();
     const date = new Date(Date.now() + 8 * 3600000);
     const day = date.getUTCDay(), nowMin = date.getUTCHours() * 60 + date.getUTCMinutes();
-    for (const [element, label, d, min] of [[today, "今天", day, nowMin], [tomorrow, "明天", (day + 1) % 7, null]]) {
+    for (const [element, label, d, min] of [[today, "今天", date, nowMin], [tomorrow, "明天", shift(date, 1), null]]) {
       if (!element) continue;
       const text = verified ? daySummary(d, label, min) : (notice || "正在確認今天的班次…");
       if (element.textContent !== text) element.textContent = text;
@@ -126,9 +142,9 @@
       element.classList.toggle("warn", !verified && !!notice);
     }
     document.querySelectorAll("table.week tr[data-wd]").forEach(tr => {
-      tr.classList.toggle("now", verified && Number(tr.dataset.wd) === day);
+      tr.classList.toggle("now", verified && !special(date) && Number(tr.dataset.wd) === day);
     });
-    markNext(day, nowMin, verified);
+    markNext(date, nowMin, verified);
   }
 
   // 只有本頁使用的區檔仍與最新同步相符，才標出下一班。搜尋永遠保留。
@@ -141,7 +157,7 @@
   }
   async function verify() {
     if (document.hidden || checking) return;
-    if (navigator.onLine === false) return pause();
+    if (navigator.onLine === false || !window.Spring2027) return pause();
     const request = checking = new AbortController();
     const timeout = setTimeout(() => request.abort(), 10000);
     try {
